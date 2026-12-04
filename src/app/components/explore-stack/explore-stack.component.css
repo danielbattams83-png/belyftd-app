@@ -142,12 +142,32 @@
 }
 
 .explore-card__text,
-.explore-card__detail {
+.explore-card__detail,
+.explore-card__contact {
   margin: 0;
   font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--es-ink-muted);
   text-wrap: pretty;
+}
+
+.explore-card__mail {
+  color: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.explore-card__mail:hover,
+.explore-card__mail:focus-visible {
+  color: var(--es-accent-ink);
+}
+
+.explore-card__mail:focus-visible {
+  outline: 2px solid var(--es-accent-ink);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 /* 0fr -> 1fr opens to the content's natural height without measuring it in JS. */
@@ -223,7 +243,6 @@
 .explore-card__tiers li { padding: 0.7rem 0.8rem; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--es-ink) 14%, transparent); }
 .explore-card__tiers strong { display: block; font-size: 0.875rem; }
 .explore-card__tiers p { margin: 0.2rem 0 0; color: var(--es-ink-muted); font-size: 0.8125rem; line-height: 1.4; }
-.explore-card__mail { color: var(--es-accent, #1a9bef); font-size: 0.875rem; font-weight: 650; text-decoration: underline; }
 .explore-card__chips {
   display: flex;
   flex-wrap: wrap;

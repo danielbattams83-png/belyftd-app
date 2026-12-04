@@ -2,6 +2,7 @@ import {ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject
 import {Router, RouterLink} from '@angular/router';
 import {MatIconModule} from '@angular/material/icon';
 import {CurriculumService, countCompletedLifeLessons, findNextUnreadUnit, NextUnreadUnit} from '../services/curriculum.service';
+import {MENTOR_MESSAGE_FALLBACK, loadMentorMessageForDate} from '../models/mentor-message';
 
 const LABELS = ['Daily Lyft', 'Continue Learning', 'Life Lessons Progress', 'Your Key'] as const;
 
@@ -20,6 +21,7 @@ export class CoursesOverviewComponent {
   readonly completedLifeLessons = computed(() => countCompletedLifeLessons(this.curriculum.completedIds()));
   readonly lifeLessonsPercent = computed(() => Math.min(100, this.completedLifeLessons() * 10));
   readonly activeIndex = signal(0);
+  readonly dailyMessage = signal(MENTOR_MESSAGE_FALLBACK);
   readonly track = viewChild<ElementRef<HTMLElement>>('track');
   private wheelLockedUntil = 0;
   private pointerStartX = 0;
@@ -30,6 +32,7 @@ export class CoursesOverviewComponent {
   private swiped = false;
 
   constructor() {
+    void loadMentorMessageForDate().then(message => this.dailyMessage.set(message));
     effect(onCleanup => {
       const track = this.track()?.nativeElement;
       if (!track) return;

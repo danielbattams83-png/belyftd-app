@@ -53,6 +53,7 @@ export const DASHBOARD_BENTO_CARDS: BentoCard[] = [
     heading: "The Lyft'd System",
     text: 'The full Lyft’d path, gathered in one place.',
     detail: 'This is a preview. The Transformation System opens here when it is ready.',
+    contactEmail: 'belyftd@gmail.com',
     comingSoon: true,
   },
   {

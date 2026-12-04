@@ -15,15 +15,19 @@
                     <h3>Daily Lyft</h3>
                     <p class="card-subtitle">Larry's Mentor Messages</p>
                   </div>
-                  <span class="day-pill">DAY 1</span>
+                  @if (dailyMessage().day) {
+                    <span class="day-pill">DAY {{ dailyMessage().day }}</span>
+                  }
                 </div>
-                <h4 class="spotlight-title">Believe In Yourself</h4>
-                <div class="quote-panel">
-                  <span class="quote-mark quote-mark--open" aria-hidden="true">“</span>
-                  <p class="quote-hook">Take a moment to pause and reflect.</p>
-                  <p>You do not need to have every answer before you begin. Recognise the strengths you already have, take the next step and learn as you go. Your confidence grows when you give yourself a chance.</p>
-                  <span class="quote-mark quote-mark--close" aria-hidden="true">”</span>
-                </div>
+                @if (dailyMessage().day) {
+                  <h4 class="spotlight-title">{{ dailyMessage().title }}</h4>
+                  <div class="quote-panel">
+                    <span class="quote-mark quote-mark--open" aria-hidden="true">“</span>
+                    <p class="quote-hook">{{ dailyMessage().hook }}</p>
+                    <p class="daily-lyft-message">{{ dailyMessage().message }}</p>
+                    <span class="quote-mark quote-mark--close" aria-hidden="true">”</span>
+                  </div>
+                }
               }
               @case (1) {
                 <div class="card-top"><span class="eyebrow">YOUR NEXT STEP</span><mat-icon aria-hidden="true">event_available</mat-icon></div>

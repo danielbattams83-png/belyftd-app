@@ -26,7 +26,7 @@ export function mentorMessageFromCatalog(messages: readonly MentorMessage[], dat
   return {...message, title: displayTitle(message.title)};
 }
 
-/** Fetches the catalog only when Your Key is opened. Later visits reuse the same module. */
+/** Loads the 365-message catalog. Your Key and the Daily Lyft card share this lookup. */
 export function loadMentorMessageForDate(date = new Date()): Promise<MentorMessage> {
   const pending = catalog
     ? Promise.resolve(catalog)

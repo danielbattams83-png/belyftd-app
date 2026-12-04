@@ -168,6 +168,12 @@ progress::-moz-progress-bar { background: var(--overview-accent); border-radius:
   line-height: 1.55;
 }
 .card-face--spotlight .quote-panel p.quote-hook { font-weight: 700; margin-bottom: .55rem; }
+.daily-lyft-message {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 .unit-line { margin: 0; color: var(--overview-text); font-weight: 650; }
 .unit-line--title { color: var(--overview-muted); font-weight: 500; }
 .complete-note { margin: 0; color: var(--overview-amber); font-weight: 700; }

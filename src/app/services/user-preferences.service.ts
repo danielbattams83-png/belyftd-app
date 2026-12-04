@@ -18,6 +18,7 @@ export const APP_LANGUAGES: readonly AppLanguage[] = [
   {name: 'Swahili', codes: ['sw', 'sw-ke', 'sw-tz']},
   {name: 'Nigerian Pidgin', codes: ['pcm']},
   {name: 'Indonesian', codes: ['id', 'id-id']},
+  {name: 'Malaysian', codes: ['ms', 'ms-my']},
   {name: 'Bahasa Gaul', codes: ['id-gaul']},
   {name: 'Japanese', codes: ['ja', 'ja-jp']},
   {name: 'Hindi', codes: ['hi', 'hi-in']},

@@ -3,6 +3,7 @@ import {TestBed} from '@angular/core/testing';
 import {provideRouter} from '@angular/router';
 import {CoursesOverviewComponent} from './courses-overview.component';
 import {CurriculumService, countCompletedLifeLessons, findNextUnreadUnit} from '../services/curriculum.service';
+import {loadMentorMessageForDate} from '../models/mentor-message';
 import {CurriculumModule} from '../models/curriculum.model';
 
 const modules: CurriculumModule[] = [
@@ -53,11 +54,13 @@ describe('next unread unit', () => {
 
 describe('courses overview carousel', () => {
   it('shows the four learning cards and no mentor cards', async () => {
-    const {component, element} = await setup();
+    const {fixture, component, element} = await setup();
     expect(component.labels).toEqual(['Daily Lyft', 'Continue Learning', 'Life Lessons Progress', 'Your Key']);
     expect(element.querySelectorAll('.overview-card')).toHaveLength(4);
-    expect(element.textContent).toContain('DAY 1');
-    expect(element.textContent).toContain('Believe In Yourself');
+    const message = await loadMentorMessageForDate();
+    fixture.detectChanges();
+    expect(element.textContent).toContain(`DAY ${message.day}`);
+    expect(element.textContent).toContain(message.title);
     expect(element.textContent).toContain('Module 1:');
     expect(element.textContent).toContain('Unit 1: Mindset');
     expect(element.textContent).toContain('0 of 10');

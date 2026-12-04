@@ -20,6 +20,9 @@
 
       <h4 class="explore-card__title font-display">{{ card.heading }}</h4>
       <p class="explore-card__text">{{ card.text }}</p>
+      @if (card.contactEmail) {
+        <p class="explore-card__contact">For more information contact <a class="explore-card__mail" [href]="'mailto:' + card.contactEmail" (click)="$event.stopPropagation()">{{ card.contactEmail }}</a></p>
+      }
 
       <div class="explore-card__panel" [id]="'explore-card-panel-' + i" [attr.inert]="open ? null : ''">
         <div class="explore-card__panel-inner">
@@ -47,9 +50,6 @@
                 </li>
               }
             </ol>
-          }
-          @if (card.contactEmail) {
-            <a class="explore-card__mail" [href]="'mailto:' + card.contactEmail" (click)="$event.stopPropagation()">{{ card.contactEmail }}</a>
           }
           @if (card.chips?.length) {
             <ul class="explore-card__chips" role="list">
