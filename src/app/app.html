@@ -1052,31 +1052,31 @@
               @if (messageLibraryLoading()) {
                 <p role="status" class="text-sm text-slate-500 dark:text-slate-300">Loading messages…</p>
               } @else {
-                <ul class="message-library-list" role="list">
+                <ul class="m-0 flex max-h-[min(60vh,32rem)] list-none flex-col gap-2.5 overflow-auto p-0" role="list">
                   @for (item of filteredMentorMessages(); track item.day) {
-                    <li class="message-library-item" [class.is-open]="shownMentorMessage().day === item.day">
-                      <button type="button" class="message-library-open" (click)="openMentorMessage(item.day)">
-                        <span class="message-library-meta">
+                    @let itemSaved = preferences.savedDailyMessages().includes(item.day);
+                    <li [class]="'grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 rounded-2xl border bg-white p-3.5 dark:bg-slate-950 ' + (shownMentorMessage().day === item.day ? 'border-indigo-500' : 'border-slate-900/10 dark:border-white/10')">
+                      <button type="button" class="flex min-w-0 cursor-pointer flex-col gap-1 border-0 bg-transparent p-0 text-left text-inherit" (click)="openMentorMessage(item.day)">
+                        <span class="flex flex-wrap items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400">
                           <span>Day {{ item.day }} · {{ item.dateLabel }}</span>
-                          <span class="message-library-topic">{{ item.topic }}</span>
+                          <span class="rounded-full bg-indigo-500/10 px-1.5 py-0.5 text-[0.68rem] text-indigo-800 dark:text-indigo-200">{{ item.topic }}</span>
                         </span>
-                        <span class="message-library-card-title">{{ item.title }}</span>
-                        <span class="message-library-preview">{{ item.message }}</span>
+                        <span class="text-[0.95rem] font-extrabold text-slate-900 dark:text-slate-50">{{ item.title }}</span>
+                        <span class="line-clamp-2 text-[0.8125rem] leading-snug text-slate-600 dark:text-slate-400">{{ item.message }}</span>
                       </button>
                       <button
                         type="button"
-                        class="message-library-save"
-                        [class.is-saved]="preferences.savedDailyMessages().includes(item.day)"
-                        [attr.aria-pressed]="preferences.savedDailyMessages().includes(item.day)"
-                        [attr.aria-label]="(preferences.savedDailyMessages().includes(item.day) ? 'Saved' : 'Save') + ' day ' + item.day"
+                        [class]="'inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-full border px-2.5 text-xs font-bold ' + (itemSaved ? 'border-amber-400 bg-amber-400 text-slate-900' : 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-400/50 dark:bg-amber-400/10 dark:text-amber-300')"
+                        [attr.aria-pressed]="itemSaved"
+                        [attr.aria-label]="(itemSaved ? 'Saved' : 'Save') + ' day ' + item.day"
                         (click)="toggleSavedMessage(item.day)"
                       >
-                        <mat-icon aria-hidden="true">{{ preferences.savedDailyMessages().includes(item.day) ? 'bookmark' : 'bookmark_border' }}</mat-icon>
-                        <span>{{ preferences.savedDailyMessages().includes(item.day) ? 'Saved' : 'Save' }}</span>
+                        <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">{{ itemSaved ? 'bookmark' : 'bookmark_border' }}</mat-icon>
+                        <span>{{ itemSaved ? 'Saved' : 'Save' }}</span>
                       </button>
                     </li>
                   } @empty {
-                    <li class="message-library-empty">No messages match that search.</li>
+                    <li class="px-1 py-3 text-sm text-slate-500">No messages match that search.</li>
                   }
                 </ul>
               }
