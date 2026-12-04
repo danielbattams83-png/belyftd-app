@@ -102,11 +102,15 @@
             id="install-app-btn"
             type="button"
             (click)="handleInstallClick()"
-            class="install-app-button h-9 px-3 rounded-[10px] bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition focus-accessible shadow-sm shrink-0"
+            class="install-app-button flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border border-slate-200/80 bg-slate-900/5 px-3 text-xs font-medium tracking-tight text-slate-800 transition hover:bg-slate-900/10 focus-accessible dark:border-white/10 dark:bg-white/10 dark:text-slate-100 dark:hover:bg-white/15"
             aria-label="Install Lyftd app"
             title="Install Lyftd"
           >
-            <mat-icon class="text-base">download</mat-icon>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="8" />
+              <path d="M12 8.5v6" />
+              <path d="m9.25 12.25 2.75 2.75 2.75-2.75" />
+            </svg>
             <span class="install-app-label">Install</span>
           </button>
         }
@@ -973,8 +977,7 @@
             @let saved = preferences.savedDailyMessages().includes(message.day);
             <header class="daily-message-top">
               <div>
-                <h3 id="daily-message-title">{{ viewingPastMessage() ? 'Daily Message' : "Today's Message" }}</h3>
-                <p>Larry's Mentor Messages</p>
+                <h3 id="daily-message-title">{{ viewingPastMessage() ? 'Daily Message' : "Today's Mentor Message" }}</h3>
               </div>
               <div class="daily-message-actions">
                 <span class="daily-message-day">@if (message.day) {DAY {{ message.day }}}</span>
@@ -987,7 +990,7 @@
               </div>
             </header>
             @if (viewingPastMessage()) {
-              <button type="button" class="daily-message-back" (click)="showTodaysMessage()">Back to Today's Message</button>
+              <button type="button" class="daily-message-back" (click)="showTodaysMessage()">Back to Today's Mentor Message</button>
             }
             @if (message.day) {
               <h4 class="daily-message-title">{{ message.title }}</h4>
@@ -1004,15 +1007,22 @@
             }
           </section>
 
-          <div class="mt-4 flex flex-wrap items-center gap-3">
+          <div class="mt-4">
             <button
               type="button"
-              class="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-indigo-200 bg-white px-4 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50 focus-accessible dark:border-indigo-900/60 dark:bg-slate-900 dark:text-indigo-300 dark:hover:bg-indigo-950/40"
+              class="flex min-h-[44px] w-full items-center gap-3 rounded-xl border border-white/10 bg-[#0F172A] px-4 py-2.5 text-left text-sm font-medium text-white shadow-sm transition hover:bg-[#1E293B] focus-accessible"
               [attr.aria-expanded]="messageLibraryOpen()"
               aria-controls="message-library"
               (click)="toggleMessageLibrary()"
-            >{{ messageLibraryOpen() ? 'Hide Message Library' : 'Browse & Search Daily Messages' }}</button>
-            <span class="inline-flex min-h-[44px] items-center rounded-full bg-amber-50 px-3 text-xs font-bold text-amber-800 dark:bg-amber-950/40 dark:text-amber-200">{{ preferences.savedDailyMessages().length }} saved</span>
+            >
+              <svg class="shrink-0" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="m16 16 4 4" />
+              </svg>
+              <span class="min-w-0 flex-1 leading-tight">{{ messageLibraryOpen() ? 'Hide Message Library' : 'Browse & Search Daily Messages' }}</span>
+              <span class="shrink-0 rounded-full border border-white/10 bg-white/10 px-2.5 py-0.5 text-xs font-medium text-slate-200">★ {{ preferences.savedDailyMessages().length }} saved</span>
+              <span class="shrink-0 text-xs text-slate-300" aria-hidden="true">{{ messageLibraryOpen() ? '▴' : '▾' }}</span>
+            </button>
           </div>
 
           @if (messageLibraryOpen()) {
