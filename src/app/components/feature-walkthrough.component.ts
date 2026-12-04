@@ -132,7 +132,7 @@ export class FeatureWalkthroughComponent implements OnInit, AfterViewInit, OnDes
     {title: 'Find support that fits', sentence: 'Browse mentors by age and specialty, then connect directly with someone who understands your goals.', icon: 'people_alt', section: 'Mentors', tab: 'mentors', targetSelectors: ['#mentors-tour-anchor']},
     {title: 'Turn goals into action', sentence: 'Create a Lyft\'d Life Lesson, break it into manageable steps, and track your progress along the way.', icon: 'flag', section: 'Lyft\'d Life Lessons', tab: 'quests', targetSelectors: ['#life-lessons']},
     {title: 'Lift up your community', sentence: 'Share a win or encourage someone on the Hype Wall. The Partners page introduces organizations investing in the youth community.', icon: 'forum', section: 'Community', tab: 'community', targetSelectors: ['#community-tour-anchor', '#tab-community-content h2']},
-    {title: 'Build a steady rhythm', sentence: 'Your streak makes daily practice visible. You can set reminders and find offline support in the app.', icon: 'local_fire_department', section: 'Home', tab: 'daily-lyft', targetSelectors: ['#streak-indicator-btn', '#daily-message-reminder-toggle']},
+    {title: 'Build a steady rhythm', sentence: 'Your streak makes daily practice visible. You can set a reminder for a daily mentor message.', icon: 'local_fire_department', section: 'Home', tab: 'daily-lyft', targetSelectors: ['#streak-indicator-btn', '#daily-message-reminder-toggle']},
     {title: 'Make it yours', sentence: 'Visit your profile to update your details, change the theme, and adjust accessibility preferences.', icon: 'tune', section: 'Profile', tab: 'daily-lyft', targetSelectors: ['#open-profile-dialog-btn']}
   ];
 

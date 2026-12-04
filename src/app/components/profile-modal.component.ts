@@ -227,11 +227,6 @@ const PROFILE_VIDEOS = {
             </section>
           }
 
-          <div id="offline-reading-note" class="rounded-2xl border border-slate-200/80 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-850">
-            <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100">Offline reading available</h4>
-            <p class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Saved lessons and messages can be read offline, even when you are not connected.</p>
-          </div>
-
           <div class="space-y-3" aria-labelledby="profile-accessibility-title">
             <h4 id="profile-accessibility-title" class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Accessibility</h4>
 
