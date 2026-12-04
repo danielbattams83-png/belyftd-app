@@ -79,6 +79,7 @@ export interface UserProfileDocument {
   secondaryLanguage?: string;
   birthdayMonth?: number | null;
   birthdayDay?: number | null;
+  savedDailyMessages?: number[];
   focusAreas?: string[];
   selectedMentorIds?: string[];
   tourCompleted?: boolean;
@@ -485,7 +486,7 @@ export class FirebaseService {
   }
 
   /** Saves language and birthday choices locally, and to Firestore when a signed-in profile exists. */
-  async savePreferenceFields(fields: Partial<Pick<UserProfileDocument, 'preferredLanguage' | 'secondaryLanguage' | 'birthdayMonth' | 'birthdayDay'>>): Promise<void> {
+  async savePreferenceFields(fields: Partial<Pick<UserProfileDocument, 'preferredLanguage' | 'secondaryLanguage' | 'birthdayMonth' | 'birthdayDay' | 'savedDailyMessages'>>): Promise<void> {
     const current = this.userProfile();
     if (current) {
       const updated = {...current, ...fields, updatedAt: new Date().toISOString()};

@@ -1,4 +1,4 @@
-import {Injectable, computed, effect, inject, signal} from '@angular/core';
+import {Injectable, computed, effect, inject, signal, untracked} from '@angular/core';
 import {FirebaseService} from './firebase.service';
 import {countCompletedLifeLessons} from './curriculum.service';
 
@@ -47,6 +47,7 @@ const SECONDARY_KEY = 'belyftd_secondary_language';
 const BIRTHDAY_KEY = 'belyftd_birthday';
 const VIEWED_LESSONS_KEY = 'belyftd_life_lessons_viewed';
 const DAILY_READS_KEY = 'belyftd_daily_messages_read';
+const SAVED_MESSAGES_KEY = 'belyftd_saved_daily_messages';
 
 const languageNames = new Set(APP_LANGUAGES.map(language => language.name));
 
@@ -69,6 +70,17 @@ function writeList(key: string, values: readonly string[]): void {
   localStorage.setItem(key, JSON.stringify(values));
 }
 
+function normalizeSavedDays(values: readonly unknown[]): number[] {
+  const days = values
+    .map(value => typeof value === 'number' ? value : Number(value))
+    .filter(day => Number.isInteger(day) && day >= 1 && day <= 366);
+  return [...new Set(days)].sort((left, right) => left - right);
+}
+
+function sameDays(left: readonly number[], right: readonly number[]): boolean {
+  return left.length === right.length && left.every((day, index) => day === right[index]);
+}
+
 function lifeLessonKey(value: string): string | null {
   return value.match(/life-\d+/)?.[0] ?? null;
 }
@@ -87,6 +99,8 @@ export class UserPreferencesService {
   readonly birthdayDay = signal<number | null>(null);
   readonly viewedLifeLessons = signal<string[]>([]);
   readonly dailyMessageReads = signal<string[]>([]);
+  readonly savedDailyMessages = signal<number[]>([]);
+  private appliedRemoteSaved: string | null = null;
 
   readonly birthdayDayOptions = computed(() => {
     const month = this.months.find(item => item.value === this.birthdayMonth());
@@ -121,10 +135,29 @@ export class UserPreferencesService {
       if (day >= 1 && day <= 31) this.birthdayDay.set(day);
       this.viewedLifeLessons.set(readList(VIEWED_LESSONS_KEY));
       this.dailyMessageReads.set(readList(DAILY_READS_KEY));
+      this.savedDailyMessages.set(normalizeSavedDays(readList(SAVED_MESSAGES_KEY)));
       document.addEventListener('loadedmetadata', event => {
         if (event.target instanceof HTMLVideoElement) this.applyCaptions(event.target);
       }, true);
     }
+
+    effect(() => {
+      const profile = this.firebase.userProfile();
+      if (!profile) return;
+      const remote = normalizeSavedDays(profile.savedDailyMessages ?? []);
+      const stamp = remote.join(',');
+      if (stamp === this.appliedRemoteSaved) return;
+      this.appliedRemoteSaved = stamp;
+      const local = untracked(() => this.savedDailyMessages());
+      const merged = normalizeSavedDays([...local, ...remote]);
+      if (!sameDays(merged, local)) {
+        this.savedDailyMessages.set(merged);
+        writeList(SAVED_MESSAGES_KEY, merged.map(String));
+      }
+      if (!sameDays(merged, remote)) {
+        void this.firebase.savePreferenceFields({savedDailyMessages: merged});
+      }
+    });
 
     effect(() => {
       const profile = this.firebase.userProfile();
@@ -185,6 +218,18 @@ export class UserPreferencesService {
     const next = [...this.viewedLifeLessons(), key];
     this.viewedLifeLessons.set(next);
     writeList(VIEWED_LESSONS_KEY, next);
+  }
+
+  toggleSavedDailyMessage(day: number): void {
+    if (!Number.isInteger(day) || day < 1) return;
+    const current = this.savedDailyMessages();
+    const next = current.includes(day)
+      ? current.filter(item => item !== day)
+      : [...current, day].sort((left, right) => left - right);
+    this.savedDailyMessages.set(next);
+    this.appliedRemoteSaved = next.join(',');
+    writeList(SAVED_MESSAGES_KEY, next.map(String));
+    void this.firebase.savePreferenceFields({savedDailyMessages: next});
   }
 
   markDailyMessageRead(date = new Date().toISOString().slice(0, 10)): void {

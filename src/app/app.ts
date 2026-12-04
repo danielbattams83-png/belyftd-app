@@ -14,7 +14,7 @@ import {VideoCarouselComponent} from './components/video-carousel/video-carousel
 import {HOME_CAROUSEL_START, HOME_CAROUSEL_VIDEOS} from './components/video-carousel/video-carousel.videos';
 import {DASHBOARD_BENTO_CARDS, mentorBentoCards} from './components/spotlight-bento/spotlight-bento.cards';
 import {LIFE_LESSON_CARDS} from './components/spotlight-bento/life-lesson.cards';
-import {MENTOR_MESSAGE_FALLBACK, loadMentorMessageForDate} from './models/mentor-message';
+import {MENTOR_MESSAGE_FALLBACK, MESSAGE_TOPICS, MentorMessage, filterMentorMessages, loadMentorMessageCatalog, loadMentorMessageForDate, messageDateLabel, messageTopic} from './models/mentor-message';
 import {NavigationService} from './services/navigation.service';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {afterNextRender, DestroyRef, ElementRef, viewChild, ChangeDetectionStrategy, Component, computed, inject, signal, effect} from '@angular/core';
@@ -192,6 +192,28 @@ export class App {
   readonly yourKeyIntroSrc = 'https://firebasestorage.googleapis.com/v0/b/belyft-d-app.firebasestorage.app/o/App_Videos%2Fyou-key-intro.mp4?alt=media';
   readonly yourKeyIntroPoster = '/videos/you-key-intro.webp';
   readonly todaysMentorMessage = signal(MENTOR_MESSAGE_FALLBACK);
+  readonly messageTopics = MESSAGE_TOPICS;
+  readonly messageLibraryOpen = signal(false);
+  readonly messageLibraryLoading = signal(false);
+  readonly messageCatalog = signal<MentorMessage[]>([]);
+  readonly selectedMessageDay = signal<number | null>(null);
+  readonly messageTopicFilter = signal<'all' | 'saved' | typeof MESSAGE_TOPICS[number]>('all');
+  readonly messageQuery = signal('');
+  readonly shownMentorMessage = computed(() => {
+    const day = this.selectedMessageDay();
+    if (day == null) return this.todaysMentorMessage();
+    return this.messageCatalog().find(message => message.day === day) ?? this.todaysMentorMessage();
+  });
+  readonly viewingPastMessage = computed(() => {
+    const shown = this.shownMentorMessage();
+    const today = this.todaysMentorMessage();
+    return shown.day > 0 && today.day > 0 && shown.day !== today.day;
+  });
+  readonly filteredMentorMessages = computed(() => filterMentorMessages(this.messageCatalog(), {
+    query: this.messageQuery(),
+    topic: this.messageTopicFilter(),
+    savedDays: new Set(this.preferences.savedDailyMessages()),
+  }).map(message => ({...message, topic: messageTopic(message), dateLabel: messageDateLabel(message.day)})));
   readonly yourKeyMuted = signal(true);
   readonly yourKeyEnded = signal(false);
   readonly yourKeyProgress = signal(0);
@@ -207,6 +229,36 @@ export class App {
       video.volume = 0;
     }
     if (video.paused && !this.yourKeyEnded()) video.play().catch(() => undefined);
+  }
+
+  toggleMessageLibrary(): void {
+    const open = !this.messageLibraryOpen();
+    this.messageLibraryOpen.set(open);
+    if (!open || this.messageCatalog().length || this.messageLibraryLoading()) return;
+    this.messageLibraryLoading.set(true);
+    void loadMentorMessageCatalog().then(messages => {
+      this.messageCatalog.set(messages);
+      this.messageLibraryLoading.set(false);
+    }).catch(() => this.messageLibraryLoading.set(false));
+  }
+
+  openMentorMessage(day: number): void {
+    this.selectedMessageDay.set(day);
+    this.scrollToDailyMessage();
+  }
+
+  showTodaysMessage(): void {
+    this.selectedMessageDay.set(null);
+    this.scrollToDailyMessage();
+  }
+
+  private scrollToDailyMessage(): void {
+    if (typeof document === 'undefined') return;
+    document.getElementById('daily-message-title')?.scrollIntoView({block: 'start', behavior: 'smooth'});
+  }
+
+  toggleSavedMessage(day: number): void {
+    this.preferences.toggleSavedDailyMessage(day);
   }
 
   keepYourKeyMuted(event: Event): void {
