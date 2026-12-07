@@ -17,6 +17,8 @@ async function main() {
       {name: 'Tier 2 can read Tier 2 content', auth: {subscriptionTier: 2}, moduleId: 'module-10', allowed: true},
       {name: 'Tier 2 cannot read Tier 3 content', auth: {subscriptionTier: 2}, moduleId: 'module-11', allowed: false},
       {name: 'Tier 3 can read translated Tier 3 content', auth: {subscriptionTier: 3}, moduleId: 'module-12', allowed: true},
+      {name: 'Tier 2 cannot read Module 13 translations', auth: {subscriptionTier: 2}, moduleId: 'module-13', allowed: false},
+      {name: 'Tier 3 can read Module 21 translations', auth: {subscriptionTier: 3}, moduleId: 'module-21', allowed: true},
       {name: 'Super admin can read protected translations', auth: {superAdmin: true}, moduleId: 'module-12', allowed: true},
     ];
     for (const scenario of cases) {
