@@ -1,4 +1,4 @@
-import {AfterViewInit, ChangeDetectionStrategy, Component, inject, input, OnDestroy, OnInit, output, signal} from '@angular/core';
+import {AfterViewInit, ChangeDetectionStrategy, Component, HostListener, inject, input, OnDestroy, OnInit, output, signal} from '@angular/core';
 import {A11yModule} from '@angular/cdk/a11y';
 import {MatIconModule} from '@angular/material/icon';
 import {FirebaseService} from '../services/firebase.service';
@@ -36,7 +36,7 @@ interface WalkthroughStep {
       }
     </div>
 
-    <section
+      <section
       id="feature-tour-panel"
       role="dialog"
       aria-modal="true"
@@ -44,7 +44,6 @@ interface WalkthroughStep {
       aria-describedby="feature-tour-sentence"
       cdkTrapFocus
       [cdkTrapFocusAutoCapture]="true"
-      (keydown.escape)="skipTour()"
       class="fixed left-3 right-3 z-[82] mx-auto flex max-h-[min(58dvh,28rem)] w-auto max-w-none flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-950 shadow-2xl sm:left-auto sm:right-6 sm:w-[24rem] sm:max-w-[calc(100vw-3rem)] sm:max-h-[min(72vh,34rem)] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
       [style.top.px]="panelTop()"
       [style.bottom]="panelTop() === null ? 'calc(env(safe-area-inset-bottom, 0px) + 0.75rem)' : null"
@@ -73,8 +72,8 @@ interface WalkthroughStep {
 
         <div class="mt-4" role="progressbar" aria-label="Tour progress" aria-valuemin="1" [attr.aria-valuemax]="steps.length" [attr.aria-valuenow]="stepIndex() + 1" [attr.aria-valuetext]="'Step ' + (stepIndex() + 1) + ' of ' + steps.length">
           <div class="mb-2 flex items-center justify-between text-xs">
-            <span class="font-semibold text-slate-500 dark:text-slate-400" aria-live="polite" aria-atomic="true">Step {{ stepIndex() + 1 }} of {{ steps.length }}</span>
-            <span class="text-slate-400 dark:text-slate-500">{{ steps[stepIndex()].section }}</span>
+            <span class="font-semibold text-slate-700 dark:text-slate-300" aria-live="polite" aria-atomic="true">Step {{ stepIndex() + 1 }} of {{ steps.length }}</span>
+            <span class="text-slate-700 dark:text-slate-300">{{ steps[stepIndex()].section }}</span>
           </div>
           <div class="grid grid-cols-8 gap-1" aria-hidden="true">
             @for (item of steps; track item.title; let index = $index) {
@@ -145,6 +144,7 @@ export class FeatureWalkthroughComponent implements OnInit, AfterViewInit, OnDes
   private resizeObserver: ResizeObserver | null = null;
   private speechUtterance: SpeechSynthesisUtterance | null = null;
   private startingTab: WalkthroughTab = 'daily-lyft';
+  private tourClosed = false;
 
   private readonly firebaseService = inject(FirebaseService);
 
@@ -164,6 +164,12 @@ export class FeatureWalkthroughComponent implements OnInit, AfterViewInit, OnDes
     window.removeEventListener('scroll', this.updateTarget, true);
     this.resizeObserver?.disconnect();
     this.stopSpeech();
+  }
+
+  @HostListener('document:keydown.escape', ['$event'])
+  onDocumentEscape(event: Event): void {
+    event.preventDefault();
+    this.skipTour();
   }
 
   panelTop(): number | null {
@@ -202,7 +208,7 @@ export class FeatureWalkthroughComponent implements OnInit, AfterViewInit, OnDes
   }
 
   skipTour(): void {
-    if (this.saving()) return;
+    if (this.tourClosed) return;
     try {
       localStorage.setItem('tourCompleted', 'true');
     } catch (error) {
@@ -250,6 +256,8 @@ export class FeatureWalkthroughComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private closeTour(): void {
+    if (this.tourClosed) return;
+    this.tourClosed = true;
     this.stopSpeech();
     this.tabChange.emit(this.startingTab);
     this.completed.emit();

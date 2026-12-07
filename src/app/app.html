@@ -37,7 +37,7 @@
         <button
           type="button"
           (click)="selectTab('daily-lyft')"
-          [class]="activeTab() === 'daily-lyft' ? 'text-indigo-600 font-semibold border-b-2 border-indigo-600 pb-1' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors'"
+          [class]="activeTab() === 'daily-lyft' ? 'text-indigo-600 font-semibold border-b-2 border-indigo-600 pb-1' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors'"
           class="cursor-pointer"
         >
           Home
@@ -45,7 +45,7 @@
         <button
           type="button"
           (click)="selectTab('courses')"
-          [class]="activeTab() === 'courses' ? 'text-indigo-600 font-semibold border-b-2 border-indigo-600 pb-1' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors'"
+          [class]="activeTab() === 'courses' ? 'text-indigo-600 font-semibold border-b-2 border-indigo-600 pb-1' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors'"
           class="cursor-pointer flex items-center gap-1.5"
         >
           <span>Courses</span>
@@ -54,7 +54,7 @@
           id="desktop-mentors-nav-btn"
           type="button"
           (click)="selectTab('mentors')"
-          [class]="activeTab() === 'mentors' ? 'text-indigo-600 font-semibold border-b-2 border-indigo-600 pb-1' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors'"
+          [class]="activeTab() === 'mentors' ? 'text-indigo-600 font-semibold border-b-2 border-indigo-600 pb-1' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors'"
           class="cursor-pointer"
         >
           Mentors
@@ -62,7 +62,7 @@
         <button
           type="button"
           (click)="selectTab('quests')"
-          [class]="activeTab() === 'quests' ? 'text-indigo-600 font-semibold border-b-2 border-indigo-600 pb-1' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors'"
+          [class]="activeTab() === 'quests' ? 'text-indigo-600 font-semibold border-b-2 border-indigo-600 pb-1' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors'"
           class="cursor-pointer whitespace-nowrap"
         >
           Life Lessons
@@ -79,7 +79,7 @@
         <button
           type="button"
           (click)="selectTab('faq')"
-          [class]="activeTab() === 'faq' ? 'text-indigo-600 font-semibold border-b-2 border-indigo-600 pb-1' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors'"
+          [class]="activeTab() === 'faq' ? 'text-indigo-600 font-semibold border-b-2 border-indigo-600 pb-1' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors'"
           class="cursor-pointer whitespace-nowrap"
         >
           F.A.Q.
@@ -87,7 +87,7 @@
         <button
           type="button"
           (click)="selectTab('partners')"
-          [class]="activeTab() === 'partners' ? 'text-indigo-600 font-semibold border-b-2 border-indigo-600 pb-1' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors'"
+          [class]="activeTab() === 'partners' ? 'text-indigo-600 font-semibold border-b-2 border-indigo-600 pb-1' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors'"
           class="cursor-pointer whitespace-nowrap"
         >
           Partner With Us
@@ -124,7 +124,7 @@
             id="open-register-btn"
             type="button"
             (click)="openRegisterModal()"
-            class="inline-flex h-10 items-center gap-2 rounded-[10px] bg-indigo-400 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-indigo-700 focus-accessible sm:px-5"
+            class="header-signin-button inline-flex h-10 items-center gap-2 rounded-[10px] bg-indigo-700 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-indigo-800 focus-accessible sm:px-5"
           >
             <mat-icon class="text-base">login</mat-icon>
             <span class="header-signin-full">Sign In / Register</span><span class="header-signin-short">Sign in</span>
@@ -195,14 +195,14 @@
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-md">
+              <span class="text-[0.6875rem] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-md">
                 Simulated Push
               </span>
               <strong class="text-sm font-semibold">{{ simulatedNotificationToast()?.title }}</strong>
             </div>
             <p class="text-xs text-white/90 mt-0.5">
               {{ simulatedNotificationToast()?.body }} 
-              <span class="font-mono text-[11px] opacity-75 hidden md:inline">({{ simulatedNotificationToast()?.link }})</span>
+              <span class="font-mono text-[0.6875rem] opacity-75 hidden md:inline">({{ simulatedNotificationToast()?.link }})</span>
             </p>
           </div>
         </div>
@@ -497,13 +497,13 @@
                   </div>
 
                   <div class="min-w-0">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                    <span class="text-[0.625rem] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                       {{ track.category }}
                     </span>
                     <h5 class="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
                       {{ track.title }}
                     </h5>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                    <p class="text-[0.6875rem] text-slate-500 dark:text-slate-400 truncate mt-0.5">
                       {{ track.speaker }} • {{ track.duration }}
                     </p>
                   </div>
@@ -656,7 +656,7 @@
             @for (journal of dataService.voiceJournals(); track journal.id) {
               <div class="card p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-750 flex flex-col justify-between">
                 <div>
-                  <div class="flex items-center justify-between gap-1 text-[11px] text-slate-400 mb-1.5">
+                  <div class="flex items-center justify-between gap-1 text-[0.6875rem] text-slate-400 mb-1.5">
                     <span>{{ journal.date }}</span>
                     <span class="font-semibold text-indigo-600 dark:text-indigo-400">{{ journal.mood }}</span>
                   </div>
@@ -669,7 +669,7 @@
                 </div>
 
                 <div class="mt-3 pt-2.5 border-t border-slate-200/70 dark:border-slate-700 flex items-center justify-between">
-                  <span class="text-[11px] text-slate-400 font-mono">0:{{ journal.durationSec }}</span>
+                  <span class="text-[0.6875rem] text-slate-400 font-mono">0:{{ journal.durationSec }}</span>
                   <button
                     type="button"
                     (click)="playRecordedJournal(journal)"
@@ -854,13 +854,13 @@
                   ></video>
                   <div class="pointer-events-none absolute inset-x-0 bottom-10 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-4 pb-3 pt-16">
                     <div class="flex items-end justify-between gap-3">
-                      <h3 class="text-[17px] font-bold leading-tight text-white">{{ intro.title }}</h3>
+                      <h3 class="text-[1.0625rem] font-bold leading-tight text-white">{{ intro.title }}</h3>
                       @if (intro.duration) {
                         <span class="shrink-0 rounded-full bg-black/40 px-2.5 py-1 text-xs text-white backdrop-blur-md">{{ intro.duration }}</span>
                       }
                     </div>
                     @if (intro.caption) {
-                      <p class="mt-1.5 text-[13px] leading-snug text-white/85">{{ intro.caption }}</p>
+                      <p class="mt-1.5 text-[0.8125rem] leading-snug text-white/85">{{ intro.caption }}</p>
                     }
                     @if (lifeLessonsEnded()) {
                       <p class="mt-2 text-xs font-semibold text-white">Tap to replay</p>
@@ -927,7 +927,7 @@
               ></video>
               <div class="pointer-events-none absolute inset-x-0 bottom-10 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-4 pb-3 pt-16">
                 <div class="flex items-end justify-between gap-3">
-                  <h3 class="text-[17px] font-bold leading-tight text-white">Your Key Intro</h3>
+                  <h3 class="text-[1.0625rem] font-bold leading-tight text-white">Your Key Intro</h3>
                   <span class="shrink-0 rounded-full bg-black/40 px-2.5 py-1 text-xs text-white backdrop-blur-md">0:24</span>
                 </div>
                 @if (yourKeyEnded()) {
@@ -1178,11 +1178,11 @@
                       <h3 class="text-xs font-bold text-slate-900 dark:text-slate-100 font-display">
                         {{ post.authorName }}
                       </h3>
-                      <p class="text-[11px] text-slate-400">{{ post.authorGrade }} • {{ post.timestamp }}</p>
+                      <p class="text-[0.6875rem] text-slate-400">{{ post.authorGrade }} • {{ post.timestamp }}</p>
                     </div>
                   </div>
 
-                  <span class="px-2.5 py-1 text-[10px] font-bold rounded-full uppercase tracking-wider bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300">
+                  <span class="px-2.5 py-1 text-[0.625rem] font-bold rounded-full uppercase tracking-wider bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300">
                     {{ post.type }}
                   </span>
                 </div>
@@ -1214,7 +1214,7 @@
                   <span>Lyft'd ({{ post.lyftsCount }})</span>
                 </button>
 
-                <span class="text-[11px] text-slate-400">
+                <span class="text-[0.6875rem] text-slate-400">
                   Safe & Positive
                 </span>
               </div>
@@ -1254,7 +1254,7 @@
           </div>
           <label class="block text-sm font-semibold text-slate-800 dark:text-slate-100" for="faq-question">Question</label>
           <textarea id="faq-question" name="question" required rows="4" maxlength="2000" [value]="faqQuestion()" (input)="faqQuestion.set(readField($event))" class="border border-slate-300 bg-white text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100" placeholder="What would you like to know?"></textarea>
-          <label class="block text-sm font-semibold text-slate-800 dark:text-slate-100" for="faq-contact">Name or email <span class="font-medium text-slate-500">(optional)</span></label>
+          <label class="block text-sm font-semibold text-slate-800 dark:text-slate-100" for="faq-contact">Name or email <span class="font-medium text-slate-500 dark:text-slate-300">(optional)</span></label>
           <input id="faq-contact" name="contact" type="text" maxlength="200" autocomplete="email" [value]="faqContact()" (input)="faqContact.set(readField($event))" class="border border-slate-300 bg-white text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100" placeholder="Name or you@email.com" />
           <button type="submit" [disabled]="faqSending()" class="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60 focus-accessible">
             {{ faqSending() ? 'Sending…' : 'Submit Question' }}
@@ -1319,12 +1319,12 @@
         id="nav-daily-lyft-btn"
         type="button"
         (click)="selectTab('daily-lyft')"
-        [class]="activeTab() === 'daily-lyft' ? 'text-indigo-600 font-bold' : 'text-slate-400 dark:text-slate-500'"
+        [class]="activeTab() === 'daily-lyft' ? 'text-indigo-600 font-bold' : 'text-slate-600 dark:text-slate-300'"
         class="flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl cursor-pointer transition focus-accessible"
         aria-label="Home Tab"
       >
         <mat-icon class="text-xl">home</mat-icon>
-        <span class="text-[10px] tracking-tight font-medium">Home</span>
+        <span class="text-[0.625rem] tracking-tight font-medium">Home</span>
       </button>
 
       <!-- Tab 2: Courses (Foundational 10 Modules) -->
@@ -1332,12 +1332,12 @@
         id="nav-courses-btn"
         type="button"
         (click)="selectTab('courses')"
-        [class]="activeTab() === 'courses' ? 'text-indigo-600 font-bold' : 'text-slate-400 dark:text-slate-500'"
+        [class]="activeTab() === 'courses' ? 'text-indigo-600 font-bold' : 'text-slate-600 dark:text-slate-300'"
         class="flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl cursor-pointer transition focus-accessible"
         aria-label="Foundational Courses Tab"
       >
         <mat-icon class="text-xl">auto_stories</mat-icon>
-        <span class="text-[10px] tracking-tight font-medium">Courses</span>
+        <span class="text-[0.625rem] tracking-tight font-medium">Courses</span>
       </button>
 
       <!-- Tab 3: Mentors -->
@@ -1345,19 +1345,19 @@
         id="nav-mentors-btn"
         type="button"
         (click)="selectTab('mentors')"
-        [class]="activeTab() === 'mentors' ? 'text-indigo-600 font-bold' : 'text-slate-400 dark:text-slate-500'"
+        [class]="activeTab() === 'mentors' ? 'text-indigo-600 font-bold' : 'text-slate-600 dark:text-slate-300'"
         class="flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl cursor-pointer transition focus-accessible"
         aria-label="Mentors Tab"
       >
         <mat-icon class="text-xl">people</mat-icon>
-        <span class="text-[10px] tracking-tight font-medium">Mentors</span>
+        <span class="text-[0.625rem] tracking-tight font-medium">Mentors</span>
       </button>
 
       <button
         id="nav-quests-btn"
         type="button"
         (click)="selectTab('quests')"
-        [class]="activeTab() === 'quests' ? 'text-indigo-600 font-bold' : 'text-slate-400 dark:text-slate-500'"
+        [class]="activeTab() === 'quests' ? 'text-indigo-600 font-bold' : 'text-slate-600 dark:text-slate-300'"
         class="flex flex-col items-center gap-0.5 rounded-xl px-1 py-1 cursor-pointer transition focus-accessible"
         aria-label="Lyft'd Life Lessons"
       >
@@ -1381,7 +1381,7 @@
         id="nav-faq-btn"
         type="button"
         (click)="selectTab('faq')"
-        [class]="activeTab() === 'faq' ? 'text-indigo-600 font-bold' : 'text-slate-400 dark:text-slate-500'"
+        [class]="activeTab() === 'faq' ? 'text-indigo-600 font-bold' : 'text-slate-600 dark:text-slate-300'"
         class="flex flex-col items-center gap-0.5 rounded-xl px-1 py-1 cursor-pointer transition focus-accessible"
         aria-label="F.A.Q."
       >
@@ -1393,7 +1393,7 @@
         id="nav-partners-btn"
         type="button"
         (click)="selectTab('partners')"
-        [class]="activeTab() === 'partners' ? 'text-indigo-600 font-bold' : 'text-slate-400 dark:text-slate-500'"
+        [class]="activeTab() === 'partners' ? 'text-indigo-600 font-bold' : 'text-slate-600 dark:text-slate-300'"
         class="flex flex-col items-center gap-0.5 rounded-xl px-1 py-1 cursor-pointer transition focus-accessible"
         aria-label="Partner With Us"
       >
@@ -1598,7 +1598,7 @@
           <p class="text-xs font-semibold">
             {{ toast.streak }}-Day Consistency Streak Active
           </p>
-          <span class="text-[10px] opacity-85 font-mono">Timestamp: {{ toast.timestamp | slice:0:19 }}</span>
+          <span class="text-[0.625rem] opacity-85 font-mono">Timestamp: {{ toast.timestamp | slice:0:19 }}</span>
         </div>
       </div>
       <button
@@ -1657,7 +1657,7 @@
         <div class="p-3.5 space-y-3 text-xs">
           <!-- Course Selection Dropdown -->
           <div class="space-y-1">
-            <label for="dev-course-select" class="block font-semibold text-slate-300 text-[11px]">
+            <label for="dev-course-select" class="block font-semibold text-slate-300 text-[0.6875rem]">
               Select from 10 Core Courses:
             </label>
             <select
@@ -1676,7 +1676,7 @@
 
           <!-- Parameter Toggle Options -->
           <div class="flex items-center justify-between gap-2 pt-0.5">
-            <label class="flex items-center gap-2 cursor-pointer select-none text-[11px] text-slate-300">
+            <label class="flex items-center gap-2 cursor-pointer select-none text-[0.6875rem] text-slate-300">
               <input
                 id="dev-include-dailymsg-toggle"
                 type="checkbox"
@@ -1687,7 +1687,7 @@
               <span>Include <code class="text-indigo-300 font-mono">?dailyMsg=true</code></span>
             </label>
 
-            <span class="text-[10px] font-mono text-amber-400 bg-amber-950/60 px-2 py-0.5 rounded-md border border-amber-800/50">
+            <span class="text-[0.625rem] font-mono text-amber-400 bg-amber-950/60 px-2 py-0.5 rounded-md border border-amber-800/50">
               🔥 Streak: {{ dataService.userProfile().streakDays }}d
             </span>
           </div>
@@ -1707,25 +1707,25 @@
 
           <!-- Quick Deep Link Shortcut Chips -->
           <div class="pt-1 border-t border-slate-800 flex items-center gap-1.5 flex-wrap">
-            <span class="text-[10px] text-slate-400">Quick Test:</span>
+            <span class="text-[0.625rem] text-slate-400">Quick Test:</span>
             <button
               type="button"
               (click)="simulateDailySmsLink('changing-habits', true)"
-              class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 text-[10px] font-mono transition cursor-pointer"
+              class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 text-[0.625rem] font-mono transition cursor-pointer"
             >
               ?dailyMsg=true
             </button>
             <button
               type="button"
               (click)="simulateDailySmsLink('goal-setting', false)"
-              class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-[10px] font-mono transition cursor-pointer"
+              class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-[0.625rem] font-mono transition cursor-pointer"
             >
               ?courseId=goal-setting
             </button>
             <button
               type="button"
               (click)="pwaService.resetDismissal()"
-              class="px-2 py-0.5 rounded-lg bg-indigo-950 hover:bg-indigo-900 border border-indigo-700/50 text-indigo-200 text-[10px] transition cursor-pointer"
+              class="px-2 py-0.5 rounded-lg bg-indigo-950 hover:bg-indigo-900 border border-indigo-700/50 text-indigo-200 text-[0.625rem] transition cursor-pointer"
               title="Reset PWA Banner state to test banner"
             >
               📱 Show PWA Banner

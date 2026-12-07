@@ -18,6 +18,10 @@
 }
 
 .profile-heading {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: .75rem;
   min-height: 4.5rem;
   margin: -1.5rem -1.5rem 0 !important;
   padding: 1rem 1.25rem;
@@ -25,6 +29,9 @@
   background: linear-gradient(120deg, #0b1730 0%, #172b4a 66%, #234064 100%);
   color: #f8fafc;
 }
+.profile-heading app-back-button { grid-column: 1; grid-row: 1; min-width: 44px; }
+.profile-heading h3 { grid-column: 2; grid-row: 1; min-width: 0; text-align: center; }
+.profile-heading #close-profile-btn { grid-column: 3; grid-row: 1; min-width: 44px; min-height: 44px; }
 
 .profile-heading h3,
 .profile-heading app-back-button,
@@ -57,6 +64,14 @@
 .profile-identity .text-slate-500,
 .profile-identity .text-slate-400 {
   color: #f1f5f9 !important;
+}
+:host-context(.high-contrast) .profile-identity {
+  background: var(--hc-surface, #fff) !important;
+  color: var(--hc-text, #111827) !important;
+  border-color: var(--hc-border, #111827) !important;
+}
+:host-context(.high-contrast) .profile-identity :is(h1, h2, h3, h4, p, span, strong, [class*="text-"]) {
+  color: var(--hc-text, #111827) !important;
 }
 
 .profile-identity img,

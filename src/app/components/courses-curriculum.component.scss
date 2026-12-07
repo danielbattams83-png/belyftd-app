@@ -1,6 +1,8 @@
 :host { display: block; width: 100%; min-width: 0; }
 .curriculum { width: 100%; min-width: 0; }
 .catalog-note { font-size: 12px; }
+:host-context(.high-contrast) .module-card__face { opacity: 1 !important; }
+:host-context(.high-contrast) .module-card__status[data-status="locked"] { color: #1e293b !important; }
 
 /* The wrapper has no layout box below desktop, preserving the existing mobile flow. */
 .curriculum-layout { display: contents; }
@@ -235,6 +237,14 @@
 
   @media (prefers-reduced-motion: reduce) { transition: none; }
 }
+:host-context(.high-contrast) .module-card__face {
+  background: var(--hc-surface, #fff) !important;
+  color: var(--hc-text, #111827) !important;
+  border-color: var(--hc-border, #111827) !important;
+}
+:host-context(.high-contrast) .module-card__face :is(span, p, h1, h2, h3, h4, h5, mat-icon) {
+  color: var(--hc-text, #111827) !important;
+}
 
 .module-card__body { display: flex; flex-direction: column; gap: .375rem; min-width: 0; }
 
@@ -249,6 +259,10 @@
 
   &[data-status='completed'] { background: rgba(14, 165, 233, 0.18); color: #7dd3fc; }
   &[data-status='in-progress'] { background: rgba(255, 255, 255, 0.14); color: #fff; }
+}
+:host-context(.light) .module-card__status[data-status="locked"] {
+  color: #1e293b;
+  background: #e2e8f0;
 }
 
 .module-card__header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
@@ -309,9 +323,21 @@
 }
 
 .drawer-header { padding: .5rem 0 1rem; }
-.drawer-eyebrow { margin: 0; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--tenant-primary, #0ea5e9); }
+.drawer-eyebrow { margin: 0; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #075985; }
+:host-context(.dark) .drawer-eyebrow { color: #7dd3fc; }
 .drawer-header h2 { margin: .25rem 0; font-size: 1.25rem; font-weight: 800; line-height: 1.3; text-transform: uppercase; overflow-wrap: anywhere; }
 .drawer-meta { margin: 0; font-size: .875rem; opacity: .75; }
+:host-context(.high-contrast) .bento-card,
+:host-context(.high-contrast) .module-switcher {
+  background: var(--hc-surface, #fff) !important;
+  color: var(--hc-text, #111827) !important;
+  border-color: var(--hc-border, #111827) !important;
+}
+:host-context(.high-contrast) .bento-card :is(p, span, h1, h2, h3, h4, h5, label, strong, button, select),
+:host-context(.high-contrast) .module-switcher :is(p, span, h1, h2, h3, h4, h5, label, strong, button, select) {
+  background-color: var(--hc-surface, #fff) !important;
+  color: var(--hc-text, #111827) !important;
+}
 
 .sticky-deck {
   position: relative;

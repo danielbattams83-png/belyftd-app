@@ -6,6 +6,8 @@
     "start": "ng serve",
     "dev": "ng serve --port 3000 --host 0.0.0.0 --allowed-hosts --live-reload=false",
     "build": "ng build",
+    "audit:ui": "node ui-audit-screenshots/audit.cjs",
+    "audit:ui:quick": "node ui-audit-screenshots/audit.cjs --quick",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:course-content-rules": "firebase emulators:exec --only firestore --project demo-belyft-course-content \"node scripts/test-course-content-rules.cjs\"",

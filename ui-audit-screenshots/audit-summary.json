@@ -1,0 +1,381 @@
+{
+  "screenshots": 112,
+  "states": 4,
+  "viewports": 2,
+  "authStateLoaded": true,
+  "authStateOriginMatchesBase": false,
+  "axePages": 88,
+  "axeViolationSummary": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "pageOccurrences": 13
+    }
+  ],
+  "metricsSummary": {
+    "pages": 88,
+    "horizontalOverflowPages": [],
+    "lowContrastPageCount": 60,
+    "lowContrastSampleCount": 413,
+    "smallTargetPageCount": 84,
+    "smallTargetSampleCount": 800,
+    "clippedTextPageCount": 68
+  },
+  "interactionSummary": [
+    {
+      "type": "course-unit-reader-language-audit",
+      "viewport": "desktop",
+      "state": "light",
+      "authenticatedStateLoaded": true,
+      "authStateOriginMatchesBase": false,
+      "readerReached": false,
+      "gated": true,
+      "languages": [],
+      "completion": {
+        "status": "skipped",
+        "reason": "Set AUDIT_ALLOW_PROGRESS_WRITE=1 with an authenticated test learner to exercise the progress write."
+      },
+      "actualPath": "/",
+      "gateMessage": ""
+    },
+    {
+      "type": "your-key-message-library-search",
+      "viewport": "desktop",
+      "state": "light",
+      "opened": true,
+      "searchResultCount": 20,
+      "emptyState": false
+    },
+    {
+      "type": "profile-wizard-flow",
+      "viewport": "desktop",
+      "state": "light",
+      "opened": true,
+      "step1To2": true,
+      "step2To3": true,
+      "backTo2": true,
+      "closed": true
+    },
+    {
+      "type": "app-tour-flow",
+      "viewport": "desktop",
+      "state": "light",
+      "opened": true,
+      "nextTo2": true,
+      "backTo1": true,
+      "closed": false
+    },
+    {
+      "type": "course-unit-reader-language-audit",
+      "viewport": "desktop",
+      "state": "dark",
+      "authenticatedStateLoaded": true,
+      "authStateOriginMatchesBase": false,
+      "readerReached": false,
+      "gated": true,
+      "languages": [],
+      "completion": {
+        "status": "skipped",
+        "reason": "Set AUDIT_ALLOW_PROGRESS_WRITE=1 with an authenticated test learner to exercise the progress write."
+      },
+      "actualPath": "/",
+      "gateMessage": ""
+    },
+    {
+      "type": "your-key-message-library-search",
+      "viewport": "desktop",
+      "state": "dark",
+      "opened": true,
+      "searchResultCount": 20,
+      "emptyState": false
+    },
+    {
+      "type": "profile-wizard-flow",
+      "viewport": "desktop",
+      "state": "dark",
+      "opened": true,
+      "step1To2": true,
+      "step2To3": true,
+      "backTo2": true,
+      "closed": true
+    },
+    {
+      "type": "app-tour-flow",
+      "viewport": "desktop",
+      "state": "dark",
+      "opened": true,
+      "nextTo2": true,
+      "backTo1": true,
+      "closed": false
+    },
+    {
+      "type": "course-unit-reader-language-audit",
+      "viewport": "desktop",
+      "state": "high-contrast",
+      "authenticatedStateLoaded": true,
+      "authStateOriginMatchesBase": false,
+      "readerReached": false,
+      "gated": true,
+      "languages": [],
+      "completion": {
+        "status": "skipped",
+        "reason": "Set AUDIT_ALLOW_PROGRESS_WRITE=1 with an authenticated test learner to exercise the progress write."
+      },
+      "actualPath": "/",
+      "gateMessage": ""
+    },
+    {
+      "type": "your-key-message-library-search",
+      "viewport": "desktop",
+      "state": "high-contrast",
+      "opened": true,
+      "searchResultCount": 20,
+      "emptyState": false
+    },
+    {
+      "type": "profile-wizard-flow",
+      "viewport": "desktop",
+      "state": "high-contrast",
+      "opened": true,
+      "step1To2": true,
+      "step2To3": true,
+      "backTo2": true,
+      "closed": true
+    },
+    {
+      "type": "app-tour-flow",
+      "viewport": "desktop",
+      "state": "high-contrast",
+      "opened": true,
+      "nextTo2": true,
+      "backTo1": true,
+      "closed": false
+    },
+    {
+      "type": "course-unit-reader-language-audit",
+      "viewport": "desktop",
+      "state": "extra-large-text",
+      "authenticatedStateLoaded": true,
+      "authStateOriginMatchesBase": false,
+      "readerReached": false,
+      "gated": true,
+      "languages": [],
+      "completion": {
+        "status": "skipped",
+        "reason": "Set AUDIT_ALLOW_PROGRESS_WRITE=1 with an authenticated test learner to exercise the progress write."
+      },
+      "actualPath": "/",
+      "gateMessage": ""
+    },
+    {
+      "type": "your-key-message-library-search",
+      "viewport": "desktop",
+      "state": "extra-large-text",
+      "opened": true,
+      "searchResultCount": 20,
+      "emptyState": false
+    },
+    {
+      "type": "profile-wizard-flow",
+      "viewport": "desktop",
+      "state": "extra-large-text",
+      "opened": true,
+      "step1To2": true,
+      "step2To3": true,
+      "backTo2": true,
+      "closed": true
+    },
+    {
+      "type": "app-tour-flow",
+      "viewport": "desktop",
+      "state": "extra-large-text",
+      "opened": true,
+      "nextTo2": true,
+      "backTo1": true,
+      "closed": false
+    },
+    {
+      "type": "course-unit-reader-language-audit",
+      "viewport": "mobile",
+      "state": "light",
+      "authenticatedStateLoaded": true,
+      "authStateOriginMatchesBase": false,
+      "readerReached": false,
+      "gated": true,
+      "languages": [],
+      "completion": {
+        "status": "skipped",
+        "reason": "Set AUDIT_ALLOW_PROGRESS_WRITE=1 with an authenticated test learner to exercise the progress write."
+      },
+      "actualPath": "/",
+      "gateMessage": ""
+    },
+    {
+      "type": "your-key-message-library-search",
+      "viewport": "mobile",
+      "state": "light",
+      "opened": true,
+      "searchResultCount": 20,
+      "emptyState": false
+    },
+    {
+      "type": "profile-wizard-flow",
+      "viewport": "mobile",
+      "state": "light",
+      "opened": true,
+      "step1To2": true,
+      "step2To3": true,
+      "backTo2": true,
+      "closed": true
+    },
+    {
+      "type": "app-tour-flow",
+      "viewport": "mobile",
+      "state": "light",
+      "opened": true,
+      "nextTo2": true,
+      "backTo1": true,
+      "closed": false
+    },
+    {
+      "type": "course-unit-reader-language-audit",
+      "viewport": "mobile",
+      "state": "dark",
+      "authenticatedStateLoaded": true,
+      "authStateOriginMatchesBase": false,
+      "readerReached": false,
+      "gated": true,
+      "languages": [],
+      "completion": {
+        "status": "skipped",
+        "reason": "Set AUDIT_ALLOW_PROGRESS_WRITE=1 with an authenticated test learner to exercise the progress write."
+      },
+      "actualPath": "/",
+      "gateMessage": ""
+    },
+    {
+      "type": "your-key-message-library-search",
+      "viewport": "mobile",
+      "state": "dark",
+      "opened": true,
+      "searchResultCount": 20,
+      "emptyState": false
+    },
+    {
+      "type": "profile-wizard-flow",
+      "viewport": "mobile",
+      "state": "dark",
+      "opened": true,
+      "step1To2": true,
+      "step2To3": true,
+      "backTo2": true,
+      "closed": true
+    },
+    {
+      "type": "app-tour-flow",
+      "viewport": "mobile",
+      "state": "dark",
+      "opened": true,
+      "nextTo2": true,
+      "backTo1": true,
+      "closed": false
+    },
+    {
+      "type": "course-unit-reader-language-audit",
+      "viewport": "mobile",
+      "state": "high-contrast",
+      "authenticatedStateLoaded": true,
+      "authStateOriginMatchesBase": false,
+      "readerReached": false,
+      "gated": true,
+      "languages": [],
+      "completion": {
+        "status": "skipped",
+        "reason": "Set AUDIT_ALLOW_PROGRESS_WRITE=1 with an authenticated test learner to exercise the progress write."
+      },
+      "actualPath": "/",
+      "gateMessage": ""
+    },
+    {
+      "type": "your-key-message-library-search",
+      "viewport": "mobile",
+      "state": "high-contrast",
+      "opened": true,
+      "searchResultCount": 20,
+      "emptyState": false
+    },
+    {
+      "type": "profile-wizard-flow",
+      "viewport": "mobile",
+      "state": "high-contrast",
+      "opened": true,
+      "step1To2": true,
+      "step2To3": true,
+      "backTo2": true,
+      "closed": true
+    },
+    {
+      "type": "app-tour-flow",
+      "viewport": "mobile",
+      "state": "high-contrast",
+      "opened": true,
+      "nextTo2": true,
+      "backTo1": true,
+      "closed": false
+    },
+    {
+      "type": "course-unit-reader-language-audit",
+      "viewport": "mobile",
+      "state": "extra-large-text",
+      "authenticatedStateLoaded": true,
+      "authStateOriginMatchesBase": false,
+      "readerReached": false,
+      "gated": true,
+      "languages": [],
+      "completion": {
+        "status": "skipped",
+        "reason": "Set AUDIT_ALLOW_PROGRESS_WRITE=1 with an authenticated test learner to exercise the progress write."
+      },
+      "actualPath": "/",
+      "gateMessage": ""
+    },
+    {
+      "type": "your-key-message-library-search",
+      "viewport": "mobile",
+      "state": "extra-large-text",
+      "opened": true,
+      "searchResultCount": 20,
+      "emptyState": false
+    },
+    {
+      "type": "profile-wizard-flow",
+      "viewport": "mobile",
+      "state": "extra-large-text",
+      "opened": true,
+      "step1To2": true,
+      "step2To3": true,
+      "backTo2": true,
+      "closed": true
+    },
+    {
+      "type": "app-tour-flow",
+      "viewport": "mobile",
+      "state": "extra-large-text",
+      "opened": true,
+      "nextTo2": true,
+      "backTo1": true,
+      "closed": false
+    }
+  ],
+  "consoleErrorCount": 0,
+  "failedRequestCount": 0,
+  "failedRequests": [],
+  "static": {
+    "files": 135,
+    "fontFamilyOccurrences": 60,
+    "hardcodedFontPx": 121,
+    "lightBackgrounds": 171,
+    "dialogs": 9,
+    "escapeCloseHandlers": 9
+  }
+}

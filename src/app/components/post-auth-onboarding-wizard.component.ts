@@ -53,7 +53,7 @@ const FOCUS_AREAS = [
         <header class="border-b border-slate-200 px-5 py-4 dark:border-slate-800 sm:px-7">
           <div class="mb-3 flex items-center justify-between gap-3">
             <div>
-              <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Your Lyft'd Profile</p>
+              <p class="text-[0.6875rem] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Your Lyft'd Profile</p>
               <h1 id="onboarding-title" class="mt-1 text-xl font-bold font-display">A little about you</h1>
             </div>
             <div class="flex items-center gap-3"><span class="text-xs font-semibold text-slate-500 dark:text-slate-400" aria-live="polite" aria-atomic="true">Step {{ step() }} of 3</span><button type="button" (click)="closeWizard()" aria-label="Close profile setup" class="rounded-full p-2 hover:bg-slate-100 focus-accessible dark:hover:bg-slate-800"><mat-icon>close</mat-icon></button></div>
@@ -107,22 +107,22 @@ const FOCUS_AREAS = [
                   </select>
                 </label>
                 <label class="space-y-1.5 text-xs font-semibold order-4" [attr.aria-disabled]="!preferredLanguage()">
-                  <span>2nd language <span class="font-normal text-slate-500">(optional)</span></span>
+                  <span>2nd language <span class="font-normal text-slate-500 dark:text-slate-300">(optional)</span></span>
                   <select id="wizard-secondary-language" [value]="secondaryLanguageCode()" (change)="setSecondaryLanguage(readValue($event))" [disabled]="!preferredLanguage()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800"><option value="">None</option>@for (language of languages; track language.code) { <option [value]="language.code" [disabled]="language.name === preferredLanguage()">{{ language.name }}</option> }</select>
                 </label>
               </div>
 
               <fieldset class="space-y-2">
-                <legend class="text-xs font-bold">Choose your avatar <span class="text-rose-600">(required)</span></legend>
+                <legend class="text-xs font-bold">Choose your avatar <span class="text-rose-600 dark:text-rose-300">(required)</span></legend>
                 <div class="grid grid-cols-3 gap-2 md:grid-cols-6">
                   @if (socialAvatarUrl()) {
-                    <button type="button" (click)="setAvatar(socialAvatarUrl()!)" [attr.aria-pressed]="avatarUrl() === socialAvatarUrl()" class="flex flex-col items-center gap-1.5 rounded-xl border p-2 text-[10px] font-semibold transition focus-accessible" [class.border-indigo-500]="avatarUrl() === socialAvatarUrl()" [class.bg-indigo-50]="avatarUrl() === socialAvatarUrl()" [class.dark:bg-indigo-950]="avatarUrl() === socialAvatarUrl()">
+                    <button type="button" (click)="setAvatar(socialAvatarUrl()!)" [attr.aria-pressed]="avatarUrl() === socialAvatarUrl()" class="flex flex-col items-center gap-1.5 rounded-xl border p-2 text-[0.625rem] font-semibold transition focus-accessible" [class.border-indigo-500]="avatarUrl() === socialAvatarUrl()" [class.bg-indigo-50]="avatarUrl() === socialAvatarUrl()" [class.dark:bg-indigo-950]="avatarUrl() === socialAvatarUrl()">
                       <img [src]="socialAvatarUrl()" alt="" class="h-12 w-12 rounded-full object-cover" />
                       <span>Google photo</span>
                     </button>
                   }
                   @for (avatar of avatars; track avatar.id) {
-                    <button type="button" (click)="setAvatar(avatar.url)" [attr.aria-label]="avatar.label + ' avatar'" [attr.aria-pressed]="avatarUrl() === avatar.url" class="flex flex-col items-center gap-1.5 rounded-xl border p-2 text-[10px] font-semibold transition focus-accessible" [class.border-indigo-500]="avatarUrl() === avatar.url" [class.bg-indigo-50]="avatarUrl() === avatar.url" [class.dark:bg-indigo-950]="avatarUrl() === avatar.url">
+                    <button type="button" (click)="setAvatar(avatar.url)" [attr.aria-label]="avatar.label + ' avatar'" [attr.aria-pressed]="avatarUrl() === avatar.url" class="flex flex-col items-center gap-1.5 rounded-xl border p-2 text-[0.625rem] font-semibold transition focus-accessible" [class.border-indigo-500]="avatarUrl() === avatar.url" [class.bg-indigo-50]="avatarUrl() === avatar.url" [class.dark:bg-indigo-950]="avatarUrl() === avatar.url">
                       <img [src]="avatar.url" alt="" class="h-12 w-12 rounded-full object-cover" />
                       <span>{{ avatar.label }}</span>
                     </button>
@@ -168,13 +168,13 @@ const FOCUS_AREAS = [
                       <span class="flex items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-slate-100">{{ item.mentor.preferredNickname || item.mentor.name }}
                         @if (selectedMentorIds().includes(item.mentor.id)) { <mat-icon class="text-base text-indigo-600 dark:text-indigo-400">check_circle</mat-icon> }
                       </span>
-                      <span class="mt-0.5 block text-[11px] text-slate-500 dark:text-slate-400">{{ item.mentor.title }}</span>
-                      <span class="mt-1 block text-[10px] text-slate-600 dark:text-slate-300">Speaks: {{ item.mentor.languages.join(', ') }}</span>
-                      @if (item.primaryMatch) { <span class="mt-1 mr-1 inline-block rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-800 dark:bg-indigo-900 dark:text-indigo-100">Primary language</span> }
-                      @if (item.secondaryMatch) { <span class="mt-1 inline-block rounded-full bg-cyan-100 px-2 py-0.5 text-[10px] font-bold text-cyan-900 dark:bg-cyan-900 dark:text-cyan-100">2nd language</span> }
-                      @if (item.matchCount) { <span class="mt-1 block text-[10px] font-bold text-emerald-700 dark:text-emerald-400">{{ item.matchCount }} focus match{{ item.matchCount === 1 ? '' : 'es' }}</span> }
+                      <span class="mt-0.5 block text-[0.6875rem] text-slate-500 dark:text-slate-400">{{ item.mentor.title }}</span>
+                      <span class="mt-1 block text-[0.625rem] text-slate-600 dark:text-slate-300">Speaks: {{ item.mentor.languages.join(', ') }}</span>
+                      @if (item.primaryMatch) { <span class="mt-1 mr-1 inline-block rounded-full bg-indigo-100 px-2 py-0.5 text-[0.625rem] font-bold text-indigo-800 dark:bg-indigo-900 dark:text-indigo-100">Primary language</span> }
+                      @if (item.secondaryMatch) { <span class="mt-1 inline-block rounded-full bg-cyan-100 px-2 py-0.5 text-[0.625rem] font-bold text-cyan-900 dark:bg-cyan-900 dark:text-cyan-100">2nd language</span> }
+                      @if (item.matchCount) { <span class="mt-1 block text-[0.625rem] font-bold text-emerald-700 dark:text-emerald-400">{{ item.matchCount }} focus match{{ item.matchCount === 1 ? '' : 'es' }}</span> }
                       <span class="mt-2 flex flex-wrap gap-1">
-                        @for (tag of item.mentor.lifeExperienceTags || []; track tag) { <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[9px] font-medium text-amber-800 dark:bg-amber-950/50 dark:text-amber-200">{{ tag }}</span> }
+                        @for (tag of item.mentor.lifeExperienceTags || []; track tag) { <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[0.5625rem] font-medium text-amber-800 dark:bg-amber-950/50 dark:text-amber-200">{{ tag }}</span> }
                       </span>
                     </span>
                   </button>

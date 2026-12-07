@@ -1,0 +1,134 @@
+{
+  "authStateLoaded": true,
+  "authStateOriginMatchesBase": false,
+  "results": [
+    {
+      "type": "course-unit-reader-language-audit",
+      "viewport": "desktop",
+      "state": "light",
+      "authenticatedStateLoaded": true,
+      "authStateOriginMatchesBase": false,
+      "readerReached": false,
+      "gated": true,
+      "languages": [],
+      "completion": {
+        "status": "skipped",
+        "reason": "Set AUDIT_ALLOW_PROGRESS_WRITE=1 with an authenticated test learner to exercise the progress write."
+      },
+      "actualPath": "/",
+      "gateMessage": ""
+    },
+    {
+      "type": "course-unit-reader-language-audit",
+      "viewport": "desktop",
+      "state": "dark",
+      "authenticatedStateLoaded": true,
+      "authStateOriginMatchesBase": false,
+      "readerReached": false,
+      "gated": true,
+      "languages": [],
+      "completion": {
+        "status": "skipped",
+        "reason": "Set AUDIT_ALLOW_PROGRESS_WRITE=1 with an authenticated test learner to exercise the progress write."
+      },
+      "actualPath": "/",
+      "gateMessage": ""
+    },
+    {
+      "type": "course-unit-reader-language-audit",
+      "viewport": "desktop",
+      "state": "high-contrast",
+      "authenticatedStateLoaded": true,
+      "authStateOriginMatchesBase": false,
+      "readerReached": false,
+      "gated": true,
+      "languages": [],
+      "completion": {
+        "status": "skipped",
+        "reason": "Set AUDIT_ALLOW_PROGRESS_WRITE=1 with an authenticated test learner to exercise the progress write."
+      },
+      "actualPath": "/",
+      "gateMessage": ""
+    },
+    {
+      "type": "course-unit-reader-language-audit",
+      "viewport": "desktop",
+      "state": "extra-large-text",
+      "authenticatedStateLoaded": true,
+      "authStateOriginMatchesBase": false,
+      "readerReached": false,
+      "gated": true,
+      "languages": [],
+      "completion": {
+        "status": "skipped",
+        "reason": "Set AUDIT_ALLOW_PROGRESS_WRITE=1 with an authenticated test learner to exercise the progress write."
+      },
+      "actualPath": "/",
+      "gateMessage": ""
+    },
+    {
+      "type": "course-unit-reader-language-audit",
+      "viewport": "mobile",
+      "state": "light",
+      "authenticatedStateLoaded": true,
+      "authStateOriginMatchesBase": false,
+      "readerReached": false,
+      "gated": true,
+      "languages": [],
+      "completion": {
+        "status": "skipped",
+        "reason": "Set AUDIT_ALLOW_PROGRESS_WRITE=1 with an authenticated test learner to exercise the progress write."
+      },
+      "actualPath": "/",
+      "gateMessage": ""
+    },
+    {
+      "type": "course-unit-reader-language-audit",
+      "viewport": "mobile",
+      "state": "dark",
+      "authenticatedStateLoaded": true,
+      "authStateOriginMatchesBase": false,
+      "readerReached": false,
+      "gated": true,
+      "languages": [],
+      "completion": {
+        "status": "skipped",
+        "reason": "Set AUDIT_ALLOW_PROGRESS_WRITE=1 with an authenticated test learner to exercise the progress write."
+      },
+      "actualPath": "/",
+      "gateMessage": ""
+    },
+    {
+      "type": "course-unit-reader-language-audit",
+      "viewport": "mobile",
+      "state": "high-contrast",
+      "authenticatedStateLoaded": true,
+      "authStateOriginMatchesBase": false,
+      "readerReached": false,
+      "gated": true,
+      "languages": [],
+      "completion": {
+        "status": "skipped",
+        "reason": "Set AUDIT_ALLOW_PROGRESS_WRITE=1 with an authenticated test learner to exercise the progress write."
+      },
+      "actualPath": "/",
+      "gateMessage": ""
+    },
+    {
+      "type": "course-unit-reader-language-audit",
+      "viewport": "mobile",
+      "state": "extra-large-text",
+      "authenticatedStateLoaded": true,
+      "authStateOriginMatchesBase": false,
+      "readerReached": false,
+      "gated": true,
+      "languages": [],
+      "completion": {
+        "status": "skipped",
+        "reason": "Set AUDIT_ALLOW_PROGRESS_WRITE=1 with an authenticated test learner to exercise the progress write."
+      },
+      "actualPath": "/",
+      "gateMessage": ""
+    }
+  ]
+}

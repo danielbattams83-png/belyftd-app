@@ -204,17 +204,19 @@ input[type="range"] { min-height: 44px; }
 .mobile-dock-items button { min-width: 0; min-height: 44px; padding: 2px 1px; }
 .dock-label { display: block; max-width: 100%; font-size: 9px; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; text-align: center; white-space: normal; }
 #mobile-bottom-dock .nav-your-key {
-  color: #0e7490;
+  color: #075985;
   background: rgba(0, 186, 240, 0.12);
   border: 1px solid rgba(0, 186, 240, 0.5);
   border-radius: 14px;
   box-shadow: 0 0 12px rgba(0, 186, 240, 0.35);
 }
-.dark #mobile-bottom-dock .nav-your-key { color: #bff4ff; }
+.dark #mobile-bottom-dock .nav-your-key { color: #e0f2fe; background: #0f172a; }
 #mobile-bottom-dock .nav-your-key.is-active {
-  background: rgba(0, 186, 240, 0.22);
-  box-shadow: 0 0 16px rgba(0, 186, 240, 0.5);
+  color: #e0f2fe;
+  background: #020617;
+  box-shadow: 0 0 0 2px #7dd3fc;
 }
+.dark #mobile-bottom-dock .nav-your-key.is-active { background: #020617; box-shadow: 0 0 0 2px #7dd3fc; }
 .support-button { bottom: calc(var(--mobile-nav-space) + 1rem); right: max(1rem, var(--safe-right)); z-index: 900; }
 .dev-widget { bottom: calc(var(--mobile-nav-space) + 1rem); }
 @media (min-width: 1024px) { #mobile-bottom-dock { display: none; } }
@@ -238,13 +240,16 @@ input[type="range"] { min-height: 44px; }
 :root.text-size-large { font-size: 18px; }
 :root.text-size-extra-large { font-size: 21px; }
 
-/* High contrast lifts muted gray text and hairline borders on every page. */
+/* High contrast provides clear surfaces, text, controls, and borders across themed components. */
 :root.high-contrast {
   --card-border: #111827;
   --hc-text: #111827;
   --hc-muted: #1f2937;
   --hc-border: #111827;
   --hc-surface: #ffffff;
+  --hc-control-bg: #111827;
+  --hc-control-text: #ffffff;
+  --hc-link: #075985;
 }
 :root.dark.high-contrast {
   --card-border: #ffffff;
@@ -252,34 +257,52 @@ input[type="range"] { min-height: 44px; }
   --hc-muted: #f4f4f5;
   --hc-border: #ffffff;
   --hc-surface: #000000;
+  --hc-control-bg: #ffffff;
+  --hc-control-text: #000000;
+  --hc-link: #7dd3fc;
 }
 :root.high-contrast body {
   background-color: var(--hc-surface);
   color: var(--hc-text);
 }
-:root.high-contrast :is(
-  .text-slate-400,
-  .text-slate-500,
-  .text-slate-600,
-  .text-gray-400,
-  .text-gray-500,
-  .text-zinc-400,
-  .text-zinc-500,
-  .dark\:text-slate-300,
-  .dark\:text-slate-400,
-  .dark\:text-slate-500,
-  .dark\:text-gray-400
-) {
-  color: var(--hc-muted);
+:root.high-contrast :is(.app-shell, .app-header, .card, .card-face, .quote-panel, .mentor-card, .explore-card, .profile-dialog, #post-auth-onboarding-wizard, [role="dialog"], .fullscreen-page) {
+  background-color: var(--hc-surface) !important;
+  background-image: none !important;
+  color: var(--hc-text) !important;
+  border-color: var(--hc-border) !important;
 }
-:root.high-contrast :is([class*="border-slate-"], [class*="border-gray-"]) {
-  border-color: var(--hc-border);
+:root.high-contrast :is([class*="bg-"], .unit-card, .unit-card__face, .module-card__face, .unit-card__status) {
+  background-color: var(--hc-surface) !important;
+  background-image: none !important;
+}
+:root.high-contrast :is(p, span, h1, h2, h3, h4, h5, label, strong, li, small, [class*="text-"]) {
+  color: var(--hc-text) !important;
+}
+:root.high-contrast :is(a, a:visited) { color: var(--hc-link) !important; }
+:root.high-contrast :is(a, a:visited) * { color: var(--hc-link) !important; }
+:root.high-contrast .app-header a:not(.header-signin-button),
+:root.high-contrast .app-header a:not(.header-signin-button) *,
+:root.high-contrast .explore-card__link,
+:root.high-contrast .explore-card__link * { color: #ffffff !important; }
+:root.high-contrast .key-link p { color: #111827 !important; }
+:root.high-contrast .billing-note { color: #ffffff !important; }
+:root.high-contrast :is(button, [role="button"], .life-ui__pill-btn, .life-ui__cta, .explore-card__link) {
+  background-color: var(--hc-control-bg) !important;
+  background-image: none !important;
+  color: var(--hc-control-text) !important;
+  border: 2px solid var(--hc-border) !important;
+}
+:root.high-contrast :is(button, [role="button"]) * { color: var(--hc-control-text) !important; }
+:root.high-contrast .explore-card__link,
+:root.high-contrast .explore-card__link * { color: var(--hc-control-text) !important; }
+:root :is([class~="bg-indigo-400"].text-white, [class~="hover:bg-indigo-700"]:hover) { color: #111827 !important; }
+:root [class~="hover:bg-indigo-700"]:hover { background-color: #312e81 !important; color: #ffffff !important; }
+:root.high-contrast :is([class*="border-slate-"], [class*="border-gray-"], .mentor-region-pill, .vc-dots button) {
+  border-color: var(--hc-border) !important;
 }
 :root.high-contrast :is(input, select, textarea, option) {
   color: var(--hc-text);
   border-color: var(--hc-border);
-}
-:root.high-contrast :is(input, select, textarea, option) {
   background-color: var(--hc-surface);
 }
 :root.dark :is(select, option) { color-scheme: dark; }
@@ -288,6 +311,12 @@ input[type="range"] { min-height: 44px; }
   outline: 3px solid #f59e0b;
   outline-offset: 3px;
 }
+:root.high-contrast body :is(a[href$="courses"], a[href$="life-lessons"], a[aria-label^="Learn more:"]) > span,
+:root.high-contrast body a.explore-card__link > span { color: #ffffff !important; }
+:root.high-contrast body .meaning-hero :is(p, span) { color: #111827 !important; }
+:root.high-contrast body .profile-dialog [class*="text-slate-"] { color: #111827 !important; }
+:root:not(.dark) .profile-dialog .text-slate-400 { color: #475569; }
+:root:not(.dark) .daily-message-save:not(.is-saved) > span { color: #713f12 !important; }
 .profile-dialog, #post-auth-onboarding-wizard { overscroll-behavior: contain; }
 
 /* Pulse animation for audio waveform visualization */

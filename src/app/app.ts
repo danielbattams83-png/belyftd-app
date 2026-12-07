@@ -108,7 +108,7 @@ export class App {
     if (sophie >= 0 && hannah >= 0) [mentors[sophie], mentors[hannah]] = [mentors[hannah], mentors[sophie]];
     return mentorBentoCards(mentors);
   });
-  readonly mentorRegionFilters = ['All Mentors', 'Australia', 'Africa', 'Indonesia', 'Japan', 'India', 'China', 'Mediterranean'] as const;
+  readonly mentorRegionFilters = [...new Set(['All Mentors', 'Australia', 'Africa', 'Indonesia', 'Japan', 'India', 'China', 'Mediterranean'])];
   readonly selectedRegion = signal<string>('All');
   readonly curriculum = inject(CurriculumService);
   readonly themeService = inject(ThemeAccessibilityService);

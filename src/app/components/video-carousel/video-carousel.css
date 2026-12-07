@@ -218,10 +218,11 @@
 @media (hover: hover) and (pointer: fine), (min-width: 900px) { .vc-nav { display: grid; } }
 
 /* dots */
-.vc-dots { display: flex; justify-content: center; gap: 7px; }
-.vc-dots button { all: unset; width: 7px; height: 7px; border-radius: 99px; background: rgba(245,245,247,.25); cursor: pointer; transition: width .35s var(--vc-spring), background .3s; }
-.vc-dots button[aria-current="true"] { width: 22px; background: var(--vc-accent); }
-.vc-dots button:focus-visible { outline: 2px solid var(--vc-accent); outline-offset: 3px; }
+.vc-dots { display: flex; justify-content: center; gap: 3px; }
+.vc-dots button { all: unset; box-sizing: border-box; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 99px; cursor: pointer; }
+.vc-dots button::before { content: ''; display: block; width: 7px; height: 7px; border-radius: inherit; background: rgba(245,245,247,.45); transition: width .35s var(--vc-spring), background .3s; }
+.vc-dots button[aria-current="true"]::before { width: 22px; background: var(--vc-accent); }
+.vc-dots button:focus-visible { outline: 2px solid var(--vc-accent); outline-offset: 1px; }
 
 .vc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 

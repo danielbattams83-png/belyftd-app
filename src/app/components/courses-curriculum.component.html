@@ -88,7 +88,7 @@
                     class="action-pill action-pill--primary"
                     [class.action-pill--locked]="!unlocked"
                     (click)="openReader(module.id, unit.id)"
-                    [attr.aria-label]="(!unlocked ? 'Unlock ' : unit.hasMedia ? 'Read and listen to ' : 'Read ') + unit.title"
+                    [attr.aria-label]="(!unlocked ? 'Unlock Unit: ' : unit.hasMedia ? 'Read & Listen: ' : 'Read Unit: ') + unit.title"
                   >
                     @if (!unlocked) {
                       <mat-icon aria-hidden="true">lock</mat-icon>Unlock Unit

@@ -45,8 +45,8 @@ const MODULE_TITLES: Record<string, string> = {
             </label>
           }
         </div>
-        <button type="button" (click)="playSelected()" [attr.aria-label]="'Play ' + track.title + ' in ' + track.language"
-          class="play-btn mt-auto flex w-full items-center justify-center gap-2 rounded-xl bg-(--brand-accent) px-4 py-3 text-sm font-semibold text-white hover:bg-(--brand-accent-hover) focus-accessible">
+        <button type="button" (click)="playSelected()" [attr.aria-label]="'Play lesson: ' + track.title + ' in ' + track.language"
+          class="play-btn mt-auto flex w-full items-center justify-center gap-2 rounded-xl bg-(--brand-accent) px-4 py-3 text-sm font-semibold text-[#071c29] hover:brightness-110 focus-accessible">
           <mat-icon>play_arrow</mat-icon><span>Play lesson</span>
           @if (!showLanguageSelector()) { <span class="text-xs font-normal">({{ track.language }})</span> }
         </button>

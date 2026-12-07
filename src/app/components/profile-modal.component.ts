@@ -34,7 +34,8 @@ import {AppVideoService} from '../services/app-video.service';
             id="close-profile-btn"
             type="button"
             (click)="closeModal.emit()"
-            class="w-8 h-8 rounded-full text-slate-900 flex items-center justify-center cursor-pointer focus-accessible"
+            aria-label="Close profile and settings"
+            class="h-11 w-11 min-h-11 min-w-11 rounded-full text-slate-900 flex items-center justify-center cursor-pointer focus-accessible"
           >
             <mat-icon class="text-base">close</mat-icon>
           </button>
@@ -69,7 +70,7 @@ import {AppVideoService} from '../services/app-video.service';
               <h4 class="text-base font-bold text-slate-900 dark:text-slate-100 font-display">
                 {{ activeProfile().fullName }}
               </h4>
-              <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 uppercase">
+              <span class="px-2 py-0.5 text-[0.625rem] font-semibold rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 uppercase">
                 {{ activeProfile().role }}
               </span>
             </div>
@@ -86,15 +87,15 @@ import {AppVideoService} from '../services/app-video.service';
         <div class="profile-stat-grid grid grid-cols-3 gap-2.5 text-center">
           <button id="stat-modules-completed" type="button" (click)="openProgress('/courses')" class="min-h-[44px] rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs transition hover:border-indigo-400 focus-accessible dark:border-slate-800 dark:bg-slate-850">
             <div class="text-xl font-bold text-indigo-600 dark:text-indigo-400 font-display">{{ modulesCompleted() }}</div>
-            <div class="mt-0.5 text-[11px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Modules Completed</div>
+            <div class="mt-0.5 text-[0.6875rem] font-semibold leading-snug text-slate-700 dark:text-slate-200">Modules Completed</div>
           </button>
           <button id="stat-life-lessons" type="button" (click)="openProgress('/life-lessons')" class="min-h-[44px] rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs transition hover:border-indigo-400 focus-accessible dark:border-slate-800 dark:bg-slate-850">
             <div class="text-xl font-bold text-amber-600 dark:text-amber-400 font-display">{{ preferences.lifeLessonsViewed() }} / {{ preferences.lifeLessonsCompleted() }}</div>
-            <div class="mt-0.5 text-[11px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Life Lessons Viewed / Completed</div>
+            <div class="mt-0.5 text-[0.6875rem] font-semibold leading-snug text-slate-700 dark:text-slate-200">Life Lessons Viewed / Completed</div>
           </button>
           <button id="stat-daily-messages" type="button" (click)="openProgress('/your-key')" class="min-h-[44px] rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs transition hover:border-indigo-400 focus-accessible dark:border-slate-800 dark:bg-slate-850">
             <div class="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-display">{{ preferences.dailyMessagesUsedToday() }} / {{ preferences.dailyMessageQuota }}</div>
-            <div class="mt-0.5 text-[11px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Daily Mentor Messages</div>
+            <div class="mt-0.5 text-[0.6875rem] font-semibold leading-snug text-slate-700 dark:text-slate-200">Daily Mentor Messages</div>
           </button>
         </div>
 
@@ -128,7 +129,7 @@ import {AppVideoService} from '../services/app-video.service';
                   <mat-icon class="text-2xl text-amber-500">{{ badge.icon }}</mat-icon>
                   <div>
                     <div class="text-xs font-bold text-slate-900 dark:text-slate-100">{{ badge.title }}</div>
-                    <div class="text-[10px] text-slate-500 dark:text-slate-300">{{ badge.detail }}</div>
+                    <div class="text-[0.625rem] text-slate-500 dark:text-slate-300">{{ badge.detail }}</div>
                   </div>
                 </div>
               }
@@ -143,7 +144,7 @@ import {AppVideoService} from '../services/app-video.service';
         <section class="space-y-3" aria-labelledby="connected-mentors-title">
           <div class="flex items-center justify-between gap-3">
             <h4 id="connected-mentors-title" class="text-xs font-bold uppercase tracking-wider text-slate-400">Connected Mentors</h4>
-            <button type="button" (click)="editOnboarding.emit()" class="text-[11px] font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Update</button>
+            <button type="button" (click)="editOnboarding.emit()" class="text-[0.6875rem] font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Update</button>
           </div>
           @if (connectedMentors().length) {
             <div class="grid gap-2 md:grid-cols-2">
@@ -152,7 +153,7 @@ import {AppVideoService} from '../services/app-video.service';
                   <img [src]="mentor.avatar" [alt]="mentor.name" class="h-11 w-11 rounded-xl object-cover" referrerpolicy="no-referrer" />
                   <div class="min-w-0">
                     <p class="truncate text-xs font-bold text-slate-900 dark:text-slate-100">{{ mentor.preferredNickname || mentor.name }}</p>
-                    <p class="truncate text-[10px] text-slate-500 dark:text-slate-400">{{ mentor.title }}</p>
+                    <p class="truncate text-[0.625rem] text-slate-500 dark:text-slate-400">{{ mentor.title }}</p>
                   </div>
                 </div>
               }
@@ -173,7 +174,7 @@ import {AppVideoService} from '../services/app-video.service';
                 <option [value]="language.code">{{ language.name }}</option>
               }
             </select>
-            <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">Lesson captions follow this language, and use English when that track is not available yet.</p>
+            <p class="text-[0.6875rem] leading-relaxed text-slate-500 dark:text-slate-400">Lesson captions follow this language, and use English when that track is not available yet.</p>
 
             <label class="block text-xs font-bold text-slate-900 dark:text-slate-100" for="profile-language-secondary">2nd language <span class="font-medium text-slate-500">(optional)</span></label>
             <select id="profile-language-secondary" [value]="preferences.secondaryLanguageCode()" (change)="preferences.setSecondaryLanguage(readValue($event))" [disabled]="!preferences.primaryLanguageChosen()" class="border border-slate-300 bg-white px-3 text-sm text-slate-900 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
@@ -187,7 +188,7 @@ import {AppVideoService} from '../services/app-video.service';
 
           <fieldset class="space-y-2">
             <legend class="text-xs font-bold text-slate-900 dark:text-slate-100">Birthday <span class="font-medium text-slate-500">(optional, month and day)</span></legend>
-            <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">Add a month and day if you would like a birthday message. No year is stored, and no extra sign-in permission is required.</p>
+            <p class="text-[0.6875rem] leading-relaxed text-slate-500 dark:text-slate-400">Add a month and day if you would like a birthday message. No year is stored, and no extra sign-in permission is required.</p>
             <div class="grid grid-cols-2 gap-2">
               <select id="profile-birthday-month" aria-label="Birthday month" [value]="preferences.birthdayMonth() ?? ''" (change)="onBirthdayMonth($event)" class="border border-slate-300 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
                 <option value="">Month</option>
@@ -238,7 +239,7 @@ import {AppVideoService} from '../services/app-video.service';
             <div class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50 p-3.5 dark:border-slate-700 dark:bg-slate-800">
               <div>
                 <div id="profile-contrast-label" class="text-xs font-bold text-slate-900 dark:text-slate-100">High Contrast</div>
-                <div class="text-[11px] text-slate-600 dark:text-slate-300">Stronger text and borders, without muted gray type.</div>
+                <div class="text-[0.6875rem] text-slate-600 dark:text-slate-300">Stronger text and borders, without muted gray type.</div>
               </div>
               <button
                 id="toggle-contrast-dialog-btn"
@@ -258,9 +259,9 @@ import {AppVideoService} from '../services/app-video.service';
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
                   <span id="profile-sign-language-label" class="text-xs font-bold text-slate-900 dark:text-slate-100">Sign Language</span>
-                  <span class="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-slate-600 dark:bg-slate-700 dark:text-slate-200">Coming Soon (Intro Videos)</span>
+                  <span class="rounded-full bg-slate-200 px-2 py-0.5 text-[0.625rem] font-semibold tracking-wide text-slate-600 dark:bg-slate-700 dark:text-slate-200">Coming Soon (Intro Videos)</span>
                 </div>
-                <p class="mt-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">Sign-language overlays are not on lessons yet. This option will start with intro videos.</p>
+                <p class="mt-1 text-[0.6875rem] leading-relaxed text-slate-600 dark:text-slate-300">Sign-language overlays are not on lessons yet. This option will start with intro videos.</p>
               </div>
               <button
                 id="profile-sign-language-toggle"
@@ -286,7 +287,7 @@ import {AppVideoService} from '../services/app-video.service';
             <div class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50 p-3.5 dark:border-slate-700 dark:bg-slate-800">
               <div>
                 <div class="text-xs font-bold text-slate-900 dark:text-slate-100">Color Theme</div>
-                <div class="text-[11px] text-slate-600 dark:text-slate-300">Currently in {{ themeService.theme() }} mode</div>
+                <div class="text-[0.6875rem] text-slate-600 dark:text-slate-300">Currently in {{ themeService.theme() }} mode</div>
               </div>
               <button id="toggle-theme-dialog-btn" type="button" (click)="themeService.toggleTheme()" class="rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700 focus-accessible">
                 Switch to {{ themeService.theme() === 'dark' ? 'Light' : 'Dark' }}

@@ -46,11 +46,13 @@
 #open-smart-search-btn, #theme-quick-toggle-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; border-radius: 10px; }
 #streak-indicator-btn { height: 44px; min-height: 44px; padding-inline: 8px; }
 #open-profile-dialog-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
-.app-header-powered { margin: 0; white-space: nowrap; text-align: right; font-size: 14px; line-height: 1.2; font-weight: 600; opacity: .85; }
-.header-icon-22 { width: 22px; height: 22px; font-size: 22px; line-height: 22px; }
+.app-header-powered { margin: 0; white-space: nowrap; text-align: right; font-size: 0.875rem; line-height: 1.2; font-weight: 600; opacity: .85; }
+.header-icon-22 { width: 1.375rem; height: 1.375rem; font-size: 1.375rem; line-height: 1.375rem; }
 .app-header-nav { display: none; order: 3; width: 100%; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
 .header-signin-full { display: none; }
 .header-signin-short { display: inline; }
+.header-signin-button { background-color: #4338ca !important; color: #fff !important; }
+.header-signin-button:hover { background-color: #3730a3 !important; }
 /* On phones the Lyftd wordmark scales with the viewport (48–60px tall) so the icons on the right stay on one row. */
 @media (max-width: 479px) {
   .app-header { height: 92px; padding-top: calc(5px + var(--safe-top)); padding-left: max(10px, var(--safe-left)); padding-right: max(10px, var(--safe-right)); }
@@ -70,7 +72,7 @@
   #open-profile-dialog-btn { width: 40px; min-width: 40px; height: 40px; min-height: 40px; }
   .partner-experience .app-header-logo { height: 40px; max-width: 34vw; }
   .partner-experience .app-header-actions { height: auto; }
-  .app-header-powered { font-size: 12px; }
+  .app-header-powered { font-size: 0.75rem; }
 }
 @media (max-width: 359px) {
   #install-app-btn { width: 36px; min-width: 36px; padding-inline: 0; }
@@ -97,22 +99,24 @@
     border: 1px solid rgba(0, 186, 240, .55);
     border-radius: 999px;
     background: rgba(0, 186, 240, .12);
-    color: #0e7490;
-    box-shadow: 0 0 16px rgba(0, 186, 240, .28);
+    color: #075985;
+    box-shadow: 0 0 16px rgba(0, 186, 240, .18);
   }
   :host-context(.dark) .app-header-nav button.nav-your-key {
-    color: #bff4ff;
-    background: rgba(0, 186, 240, .16);
-    border-color: rgba(125, 227, 255, .7);
+    color: #e0f2fe;
+    background: #0f172a;
+    border-color: #7dd3fc;
   }
   .app-header-nav button.nav-your-key.is-active {
-    background: rgba(0, 186, 240, .24);
-    box-shadow: 0 0 20px rgba(0, 186, 240, .45);
+    background: #020617;
+    box-shadow: 0 0 0 2px rgba(125, 211, 252, .35);
+    color: #e0f2fe;
   }
-  .nav-your-key .nav-key-icon { width: 16px; height: 16px; font-size: 16px; line-height: 16px; }
+  .nav-your-key .nav-key-icon { width: 1rem; height: 1rem; font-size: 1rem; line-height: 1rem; }
   .partner-experience .app-header-logo { height: 56px; max-width: 180px; }
   .partner-experience .app-header-actions { height: auto; }
   .partner-experience .app-header-nav button.border-b-2 { color: var(--hero-text-color, #fff); border-bottom-color: var(--hero-text-color, #fff); }
+  :host-context(.dark) .app-header-nav button.border-b-2 { color: #c7d2fe; border-bottom-color: #a5b4fc; }
 }
 
 /* Mentors: one column on a phone, two as it widens, then three and four on desktop. */
@@ -140,9 +144,11 @@
 }
 .mentor-region-pill.is-active {
   border-color: rgba(14, 165, 233, 0.7);
-  color: #38bdf8;
+  color: #075985;
+  background: #e0f2fe;
   box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.35);
 }
+:host-context(.dark) .mentor-region-pill.is-active { color: #e0f2fe; background: #075985; }
 .mentor-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -182,7 +188,7 @@
   background: rgba(15, 23, 42, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.16);
   color: #e2e8f0;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
@@ -335,7 +341,7 @@
 .daily-message-actions{display:flex;flex:none;align-items:center;gap:.45rem}
 .daily-message-save{display:inline-flex;align-items:center;gap:.25rem;min-height:32px;padding:.2rem .65rem;border-radius:999px;border:1px solid rgba(245,158,11,.5);background:rgba(245,158,11,.12);color:#fbbf24;font-size:.75rem;font-weight:700;cursor:pointer}
 .daily-message-save.is-saved{background:#fbbf24;color:#132234}
-.daily-message-save .mat-icon{width:16px;height:16px;font-size:16px}
+.daily-message-save .mat-icon{width:1rem;height:1rem;font-size: 1rem}
 .daily-message-back{align-self:flex-start;margin:0;padding:0;border:0;background:none;color:#fbbf24;font-size:.8rem;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:.16em}
 .daily-message-top h3 { margin: 0; color: #fbbf24; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
 .daily-message-top p { margin: 0.15rem 0 0; color: #b7c4d3; font-size: 0.8rem; }

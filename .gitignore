@@ -58,3 +58,5 @@ __screenshots__/
 /scripts/clean_audio_texts/
 /scripts/__pycache__/
 .vercel
+/ui-audit-screenshots/auth-state.json
+/ui-audit-screenshots/*.png
