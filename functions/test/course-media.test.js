@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 
-function setup({exists = true, tier = 3, minTier = 3, moduleNumber = 5, unitExists = true, reading = {contentKind: 'reading', content: 'H - stands for hope.'}} = {}) {
+function setup({exists = true, tier = 3, minTier = 3, moduleNumber = 5, unitExists = true, reading = {contentKind: 'reading', content: 'H - stands for hope.'}, translations = {}} = {}) {
   const storagePath = `course-content/module-${moduleNumber}/unit-2/audio/hope-sophie--english.mp3`;
   let signed = false;
   const modules = {
@@ -12,9 +12,10 @@ function setup({exists = true, tier = 3, minTier = 3, moduleNumber = 5, unitExis
     'firebase-admin/app': {initializeApp() {}},
     'firebase-admin/auth': {getAuth() {}},
     'firebase-admin/firestore': {FieldValue: {}, getFirestore: () => ({
-      collection: () => ({doc: () => ({collection: () => ({doc: () => ({get: async () => ({
-        exists: unitExists, data: () => ({minTier, audioUrls: {'Sophie (English)': storagePath}}),
-      })})})})}),
+      collection: () => ({doc: () => ({collection: () => ({doc: () => ({
+        get: async () => ({exists: unitExists, data: () => ({minTier, audioUrls: {'Sophie (English)': storagePath}})}),
+        collection: () => ({doc: languageCode => ({get: async () => ({exists: !!translations[languageCode], data: () => translations[languageCode]})})}),
+      })})})}),
     })},
     'firebase-admin/storage': {getStorage: () => ({bucket: bucket => {
       assert.equal(bucket, 'belyft-d-app.firebasestorage.app');
@@ -116,6 +117,19 @@ test('reading endpoint accepts only canonical reading JSON', async () => {
   const {readingHandler, request} = setup();
   const result = await readingHandler({...request, data: {...request.data, storagePath: 'script_elevenlabs.txt'}});
   assert.equal(result.content, 'H - stands for hope.');
+});
+
+test('reading endpoint serves the requested translation and falls back to English', async () => {
+  const translations = {
+    en: {contentKind: 'reading', title: 'Hope', content: '# Hope'},
+    'es-419': {contentKind: 'reading', title: 'Esperanza', content: '# Esperanza'},
+  };
+  const {readingHandler, request} = setup({translations});
+  const spanish = await readingHandler({...request, data: {...request.data, languageCode: 'es-419'}});
+  assert.deepEqual(JSON.parse(JSON.stringify(spanish)), {content: '# Esperanza', title: 'Esperanza', languageCode: 'es-419', requestedLanguageCode: 'es-419'});
+  const missing = await readingHandler({...request, data: {...request.data, languageCode: 'fr'}});
+  assert.equal(missing.content, '# Hope');
+  assert.equal(missing.languageCode, 'en');
 });
 
 test('reading endpoint rejects scripts, dirty JSON, and insufficient tiers', async () => {

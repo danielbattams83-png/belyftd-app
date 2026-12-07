@@ -1,7 +1,7 @@
 import {CurriculumModule} from '../models/curriculum.model';
-import {cleanContent} from './reading-content';
 import {canAccessModule} from './tier.service';
 import {PRODUCTION_MENTORS} from './production-mentors';
+import {courseReadingLanguageForCode} from './course-reading-languages';
 import { computed, Injectable, signal } from '@angular/core';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import {
@@ -150,6 +150,7 @@ const LOCAL_STORAGE_KEY_LAST_COMPLETION_TS = 'belyftd_last_completion_timestamp'
   providedIn: 'root'
 })
 export class FirebaseService {
+  private readonly courseReadingCache = new Map<string, Promise<{content: string; title: string; languageCode: string}>>();
   private app: FirebaseApp | null = null;
   private db: Firestore | null = null;
   private auth: Auth | null = null;
@@ -185,8 +186,9 @@ export class FirebaseService {
     try {
       const snapshot = await getDoc(doc(this._requireFirestore(), 'modules', moduleId, 'units', unitId));
       if (!snapshot.exists()) return null;
-      const textContent = await this.getReadingContent(moduleId, unitId);
-      return {...snapshot.data(), id: snapshot.id, moduleId, unitId, textContent} as CourseUnitDocument;
+      const reading = await this.getCourseReadingTranslation(moduleId, unitId, 'en');
+      return {...snapshot.data(), id: snapshot.id, moduleId, unitId, title: reading.title || snapshot.data()['title'],
+        textContent: reading.content} as CourseUnitDocument;
     } catch (error) {
       console.warn('[v0] Unable to load course unit:', error);
       return null;
@@ -606,35 +608,46 @@ export class FirebaseService {
     if (!canAccessModule(tier, moduleId)) return [];
     const units = await getDocs(collection(this._requireFirestore(), 'modules', moduleId, 'units'));
     return units.docs.map(unitDoc => ({
-      ...unitDoc.data(),
+      ...Object.fromEntries(Object.entries(unitDoc.data()).filter(([key]) => !['textContent', 'content'].includes(key))),
       id: unitDoc.id
     } as ModuleUnitDocument));
   }
 
-  async getModuleUnit(moduleId: string, unitId: string): Promise<ModuleUnitDocument | null> {
+  async getModuleUnit(moduleId: string, unitId: string, languageCode = 'en'): Promise<ModuleUnitDocument | null> {
     if (!this.currentUser()) return null;
   const mId = String(moduleId).trim();
   const uId = String(unitId).trim();
   const unitDoc = await getDoc(doc(this._requireFirestore(), 'modules', mId, 'units', uId));
   if (!unitDoc.exists()) return null;
   const data = unitDoc.data() as Partial<ModuleUnitDocument>;
-  // The reading-content callable can fail independently (cold start, region, auth); fall back to the stored text instead of failing the whole lesson.
-  let textContent = cleanContent(typeof data.content === 'string' ? data.content : (data.textContent ?? ''));
-  if (typeof data.content !== 'string') {
-    try {
-      textContent = await this.getReadingContent(mId, uId);
-    } catch (error: unknown) {
-      console.error(`[FirebaseService] getCourseReadingContent failed for ${mId}/${uId}; using stored text.`, error);
-    }
+  const storedText = typeof data.content === 'string' ? data.content : (data.textContent ?? '');
+  try {
+    const reading = await this.getCourseReadingTranslation(mId, uId, languageCode);
+    return {...data, id: unitDoc.id, title: reading.title || data.title, textContent: reading.content,
+      translationLanguageCode: reading.languageCode} as ModuleUnitDocument;
+  } catch (error: unknown) {
+    console.error(`[FirebaseService] Translated reading unavailable for ${mId}/${uId}; using stored text.`, error);
+    return {...data, id: unitDoc.id, textContent: storedText} as ModuleUnitDocument;
   }
-  return {...data, id: unitDoc.id, textContent} as ModuleUnitDocument;
   }
 
-  private async getReadingContent(moduleId: string, unitId: string): Promise<string> {
-    const read = httpsCallable<{moduleId: string; unitId: string}, {content: string}>(
+  async getCourseReadingTranslation(moduleId: string, unitId: string, languageCode = 'en'):
+    Promise<{content: string; title: string; languageCode: string}> {
+    if (!courseReadingLanguageForCode(languageCode)) languageCode = 'en';
+    const uid = this.currentUser()?.uid ?? 'anonymous';
+    const key = `${uid}/${this.subscriptionTier()}/${moduleId}/${unitId}/${languageCode}`;
+    const cached = this.courseReadingCache.get(key);
+    if (cached) return cached;
+    const read = httpsCallable<{moduleId: string; unitId: string; languageCode: string},
+      {content: string; title?: string; languageCode?: string}>(
       getFunctions(this.app ?? undefined, 'us-central1'), 'getCourseReadingContent');
-    const result = await read({moduleId, unitId});
-    return cleanContent(result.data.content);
+    const request = read({moduleId, unitId, languageCode}).then(result => ({
+      content: result.data.content,
+      title: result.data.title ?? '',
+      languageCode: result.data.languageCode ?? 'en',
+    })).catch(error => { this.courseReadingCache.delete(key); throw error; });
+    this.courseReadingCache.set(key, request);
+    return request;
   }
 
   async getDailyAffirmationsCache(daysCount: number): Promise<DailyAffirmationDocument[]> {

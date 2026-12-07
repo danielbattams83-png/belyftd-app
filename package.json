@@ -8,11 +8,13 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "test:course-content-rules": "firebase emulators:exec --only firestore --project demo-belyft-course-content \"node scripts/test-course-content-rules.cjs\"",
     "lint": "ng lint",
     "serve:ssr:app": "node dist/app/server/server.mjs",
     "serve:ssr:local": "node --env-file=.env.local dist/app/server/server.mjs",
     "seed:real-content": "node scripts/seed-real-content.js",
-    "ingest:curriculum": "python scripts/ingest-curriculum.py"
+    "ingest:curriculum": "python scripts/ingest-curriculum.py",
+    "ingest:translated-readings": "node scripts/ingest-translated-readings.cjs"
   },
   "private": true,
   "dependencies": {
@@ -41,6 +43,7 @@
     "@angular/build": "^21.0.0",
     "@angular/cli": "^21.0.0",
     "@angular/compiler-cli": "^21.0.0",
+    "@firebase/rules-unit-testing": "^5.0.2",
     "@opentelemetry/api": "^1.9.1",
     "@tailwindcss/postcss": "^4.1.12",
     "@types/express": "^5.0.1",
@@ -55,6 +58,7 @@
     "tailwindcss": "^4.1.12",
     "typescript": "~5.9.2",
     "typescript-eslint": "8.47.0",
-    "vitest": "^4.0.0"
+    "vitest": "^4.0.0",
+    "yauzl": "^2.10.0"
   }
 }

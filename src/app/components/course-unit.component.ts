@@ -1,6 +1,6 @@
 import {CurriculumService} from '../services/curriculum.service';
-import {cleanContent} from '../services/reading-content';
-import {canAccessModule} from '../services/tier.service';
+import {renderReadingMarkdown} from '../services/reading-content';
+import {canAccessModule, requiredModuleTier} from '../services/tier.service';
 import {AudioPlayerService} from '../services/audio-player.service';
 import {productionMentorForLabel} from '../services/production-mentors';
 import {MentorAudioComponent} from './mentor-audio.component';
@@ -15,6 +15,7 @@ import {MatIconModule} from '@angular/material/icon';
 import {ModuleUnitDocument} from '../models/firestore.models';
 import {FirebaseService, SponsorProfileDocument} from '../services/firebase.service';
 import {UserPreferencesService} from '../services/user-preferences.service';
+import {courseReadingLanguageForCode, courseReadingLanguageForLabel, mentorReadingLanguages} from '../services/course-reading-languages';
 
 @Component({
   selector: 'app-course-unit',
@@ -42,6 +43,13 @@ import {UserPreferencesService} from '../services/user-preferences.service';
 
         @if (loading()) {
           <p class="rounded-2xl bg-white p-6 text-slate-600 shadow-sm dark:bg-slate-900 dark:text-slate-300" role="status">Loading lesson…</p>
+        } @else if (locked()) {
+          <section class="mx-auto max-w-xl rounded-3xl border border-amber-200 bg-white p-8 text-center shadow-sm dark:border-amber-900 dark:bg-slate-900" role="status">
+            <mat-icon class="mb-3 text-amber-500" aria-hidden="true">lock</mat-icon>
+            <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Tier {{ minimumTier() }} course access required</h1>
+            <p class="mt-3 text-slate-600 dark:text-slate-300">This unit is available with a Tier {{ minimumTier() }} subscription.</p>
+            <button type="button" (click)="requestUpgrade()" class="mt-5 rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white hover:bg-indigo-500">View upgrade options</button>
+          </section>
         } @else if (errorMessage()) {
           <p class="rounded-2xl bg-white p-6 text-rose-700 shadow-sm dark:bg-slate-900 dark:text-rose-300" role="alert">{{ errorMessage() }}</p>
         } @else if (unit(); as lesson) {
@@ -60,6 +68,20 @@ import {UserPreferencesService} from '../services/user-preferences.service';
             <header class="space-y-2">
               <p class="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">Tier {{ lesson.minTier }} course unit</p>
               <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">{{ lesson.title || lesson.id }}</h1>
+              @if (translationLanguageOptions().length > 1) {
+                <label class="block max-w-xs space-y-1 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  <span>Reading language</span>
+                  <select aria-label="Choose reading language" class="w-full rounded-xl border border-slate-300 bg-white p-3 dark:border-slate-700 dark:bg-slate-800"
+                    [value]="requestedTranslationLanguage()" (change)="selectTranslationLanguage($event)">
+                    @for (language of translationLanguageOptions(); track language.code) {
+                      <option [value]="language.code">{{ language.label }}</option>
+                    }
+                  </select>
+                </label>
+              }
+              @if (resolvedTranslationLanguage() !== requestedTranslationLanguage()) {
+                <p class="text-sm text-slate-500 dark:text-slate-400" role="status">{{ translationFallbackLabel() }} reading is shown because this unit is not yet translated.</p>
+              }
             </header>
 
             @if (hasMediaAccess() && mediaSrc(lesson.videoUrl); as videoSrc) {
@@ -127,14 +149,14 @@ import {UserPreferencesService} from '../services/user-preferences.service';
               </section>
             }
 
-            @if (hasMediaAccess() && visibleAudioTracks().length) { <app-mentor-audio [tracks]="visibleAudioTracks()" /> }
+            @if (hasMediaAccess() && visibleAudioTracks().length) { <app-mentor-audio [tracks]="visibleAudioTracks()" (languageSelected)="selectMentorLanguage($event)" /> }
             @if (mediaUnavailable()) {
               <p class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200" role="status">
                 Audio and video for this lesson couldn&apos;t be loaded right now. Please sign out and back in, or try again shortly.
               </p>
             }
 
-            <div class="unit-content-body whitespace-pre-line leading-relaxed text-slate-700 dark:text-slate-200">{{ cleanContent(lesson.textContent) }}</div>
+            <div class="unit-content-body leading-relaxed text-slate-700 dark:text-slate-200" [innerHTML]="renderReadingMarkdown(lesson.textContent)"></div>
             @if (hasMediaAccess()) {
               <button type="button" (click)="curriculum.toggleCompleted(moduleId, unitId)"
                 [attr.aria-pressed]="curriculum.isCompleted(moduleId, unitId)"
@@ -156,7 +178,7 @@ import {UserPreferencesService} from '../services/user-preferences.service';
   `,
 })
 export class CourseUnitComponent implements OnInit, OnDestroy {
-  readonly cleanContent = cleanContent;
+  readonly renderReadingMarkdown = renderReadingMarkdown;
   readonly curriculum = inject(CurriculumService);
   /** Set when the reader is shown as an in-place modal; otherwise ids come from the route. */
   readonly moduleIdInput = input<string | undefined>(undefined, {alias: 'moduleId'});
@@ -175,6 +197,8 @@ export class CourseUnitComponent implements OnInit, OnDestroy {
     else this.navigation.goBack('/courses');
   }
 
+  requestUpgrade(): void { this.curriculum.openUnit(this.moduleId, this.unitId); }
+
   onEscape(): void {
     if (this.embedded()) this.closed.emit();
   }
@@ -183,6 +207,8 @@ export class CourseUnitComponent implements OnInit, OnDestroy {
 
   private readonly audioPlayer = inject(AudioPlayerService);
   readonly hasMediaAccess = computed(() => canAccessModule(this.firebaseService.subscriptionTier(), this.moduleIdInput() ?? this.route.snapshot.paramMap.get('moduleId') ?? ''));
+  readonly minimumTier = computed(() => requiredModuleTier(this.moduleId) ?? 1);
+  readonly locked = signal(false);
   private destroyed = false;
   private previousBodyOverflow: string | null = null;
 
@@ -216,6 +242,13 @@ export class CourseUnitComponent implements OnInit, OnDestroy {
   readonly videoMedia = signal<{key: string; url: string; path: string}[]>([]);
   readonly selectedVideo = signal<{key: string; url: string} | null>(null);
   private readonly chosenMentorIds = computed(() => this.firebaseService.userProfile()?.selectedMentorIds ?? []);
+  readonly translationLanguageOptions = computed(() => mentorReadingLanguages(this.chosenMentorIds()));
+  readonly selectedTranslationLanguage = signal('en');
+  readonly requestedTranslationLanguage = computed(() => this.translationLanguageOptions().some(language => language.code === this.selectedTranslationLanguage())
+    ? this.selectedTranslationLanguage() : this.translationLanguageOptions()[0]?.code ?? 'en');
+  readonly resolvedTranslationLanguage = signal('en');
+  private readonly attemptedTranslationLanguage = signal('');
+  readonly translationFallbackLabel = computed(() => courseReadingLanguageForCode(this.resolvedTranslationLanguage())?.label ?? 'English');
   readonly visibleVideoMedia = computed(() => this.filterByChosenMentors(this.videoMedia(), media => media.key));
   readonly visibleAudioTracks = computed(() => this.filterByChosenMentors(this.audioTracks(), track => track.speaker));
   readonly activeVideo = computed(() => {
@@ -236,6 +269,28 @@ export class CourseUnitComponent implements OnInit, OnDestroy {
       this.closeButton()?.nativeElement.focus();
     });
     effect(() => {
+      if (this.loading()) return;
+      if (!this.hasMediaAccess()) {
+        this.locked.set(true);
+        this.unit.set(null);
+        this.audioTracks.set([]);
+        return;
+      }
+      if (this.locked()) {
+        this.locked.set(false);
+        this.loading.set(true);
+        void this.loadUnit();
+      }
+    });
+    effect(() => {
+      const languageCode = this.requestedTranslationLanguage();
+      const lesson = this.unit();
+      if (this.loading() || !lesson || this.attemptedTranslationLanguage() === languageCode) return;
+      this.attemptedTranslationLanguage.set(languageCode);
+      if (this.resolvedTranslationLanguage() === languageCode) return;
+      void this.loadTranslation(languageCode);
+    });
+    effect(() => {
       const media = this.activeVideo();
       const player = this.videoPlayer()?.nativeElement;
       if (!media || !player) return;
@@ -248,14 +303,50 @@ export class CourseUnitComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    const preferred = courseReadingLanguageForLabel(this.preferences.primaryLanguage())?.code ?? 'en';
+    if (this.translationLanguageOptions().some(language => language.code === preferred)) this.selectedTranslationLanguage.set(preferred);
     void this.loadUnit();
+  }
+
+  selectTranslationLanguage(event: Event): void {
+    const code = (event.target as HTMLSelectElement).value;
+    if (!this.translationLanguageOptions().some(language => language.code === code)) return;
+    this.selectedTranslationLanguage.set(code);
+  }
+
+  selectMentorLanguage(label: string): void {
+    const language = courseReadingLanguageForLabel(label);
+    if (!language || !this.translationLanguageOptions().some(option => option.code === language.code)) return;
+    if (language.code === this.selectedTranslationLanguage()) return;
+    this.selectedTranslationLanguage.set(language.code);
+  }
+
+  private async loadTranslation(languageCode: string): Promise<void> {
+    const current = this.unit();
+    if (!current) return;
+    try {
+      const reading = await this.firebaseService.getCourseReadingTranslation(this.moduleId, this.unitId, languageCode);
+      if (this.destroyed) return;
+      this.unit.set({...current, title: reading.title || current.title, textContent: reading.content});
+      this.resolvedTranslationLanguage.set(reading.languageCode);
+      this.audioTracks.update(tracks => tracks.map(track => ({...track, transcript: reading.content, title: reading.title || track.title})));
+    } catch (error) {
+      console.error(`[CourseUnitComponent] Unable to load ${languageCode} reading for ${this.moduleId}/${this.unitId}:`, error);
+    }
   }
 
   private async loadUnit(): Promise<void> {
     const moduleId = this.moduleId;
     const unitId = this.unitId;
+    const languageCode = this.requestedTranslationLanguage();
     if (!moduleId || !unitId) {
       this.errorMessage.set('This lesson could not be found.');
+      this.loading.set(false);
+      return;
+    }
+    if (!this.hasMediaAccess()) {
+      this.locked.set(true);
+      this.curriculum.openUnit(moduleId, unitId);
       this.loading.set(false);
       return;
     }
@@ -267,7 +358,7 @@ export class CourseUnitComponent implements OnInit, OnDestroy {
     }
 
     try {
-      const unit = await this.firebaseService.getModuleUnit(moduleId, unitId);
+      const unit = await this.firebaseService.getModuleUnit(moduleId, unitId, languageCode);
       if (!unit) {
         this.errorMessage.set('This lesson could not be found.');
       } else if (unit.published === false) {
@@ -297,6 +388,8 @@ export class CourseUnitComponent implements OnInit, OnDestroy {
           this.sponsor.set(await this.firebaseService.getSponsorProfile(user.uid));
         }
         this.unit.set(unit);
+        this.resolvedTranslationLanguage.set((unit as ModuleUnitDocument & {translationLanguageCode?: string}).translationLanguageCode ?? 'en');
+        this.attemptedTranslationLanguage.set(languageCode);
 
         const expectedMedia = Object.keys(unit.audioUrls ?? {}).length + Object.keys(unit.videoUrls ?? {}).length;
         this.mediaUnavailable.set(this.hasMediaAccess() && expectedMedia > 0 && videoMedia.length + audioMedia.length === 0);

@@ -259,10 +259,11 @@ exports.getCourseMediaUrl = onCall({serviceAccount: 'course-media@belyft-d-app.i
   return {url, expiresAt: expires};
 });
 
-// The path is constructed here, never accepted from a client or narration metadata.
+// The lookup path is constructed here; lesson text never ships in a client bundle.
 exports.getCourseReadingContent = onCall({serviceAccount: 'course-media@belyft-d-app.iam.gserviceaccount.com'}, async request => {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in to read this lesson.');
   const {moduleId, unitId} = request.data ?? {};
+  const requestedLanguage = typeof request.data?.languageCode === 'string' ? request.data.languageCode : 'en';
   const match = typeof moduleId === 'string' && /^module-([1-9][0-9]*)$/.exec(moduleId);
   if (!match || typeof unitId !== 'string' || !/^unit-[1-9][0-9]*$/.test(unitId)) {
     throw new HttpsError('invalid-argument', 'Invalid lesson identifiers.');
@@ -273,6 +274,18 @@ exports.getCourseReadingContent = onCall({serviceAccount: 'course-media@belyft-d
   if (![1, 2, 3, 4].includes(tier) || tier < requiredTier) {
     throw new HttpsError('permission-denied', 'This lesson requires an upgraded subscription.');
   }
+  for (const languageCode of [...new Set([requestedLanguage, 'en'])]) {
+    if (!/^[a-z]{2,3}(?:-[A-Z]{2,4}|-[0-9]{3})?$/.test(languageCode)) continue;
+    const translation = await db.collection('modules').doc(moduleId).collection('units').doc(unitId)
+      .collection('translations').doc(languageCode).get();
+    if (translation.exists) {
+      const value = translation.data();
+      if (value.contentKind !== 'reading' || typeof value.content !== 'string' || !value.content.trim()) {
+        throw new HttpsError('failed-precondition', 'Clean reading content is not available.');
+      }
+      return {content: value.content, title: value.title ?? '', languageCode, requestedLanguageCode: requestedLanguage};
+    }
+  }
   const file = getStorage().bucket('belyft-d-app.firebasestorage.app').file(`course-content/${moduleId}/${unitId}/text.json`);
   try {
     const [bytes] = await file.download();
@@ -280,7 +293,7 @@ exports.getCourseReadingContent = onCall({serviceAccount: 'course-media@belyft-d
     if (reading.contentKind !== 'reading' || typeof reading.content !== 'string' || !reading.content.trim() || /[\[\]]/.test(reading.content)) {
       throw new HttpsError('failed-precondition', 'Clean reading content is not available.');
     }
-    return {content: reading.content};
+    return {content: reading.content, title: '', languageCode: 'en', requestedLanguageCode: requestedLanguage};
   } catch (error) {
     if (error instanceof HttpsError) throw error;
     throw new HttpsError('not-found', 'Reading content is not available.');

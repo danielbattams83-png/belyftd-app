@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {cleanContent} from './reading-content';
+import {cleanContent, renderReadingMarkdown} from './reading-content';
 
 describe('reading text sanitizer', () => {
   it('cuts worksheet footers while preserving the lesson before them', () => {
@@ -24,5 +24,16 @@ describe('reading text sanitizer', () => {
     expect(cleanContent(undefined)).toBe('');
     const cleaned = cleanContent('[warm] H- Hope\n\nRead this.');
     expect(cleanContent(cleaned)).toBe(cleaned);
+  });
+  it('renders reading headings, paragraphs, and lists while escaping raw HTML', () => {
+    const html = renderReadingMarkdown('# Hope\n\nKeep going.\n\n- Notice progress\n- <script>alert(1)</script>');
+    expect(html).toContain('<h1>Hope</h1>');
+    expect(html).toContain('<p>Keep going.</p>');
+    expect(html).toContain('<li>Notice progress</li>');
+    expect(html).toContain('<li>&lt;script&gt;alert(1)&lt;/script&gt;</li>');
+  });
+  it('renders only web links from markdown link syntax', () => {
+    expect(renderReadingMarkdown('[read](https://example.org/path)')).toContain('<a href="https://example.org/path" target="_blank" rel="noopener noreferrer">read</a>');
+    expect(renderReadingMarkdown('[unsafe](javascript:alert(1))')).not.toContain('<a ');
   });
 });

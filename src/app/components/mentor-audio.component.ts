@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, computed, inject, input, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal} from '@angular/core';
 import {MatIconModule} from '@angular/material/icon';
 import {AudioTrack} from '../models/app.models';
 import {AudioPlayerService} from '../services/audio-player.service';
@@ -48,6 +48,7 @@ import {withMentorVoice} from '../services/mentor-voices';
 export class MentorAudioComponent {
   readonly tracks = input.required<AudioTrack[]>();
   readonly player = inject(AudioPlayerService);
+  readonly languageSelected = output<string>();
   private readonly selectedId = signal('');
   readonly availableTracks = computed(() => this.tracks().filter(track => this.player.isTrackAvailable(track)));
   readonly selectedTrack = computed(() => this.availableTracks().find(track => track.id === this.selectedId()) ?? this.availableTracks()[0]);
@@ -57,9 +58,19 @@ export class MentorAudioComponent {
     return `linear-gradient(to right, var(--brand-accent) ${percent}%, #475569 ${percent}%)`;
   });
 
+  constructor() {
+    effect(() => {
+      const language = this.selectedTrack()?.language;
+      if (language) this.languageSelected.emit(language);
+    });
+  }
+
   selectTrack(event: Event): void {
     if (this.isCurrent()) this.player.pause();
-    this.selectedId.set((event.target as HTMLSelectElement).value);
+    const id = (event.target as HTMLSelectElement).value;
+    this.selectedId.set(id);
+    const track = this.availableTracks().find(item => item.id === id);
+    if (track?.language) this.languageSelected.emit(track.language);
   }
 
   togglePlay(): void {

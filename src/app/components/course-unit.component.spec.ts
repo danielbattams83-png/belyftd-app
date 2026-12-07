@@ -34,11 +34,12 @@ describe('Course unit media visibility', () => {
     return {element: fixture.nativeElement as HTMLElement, sign, fixture};
   }
 
-  it('renders text without players or selectors when media is absent or empty', async () => {
+  it('renders reading language selection without a recording selector when media is absent', async () => {
     const {element, sign} = await render({Sophie: '', Omari: '   '}, {Hannah: ''});
     expect(element.textContent).toContain('Clean reading content');
     expect(element.querySelector('video')).toBeNull();
-    expect(element.querySelector('select')).toBeNull();
+    expect(element.querySelector('[aria-label="Choose reading language"]')).not.toBeNull();
+    expect(element.querySelector('app-mentor-audio select')).toBeNull();
     expect(element.querySelector('[aria-label="Mentor audio player"]')).toBeNull();
     expect(sign).not.toHaveBeenCalled();
   });
@@ -53,7 +54,7 @@ describe('Course unit media visibility', () => {
     }, {Hannah: 'course-content/module-5/unit-2/video/missing.mp4'});
     expect(element.textContent).toContain('Clean reading content');
     expect(element.querySelector('video')).toBeNull();
-    const options = element.querySelectorAll('option');
+    const options = element.querySelectorAll('app-mentor-audio option');
     expect(options.length).toBe(1);
     expect(options[0].textContent).toContain('Sophie - Mandarin');
   });
@@ -87,7 +88,7 @@ describe('Course unit media visibility', () => {
     expect(element.querySelector('video')).toBeNull();
     expect(element.querySelector('[aria-label="Mentor audio player"]')).toBeNull();
     expect(element.querySelector('[role="alert"]')).toBeNull();
-    expect(element.textContent).toContain('Clean reading content');
+    expect(element.textContent).toContain('Tier 2 course access required');
   });
 
   it('removes failed video controls without a media error banner', async () => {
