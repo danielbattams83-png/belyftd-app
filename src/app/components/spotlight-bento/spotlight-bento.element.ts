@@ -21,6 +21,9 @@ export interface BentoCard {
   comingSoon?: boolean;
   /** Placeholder rows so a coming-soon card can be filled in later. */
   tiers?: {name: string; detail: string}[];
+  /** Ordered framework steps, such as the LYFTD or INCREASE systems. */
+  steps?: {name: string; detail: string}[];
+  closing?: string;
   contactEmail?: string;
 }
 

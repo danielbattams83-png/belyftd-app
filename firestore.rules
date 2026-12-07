@@ -79,6 +79,13 @@ service cloud.firestore {
         && request.auth.token.superAdmin == true;
     }
 
+    match /appConfig/{documentId} {
+      allow read: if documentId == 'media';
+      allow write: if documentId == 'media'
+        && request.auth != null
+        && request.auth.token.superAdmin == true;
+    }
+
     match /sponsorProfiles/{userId} {
       allow read: if isOwner(userId);
       allow write: if false;

@@ -67,6 +67,20 @@ describe('PostAuthOnboardingWizardComponent', () => {
     expect(closed).toHaveBeenCalledOnce();
   });
 
+  it('hydrates saved Step 1 preferences when the profile arrives after the wizard opens', () => {
+    userProfile.set(null);
+    const fixture = TestBed.createComponent(PostAuthOnboardingWizardComponent);
+    fixture.detectChanges();
+    userProfile.set({ageBracket: '25-34', country: 'Australia', preferredLanguage: 'sw', secondaryLanguage: 'en', avatarUrl: 'saved-avatar'});
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    expect(component.ageBracket()).toBe('25-34');
+    expect(component.country()).toBe('Australia');
+    expect(component.preferredLanguage()).toBe('Swahili');
+    expect(component.secondaryLanguage()).toBe('English');
+    expect(component.avatarUrl()).toBe('saved-avatar');
+  });
+
   it('saves focus, mentor, and language changes as drafts', async () => {
     const component = TestBed.createComponent(PostAuthOnboardingWizardComponent).componentInstance;
     component.toggleFocusArea('Mindset');

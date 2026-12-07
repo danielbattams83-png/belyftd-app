@@ -16,7 +16,7 @@ export const COURSE_READING_LANGUAGES: readonly CourseReadingLanguage[] = [
   {folder: 'fr_French', code: 'fr', label: 'French'},
   {folder: 'pcm_Nigerian-Pidgin', code: 'pcm', label: 'Nigerian Pidgin'},
   {folder: 'id_Indonesian', code: 'id', label: 'Indonesian'},
-  {folder: 'ms-MY_Malay', code: 'ms-MY', label: 'Malaysian'},
+  {folder: 'ms-MY_Malay', code: 'ms-MY', label: 'Malay'},
   {folder: 'ja_Japanese', code: 'ja', label: 'Japanese'},
   {folder: 'hi_Hindi', code: 'hi', label: 'Hindi'},
   {folder: 'ta_Tamil', code: 'ta', label: 'Tamil'},
@@ -28,7 +28,7 @@ const LANGUAGE_LABELS: Record<string, string> = {
   English: 'English', 'English (Indian)': 'English', Mandarin: 'Mandarin', Cantonese: 'Cantonese',
   Swahili: 'Swahili', Portuguese: 'Portuguese', Spanish: 'Spanish', French: 'French',
   'Nigerian Pidgin': 'Nigerian Pidgin', Indonesian: 'Indonesian', 'Bahasa Indonesia': 'Indonesian',
-  Malaysian: 'Malaysian', Malay: 'Malaysian', Japanese: 'Japanese', Hindi: 'Hindi', Tamil: 'Tamil', Italian: 'Italian', Greek: 'Greek',
+  Malaysian: 'Malay', Malay: 'Malay', Japanese: 'Japanese', Hindi: 'Hindi', Tamil: 'Tamil', Italian: 'Italian', Greek: 'Greek',
 };
 
 export function courseReadingLanguageForCode(code: string): CourseReadingLanguage | undefined {

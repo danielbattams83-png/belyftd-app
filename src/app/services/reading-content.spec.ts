@@ -1,7 +1,13 @@
 import {describe, expect, it} from 'vitest';
-import {cleanContent, renderReadingMarkdown} from './reading-content';
+import {cleanContent, cleanUnitDisplayTitle, renderReadingMarkdown} from './reading-content';
 
 describe('reading text sanitizer', () => {
+  it('strips localized page-count suffixes from unit display titles', () => {
+    expect(cleanUnitDisplayTitle('Unit 4: Finding Hope KURASA 2')).toBe('Unit 4: Finding Hope');
+    expect(cleanUnitDisplayTitle('Unit 4: Finding Hope 2 PAGES')).toBe('Unit 4: Finding Hope');
+    expect(cleanUnitDisplayTitle('Unit 4: Finding Hope 3 pages')).toBe('Unit 4: Finding Hope');
+    expect(cleanUnitDisplayTitle('Unit 4: Finding Hope')).toBe('Unit 4: Finding Hope');
+  });
   it('cuts worksheet footers while preserving the lesson before them', () => {
     for (const footer of ['My to do list:', 'My TO-DO LIST this week:', 'My Goals today are:', 'Notes:']) {
       expect(cleanContent(`Read this.\n${footer}\nhttps://www.loom.com/share/example\n-----`)).toBe('Read this.');

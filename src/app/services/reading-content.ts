@@ -13,6 +13,13 @@ export function cleanContent(text: string | null | undefined): string {
     .replace(/\n{3,}/g, '\n\n').trim();
 }
 
+/** Remove localization export page-count suffixes while keeping the authored unit title intact. */
+export function cleanUnitDisplayTitle(title: string | null | undefined): string {
+  return (title ?? '')
+    .replace(/[\s\-–—_:]*(?:\d+\s+PAGES?|PAGES?\s+\d+|KURASA\s+\d+)\s*$/i, '')
+    .trim();
+}
+
 /** Render the small, trusted markdown subset used by translated readings. Angular sanitizes the resulting HTML at the binding. */
 export function renderReadingMarkdown(markdown: string | null | undefined): string {
   if (!markdown?.trim()) return '';

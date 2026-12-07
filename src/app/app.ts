@@ -51,6 +51,8 @@ import {RedemptionGateComponent} from './components/redemption-gate.component';
 import {PartnerWithUsComponent} from './components/partner-page.component';
 import {PostAuthOnboardingWizardComponent} from './components/post-auth-onboarding-wizard.component';
 import {FeatureWalkthroughComponent} from './components/feature-walkthrough.component';
+import {AppVideoModalComponent} from './components/app-video-modal.component';
+import {AppVideoService} from './services/app-video.service';
 import {Course} from './models/app.models';
 
 export type MainTab = 'daily-lyft' | 'courses' | 'mentors' | 'quests' | 'your-key' | 'faq' | 'community' | 'partners' | 'profile';
@@ -85,11 +87,13 @@ export type MainTab = 'daily-lyft' | 'courses' | 'mentors' | 'quests' | 'your-ke
     PartnerWithUsComponent,
     PostAuthOnboardingWizardComponent,
     FeatureWalkthroughComponent,
+    AppVideoModalComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
 export class App {
+  readonly appVideos = inject(AppVideoService);
   readonly audioPlayer = inject(AudioPlayerService);
   readonly dataService = inject(MentorshipDataService);
   readonly dashboardBentoCards = DASHBOARD_BENTO_CARDS;

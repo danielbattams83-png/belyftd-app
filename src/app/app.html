@@ -427,6 +427,7 @@
         <section id="daily-explore-bento" aria-labelledby="daily-explore-title" class="explore-section order-7 flex flex-col gap-3 lg:mx-auto lg:max-w-6xl">
           <h3 id="daily-explore-title" class="text-center text-3xl font-bold text-slate-900 dark:text-slate-100">Explore Lyft'd</h3>
           <app-explore-stack class="explore-bento" [cards]="dashboardBentoCards" label="Explore Lyft'd" />
+          <p class="mt-5 text-center text-sm text-slate-600 dark:text-slate-300">For further information, email <a class="font-semibold text-indigo-700 underline underline-offset-2 hover:text-indigo-900 dark:text-indigo-300 dark:hover:text-indigo-200" href="mailto:belyftd@gmail.com">belyftd@gmail.com</a></p>
         </section>
 
         <section aria-labelledby="home-mentors-heading" class="order-4 flex w-full flex-col items-center gap-5">
@@ -772,25 +773,6 @@
           (chooseMentors)="requireSignIn() && showPostAuthOnboarding.set(true)"
           (showDailyLyft)="focusDailyLyft(coursesOverview)"
         >
-          <footer class="mt-8 border-t border-slate-200/80 pt-5 text-center dark:border-slate-800">
-            <div class="mb-4 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <button type="button" (click)="replayAppTour()" class="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-indigo-200 px-4 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-50 focus-accessible dark:border-indigo-900/60 dark:text-indigo-300 dark:hover:bg-indigo-950/40">Replay App Tour</button>
-              <label class="inline-flex min-h-[44px] items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
-                <input type="checkbox" [checked]="hideAppTourPrompt()" (change)="onHideTourChange($event)" />
-                Don't show
-              </label>
-            </div>
-            <nav aria-label="Legal" class="flex flex-wrap items-center justify-center gap-4 text-xs text-slate-500 dark:text-slate-400">
-              <a routerLink="/privacy" class="transition hover:text-indigo-600 hover:underline focus-accessible dark:hover:text-indigo-300">Privacy Policy</a>
-              <span aria-hidden="true">•</span>
-              <a routerLink="/terms" class="transition hover:text-indigo-600 hover:underline focus-accessible dark:hover:text-indigo-300">Terms of Service</a>
-              <span aria-hidden="true">•</span>
-              <a href="mailto:belyftd@gmail.com" class="transition hover:text-indigo-600 hover:underline focus-accessible dark:hover:text-indigo-300">belyftd@gmail.com</a>
-            </nav>
-            @if (tenantService.activeTenant()) {
-              <p class="tenant-powered mt-3 text-xs font-semibold text-slate-500 dark:text-slate-400">Powered by Lyft&apos;d</p>
-            }
-          </footer>
         </app-courses-curriculum>
 
       </div>
@@ -1261,6 +1243,10 @@
             </details>
           }
         </div>
+        <section class="rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-[#1e242b]" aria-labelledby="faq-contact-title">
+          <h3 id="faq-contact-title" class="text-base font-bold text-slate-900 dark:text-slate-100">How to contact us</h3>
+          <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Email <a class="font-semibold text-indigo-700 underline underline-offset-2 dark:text-indigo-300" href="mailto:belyftd@gmail.com">belyftd@gmail.com</a></p>
+        </section>
         <form class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#1e242b]" (submit)="submitFaqQuestion($event)" aria-labelledby="ask-question-title">
           <div>
             <h3 id="ask-question-title" class="text-base font-bold text-slate-900 dark:text-slate-100">Ask a Question</h3>
@@ -1280,8 +1266,7 @@
       </section>
     }
 
-    @if (activeTab() !== 'courses') {
-      <footer class="mt-8 border-t border-slate-200/80 pt-5 text-center dark:border-slate-800">
+    <footer class="mt-8 border-t border-slate-200/80 pt-5 text-center dark:border-slate-800">
         <div class="mb-4 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <button type="button" (click)="replayAppTour()" class="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-indigo-200 px-4 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-50 focus-accessible dark:border-indigo-900/60 dark:text-indigo-300 dark:hover:bg-indigo-950/40">Replay App Tour</button>
           <label class="inline-flex min-h-[44px] items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
@@ -1289,6 +1274,17 @@
             Don't show
           </label>
         </div>
+        <section class="mx-auto mb-5 grid w-full max-w-5xl grid-cols-1 gap-3 text-left sm:grid-cols-3" aria-label="App videos">
+          <button type="button" (click)="appVideos.open('walkthrough')" class="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition hover:border-indigo-400 hover:bg-indigo-50 focus-accessible dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800">
+            <mat-icon aria-hidden="true">play_circle</mat-icon>App Walkthrough Video
+          </button>
+          <button type="button" (click)="appVideos.open('explainer')" class="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition hover:border-indigo-400 hover:bg-indigo-50 focus-accessible dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800">
+            <mat-icon aria-hidden="true">smart_display</mat-icon>App Explainer Video
+          </button>
+          <button type="button" (click)="appVideos.open('investor')" class="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition hover:border-indigo-400 hover:bg-indigo-50 focus-accessible dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800">
+            <mat-icon aria-hidden="true">smart_display</mat-icon>App Investor Video
+          </button>
+        </section>
         <nav aria-label="Legal" class="flex flex-wrap items-center justify-center gap-4 text-xs text-slate-500 dark:text-slate-400">
           <a routerLink="/privacy" class="transition hover:text-indigo-600 hover:underline focus-accessible dark:hover:text-indigo-300">Privacy Policy</a>
           <span aria-hidden="true">•</span>
@@ -1300,13 +1296,13 @@
           <p class="tenant-powered mt-3 text-xs font-semibold text-slate-500 dark:text-slate-400">Powered by Lyft&apos;d</p>
         }
       </footer>
-    }
   </main>
 
   <!-- ========================================== -->
   <!-- PERSISTENT FLOATING AUDIO PLAYER           -->
   <!-- ========================================== -->
   <app-audio-player />
+  <app-video-modal />
 
   <!-- ========================================== -->
   <!-- MOBILE BOTTOM DOCK NAVIGATION              -->

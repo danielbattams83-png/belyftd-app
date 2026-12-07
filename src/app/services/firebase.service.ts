@@ -101,6 +101,14 @@ export interface UserProfileDocument {
   updatedAt: string | unknown;
 }
 
+export interface PublicAppVideoDocument {
+  title: string;
+  url: string;
+  posterUrl: string;
+  durationSeconds: number;
+  updatedAt?: string;
+}
+
 export interface UserOnboardingData {
   ageBracket: string;
   country: string;
@@ -212,6 +220,19 @@ export class FirebaseService {
       console.warn('[v0] Firebase media URL unavailable:', path, error);
       return null;
     }
+  }
+
+  async getPublicAppVideo(videoId: string): Promise<PublicAppVideoDocument | null> {
+    const snapshot = await getDoc(doc(this._requireFirestore(), 'appConfig', 'media'));
+    const videos = snapshot.data()?.['videos'];
+    if (!snapshot.exists() || !videos || typeof videos !== 'object') return null;
+    const record = (videos as Record<string, unknown>)[videoId];
+    if (!record || typeof record !== 'object') return null;
+    const video = record as Partial<PublicAppVideoDocument>;
+    return typeof video.title === 'string' && typeof video.url === 'string' && typeof video.posterUrl === 'string'
+      && typeof video.durationSeconds === 'number'
+      ? video as PublicAppVideoDocument
+      : null;
   }
 
   waitForAuthStateReady(): Promise<void> {

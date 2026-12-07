@@ -29,6 +29,16 @@
           @if (card.detail) {
             <p class="explore-card__detail">{{ card.detail }}</p>
           }
+          @if (card.steps?.length) {
+            <ol class="explore-card__steps">
+              @for (step of card.steps; track $index) {
+                <li><strong>{{ step.name }}</strong><p>{{ step.detail }}</p></li>
+              }
+            </ol>
+          }
+          @if (card.closing) {
+            <p class="explore-card__closing">{{ card.closing }}</p>
+          }
           @if (card.readings?.length) {
             <ol class="explore-card__readings" (click)="$event.stopPropagation()">
               @for (tip of card.readings; track tip.label) {

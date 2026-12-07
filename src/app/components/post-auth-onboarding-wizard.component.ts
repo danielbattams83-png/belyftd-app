@@ -1,7 +1,7 @@
-import {ChangeDetectionStrategy, Component, computed, inject, output, signal, HostListener} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, effect, inject, output, signal, HostListener} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {MatIconModule} from '@angular/material/icon';
-import {COUNTRY_OPTIONS, FirebaseService, UserOnboardingData} from '../services/firebase.service';
+import {COUNTRY_OPTIONS, FirebaseService, UserOnboardingData, UserProfileDocument} from '../services/firebase.service';
 import {MentorshipDataService} from '../services/mentorship-data.service';
 import {UserPreferencesService} from '../services/user-preferences.service';
 import {canonicalMentorLanguage} from '../services/mentor-voices';
@@ -190,7 +190,7 @@ const FOCUS_AREAS = [
           @if (draftStatus()) { <p class="text-xs text-slate-500 dark:text-slate-300" aria-live="polite">{{ draftStatus() }}</p> }
         </div>
 
-        <footer class="flex items-center justify-between border-t border-slate-200 px-5 py-4 dark:border-slate-800 sm:px-7">
+        <footer class="flex items-center justify-between px-5 py-4 sm:px-7">
           <button type="button" (click)="previousStep()" [disabled]="step() === 1 || saving()" class="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-800">Back</button>
           @if (step() < 3) {
             <button type="button" (click)="nextStep()" [disabled]="saving()" class="rounded-xl bg-indigo-400 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-accessible">Continue</button>
@@ -227,6 +227,7 @@ export class PostAuthOnboardingWizardComponent {
   readonly avatarUrl = signal('');
   readonly focusAreas = signal<string[]>([]);
   readonly selectedMentorIds = signal<string[]>([]);
+  private readonly userHasEdited = signal(false);
   readonly saving = signal(false);
   readonly statusMessage = signal<string | null>(null);
   readonly draftStatus = signal('');
@@ -253,22 +254,31 @@ export class PostAuthOnboardingWizardComponent {
   });
 
   constructor() {
-    const profile = this.firebaseService.userProfile();
     const localDraft = this.readLocalDraft();
-    this.ageBracket.set(localDraft?.ageBracket || profile?.ageBracket || '');
-    this.country.set(localDraft?.country || profile?.country || '');
-    const normalizeLanguage = (value?: string): string => {
-      if (!value) return '';
-      const legacy: Record<string, string> = {'Malaysian': 'Malay', 'Bahasa Gaul': 'Indonesian', 'English (Indian)': 'English'};
-      const normalized = legacy[value] || this.languages.find(language => language.code.toLowerCase() === value.toLowerCase())?.name || value;
-      return this.languages.some(language => language.name === normalized) ? normalized : 'English';
-    };
-    this.preferredLanguage.set(normalizeLanguage(localDraft?.preferredLanguage || profile?.preferredLanguage));
-    const savedSecondary = localDraft?.secondaryLanguage ?? profile?.secondaryLanguage;
-    this.secondaryLanguage.set(savedSecondary ? normalizeLanguage(savedSecondary) : '');
-    this.avatarUrl.set(localDraft?.avatarUrl || profile?.avatarUrl || this.socialAvatarUrl() || AVATAR_OPTIONS[0].url);
-    this.focusAreas.set(localDraft?.focusAreas || profile?.focusAreas || []);
-    this.selectedMentorIds.set((localDraft?.selectedMentorIds || profile?.selectedMentorIds || []).filter(id => this.dataService.mentors().some(mentor => mentor.id === id)));
+    this.userHasEdited.set(!!localDraft);
+    this.hydrateProfile(this.firebaseService.userProfile(), localDraft);
+    effect(() => {
+      const profile = this.firebaseService.userProfile();
+      if (profile && !this.userHasEdited()) this.hydrateProfile(profile);
+    });
+  }
+
+  private normalizeLanguage(value?: string): string {
+    if (!value) return '';
+    const legacy: Record<string, string> = {'Malaysian': 'Malay', 'Bahasa Gaul': 'Indonesian', 'English (Indian)': 'English'};
+    const normalized = legacy[value] || this.languages.find(language => language.code.toLowerCase() === value.toLowerCase())?.name || value;
+    return this.languages.some(language => language.name === normalized) ? normalized : 'English';
+  }
+
+  private hydrateProfile(profile: UserProfileDocument | null, draft?: Partial<UserOnboardingData> | null): void {
+    this.ageBracket.set(draft?.ageBracket || profile?.ageBracket || '');
+    this.country.set(draft?.country || profile?.country || '');
+    this.preferredLanguage.set(this.normalizeLanguage(draft?.preferredLanguage || profile?.preferredLanguage));
+    const secondary = draft?.secondaryLanguage ?? profile?.secondaryLanguage;
+    this.secondaryLanguage.set(secondary ? this.normalizeLanguage(secondary) : '');
+    this.avatarUrl.set(draft?.avatarUrl || profile?.avatarUrl || this.socialAvatarUrl() || AVATAR_OPTIONS[0].url);
+    this.focusAreas.set(draft?.focusAreas || profile?.focusAreas || []);
+    this.selectedMentorIds.set((draft?.selectedMentorIds || profile?.selectedMentorIds || []).filter(id => this.dataService.mentors().some(mentor => mentor.id === id)));
   }
 
   @HostListener('document:keydown.escape') onEscape(): void { this.closeWizard(); }
@@ -279,6 +289,7 @@ export class PostAuthOnboardingWizardComponent {
     catch { return null; }
   }
   private persistDraft(): void {
+    this.userHasEdited.set(true);
     const data: Partial<UserOnboardingData> = {ageBracket: this.ageBracket(), country: this.country(), preferredLanguage: this.preferredLanguage(), secondaryLanguage: this.secondaryLanguage(), avatarUrl: this.avatarUrl(), focusAreas: this.focusAreas(), selectedMentorIds: this.selectedMentorIds()};
     if (typeof localStorage !== 'undefined') localStorage.setItem(this.draftStorageKey, JSON.stringify(data));
     this.draftStatus.set('Saving profile changes…');

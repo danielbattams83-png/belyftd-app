@@ -1,5 +1,5 @@
 import {CurriculumService} from '../services/curriculum.service';
-import {renderReadingMarkdown} from '../services/reading-content';
+import {cleanUnitDisplayTitle, renderReadingMarkdown} from '../services/reading-content';
 import {canAccessModule, requiredModuleTier} from '../services/tier.service';
 import {AudioPlayerService} from '../services/audio-player.service';
 import {productionMentorForLabel} from '../services/production-mentors';
@@ -291,6 +291,12 @@ export class CourseUnitComponent implements OnInit, OnDestroy {
       void this.loadTranslation(languageCode);
     });
     effect(() => {
+      const preferredCode = courseReadingLanguageForLabel(this.preferences.primaryLanguage())?.code;
+      if (preferredCode && this.translationLanguageOptions().some(language => language.code === preferredCode)) {
+        this.selectedTranslationLanguage.set(preferredCode);
+      }
+    });
+    effect(() => {
       const media = this.activeVideo();
       const player = this.videoPlayer()?.nativeElement;
       if (!media || !player) return;
@@ -327,7 +333,7 @@ export class CourseUnitComponent implements OnInit, OnDestroy {
     try {
       const reading = await this.firebaseService.getCourseReadingTranslation(this.moduleId, this.unitId, languageCode);
       if (this.destroyed) return;
-      this.unit.set({...current, title: reading.title || current.title, textContent: reading.content});
+      this.unit.set({...current, title: cleanUnitDisplayTitle(reading.title || current.title), textContent: reading.content});
       this.resolvedTranslationLanguage.set(reading.languageCode);
       this.audioTracks.update(tracks => tracks.map(track => ({...track, transcript: reading.content, title: reading.title || track.title})));
     } catch (error) {
@@ -387,7 +393,7 @@ export class CourseUnitComponent implements OnInit, OnDestroy {
         if (user) {
           this.sponsor.set(await this.firebaseService.getSponsorProfile(user.uid));
         }
-        this.unit.set(unit);
+        this.unit.set({...unit, title: cleanUnitDisplayTitle(unit.title)});
         this.resolvedTranslationLanguage.set((unit as ModuleUnitDocument & {translationLanguageCode?: string}).translationLanguageCode ?? 'en');
         this.attemptedTranslationLanguage.set(languageCode);
 

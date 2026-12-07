@@ -1,5 +1,5 @@
 import {BackButtonComponent} from './back-button.component';
-import {ChangeDetectionStrategy, Component, computed, inject, output, signal, HostListener} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, inject, output, HostListener} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {Router} from '@angular/router';
 import {MatIconModule} from '@angular/material/icon';
@@ -9,11 +9,7 @@ import {FirebaseService} from '../services/firebase.service';
 import {DailyMessageSchedulerService} from '../services/daily-message-scheduler.service';
 import {CurriculumService} from '../services/curriculum.service';
 import {UserPreferencesService} from '../services/user-preferences.service';
-
-const PROFILE_VIDEOS = {
-  explainer: {title: 'App Explainer Video', url: ''},
-  investor: {title: 'Investor Video', url: ''},
-} as const;
+import {AppVideoService} from '../services/app-video.service';
 
 @Component({
   selector: 'app-profile-modal',
@@ -128,11 +124,11 @@ const PROFILE_VIDEOS = {
           @if (earnedBadges().length) {
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               @for (badge of earnedBadges(); track badge.id) {
-                <div class="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-850">
+                <div class="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs dark:border-slate-700 dark:bg-slate-800">
                   <mat-icon class="text-2xl text-amber-500">{{ badge.icon }}</mat-icon>
                   <div>
                     <div class="text-xs font-bold text-slate-900 dark:text-slate-100">{{ badge.title }}</div>
-                    <div class="text-[10px] text-slate-400">{{ badge.detail }}</div>
+                    <div class="text-[10px] text-slate-500 dark:text-slate-300">{{ badge.detail }}</div>
                   </div>
                 </div>
               }
@@ -302,11 +298,15 @@ const PROFILE_VIDEOS = {
                 <mat-icon class="text-base" aria-hidden="true">play_circle</mat-icon>
                 App Tour
               </button>
-              <button id="profile-explainer-video" type="button" (click)="openInfoVideo('explainer')" class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 focus-accessible dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800">
+              <button id="profile-walkthrough-video" type="button" (click)="appVideos.open('walkthrough')" class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 focus-accessible dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800">
+                <mat-icon class="text-base" aria-hidden="true">play_circle</mat-icon>
+                App Walkthrough Video
+              </button>
+              <button id="profile-explainer-video" type="button" (click)="appVideos.open('explainer')" class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 focus-accessible dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800">
                 <mat-icon class="text-base" aria-hidden="true">smart_display</mat-icon>
                 App Explainer Video
               </button>
-              <button id="profile-investor-video" type="button" (click)="openInfoVideo('investor')" class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 focus-accessible dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800">
+              <button id="profile-investor-video" type="button" (click)="appVideos.open('investor')" class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 focus-accessible dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800">
                 <mat-icon class="text-base" aria-hidden="true">smart_display</mat-icon>
                 Investor Video
               </button>
@@ -326,19 +326,6 @@ const PROFILE_VIDEOS = {
           </button>
         </div>
       </div>
-      @if (infoVideo(); as video) {
-        <div class="fixed inset-0 z-[80] flex items-end justify-center bg-slate-950/70 p-4 sm:items-center" role="presentation">
-          <div role="dialog" aria-modal="true" aria-labelledby="profile-video-title" class="w-full max-w-lg space-y-4 rounded-3xl bg-white p-5 text-slate-900 shadow-2xl dark:bg-slate-900 dark:text-slate-100">
-            <h3 id="profile-video-title" class="text-base font-bold font-display">{{ video.title }}</h3>
-            @if (video.url) {
-              <video class="w-full rounded-2xl bg-black" controls playsinline [src]="video.url"></video>
-            } @else {
-              <p class="rounded-2xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300">This video has not been uploaded yet.</p>
-            }
-            <button type="button" (click)="infoVideo.set(null)" class="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white focus-accessible">Close</button>
-          </div>
-        </div>
-      }
     </div>
   `,
 })
@@ -353,10 +340,10 @@ export class ProfileModalComponent {
   readonly firebaseService = inject(FirebaseService);
   readonly reminders = inject(DailyMessageSchedulerService);
   readonly preferences = inject(UserPreferencesService);
+  readonly appVideos = inject(AppVideoService);
   readonly curriculum = inject(CurriculumService);
   private readonly router = inject(Router);
-  readonly infoVideo = signal<{title: string; url: string} | null>(null);
-  @HostListener('document:keydown.escape') onEscape(): void { if (this.infoVideo()) this.infoVideo.set(null); else this.closeModal.emit(); }
+  @HostListener('document:keydown.escape') onEscape(): void { if (!this.appVideos.activeVideo()) this.closeModal.emit(); }
   closeFromBackdrop(event: MouseEvent): void { if (event.target === event.currentTarget) this.closeModal.emit(); }
   readonly modulesCompleted = computed(() => this.curriculum.modules().filter(module =>
     module.units.length > 0 && module.units.every(unit => this.curriculum.isCompleted(module.id, unit.id))
@@ -413,10 +400,6 @@ export class ProfileModalComponent {
 
   openProgress(url: string): void {
     void this.router.navigateByUrl(url);
-  }
-
-  openInfoVideo(kind: keyof typeof PROFILE_VIDEOS): void {
-    this.infoVideo.set(PROFILE_VIDEOS[kind]);
   }
 
   onTextSize(event: Event): void {

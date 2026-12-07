@@ -7,6 +7,7 @@ describe('translated course language roster', () => {
     expect(courseReadingLanguageForCode('zh-CN')?.folder).toBe('zh-Hans_Mandarin');
     expect(courseReadingLanguageForCode('yue-HK')?.folder).toBe('yue-Hant-HK_Cantonese');
     expect(courseReadingLanguageForLabel('Malaysian')?.code).toBe('ms-MY');
+    expect(courseReadingLanguageForLabel('Malay')?.label).toBe('Malay');
   });
 
   it('limits course reading languages to each mentor’s supported voice roster', () => {
