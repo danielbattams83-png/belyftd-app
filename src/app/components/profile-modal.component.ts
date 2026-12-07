@@ -1,5 +1,5 @@
 import {BackButtonComponent} from './back-button.component';
-import {ChangeDetectionStrategy, Component, computed, inject, output, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, inject, output, signal, HostListener} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {Router} from '@angular/router';
 import {MatIconModule} from '@angular/material/icon';
@@ -20,15 +20,19 @@ const PROFILE_VIDEOS = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [BackButtonComponent, CommonModule, MatIconModule],
   template: `
-    <div class="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4 animate-in fade-in duration-200">
+    <div class="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/70 backdrop-blur-sm p-0 sm:p-4 animate-in fade-in duration-200" role="presentation" (click)="closeFromBackdrop($event)">
       <div
         id="user-profile-dialog"
-        class="dialog-panel card bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-slate-100 dark:border-slate-800 p-6 sm:p-7 shadow-2xl max-h-[90vh] overflow-y-auto space-y-6"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="profile-dialog-title"
+        (click)="$event.stopPropagation()"
+        class="profile-dialog dialog-panel card bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-slate-100 dark:border-slate-800 p-6 sm:p-7 shadow-2xl max-h-[90vh] overflow-y-auto space-y-6"
       >
         <!-- Header -->
         <div class="flex flex-wrap items-center justify-between gap-2">
           <app-back-button class="profile-back" [profile]="true" label="Back" [navigate]="false" (pressed)="closeModal.emit()" />
-          <h3 class="text-base font-bold font-display">My Lyft'd Profile & Settings</h3>
+          <h3 id="profile-dialog-title" class="text-base font-bold font-display">My Lyft'd Profile & Settings</h3>
           <button
             id="close-profile-btn"
             type="button"
@@ -92,7 +96,7 @@ const PROFILE_VIDEOS = {
             <div class="mt-0.5 text-[11px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Life Lessons Viewed / Completed</div>
           </button>
           <button id="stat-daily-messages" type="button" (click)="openProgress('/your-key')" class="min-h-[44px] rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs transition hover:border-indigo-400 focus-accessible dark:border-slate-800 dark:bg-slate-850">
-            <div class="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-display">{{ preferences.dailyMessagesRead() }} / {{ preferences.dailyMessageStreak() }}</div>
+            <div class="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-display">{{ preferences.dailyMessagesUsedToday() }} / {{ preferences.dailyMessageQuota }}</div>
             <div class="mt-0.5 text-[11px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Daily Mentor Messages</div>
           </button>
         </div>
@@ -180,6 +184,7 @@ const PROFILE_VIDEOS = {
                 <option [value]="language.name">{{ language.name }}</option>
               }
             </select>
+            @if (preferences.saveFeedback()) { <p class="text-xs text-slate-500 dark:text-slate-300" aria-live="polite">{{ preferences.saveFeedback() }}</p> }
           </div>
 
           <fieldset class="space-y-2">
@@ -218,6 +223,7 @@ const PROFILE_VIDEOS = {
                 role="switch"
                 (click)="reminders.toggleNotifications()"
                 [attr.aria-checked]="reminders.notificationsEnabled()"
+                [disabled]="reminders.saving()"
                 aria-labelledby="profile-notifications-title"
                 class="relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition focus-accessible"
                 [class]="reminders.notificationsEnabled() ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'"
@@ -225,6 +231,7 @@ const PROFILE_VIDEOS = {
                 <span class="absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all" [class]="reminders.notificationsEnabled() ? 'left-6' : 'left-1'"></span>
               </button>
             </section>
+            @if (reminders.notificationStatus()) { <p class="text-xs text-slate-600 dark:text-slate-300" role="status">{{ reminders.notificationStatus() }}</p> }
           }
 
           <div class="space-y-3" aria-labelledby="profile-accessibility-title">
@@ -276,6 +283,7 @@ const PROFILE_VIDEOS = {
               <option value="large">Large</option>
               <option value="extra-large">Extra Large</option>
             </select>
+            @if (themeService.saveFeedback()) { <p class="text-xs text-slate-500 dark:text-slate-300" aria-live="polite">{{ themeService.saveFeedback() }}</p> }
 
             <div class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-850">
               <div>
@@ -346,6 +354,8 @@ export class ProfileModalComponent {
   readonly curriculum = inject(CurriculumService);
   private readonly router = inject(Router);
   readonly infoVideo = signal<{title: string; url: string} | null>(null);
+  @HostListener('document:keydown.escape') onEscape(): void { if (this.infoVideo()) this.infoVideo.set(null); else this.closeModal.emit(); }
+  closeFromBackdrop(event: MouseEvent): void { if (event.target === event.currentTarget) this.closeModal.emit(); }
   readonly modulesCompleted = computed(() => this.curriculum.modules().filter(module =>
     module.units.length > 0 && module.units.every(unit => this.curriculum.isCompleted(module.id, unit.id))
   ).length);

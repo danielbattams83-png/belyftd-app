@@ -420,6 +420,7 @@ export class App {
   readonly showProfileModal = signal<boolean>(false);
   readonly showRegisterModal = signal<boolean>(false);
   readonly showPostAuthOnboarding = signal<boolean>(false);
+  private readonly onboardingDismissed = signal(false);
   readonly showFeatureWalkthrough = signal<boolean>(false);
   private readonly hasResolvedInitialAuth = signal<boolean>(false);
   readonly showStreakModal = signal<boolean>(false);
@@ -545,6 +546,7 @@ export class App {
       const redemptionPending = this.showRedemptionGate();
       if (typeof window === 'undefined' || authLoading || !this.hasResolvedInitialAuth()) return;
       if (!currentUser || currentUser.isAnonymous) {
+        this.onboardingDismissed.set(false);
         this.showPostAuthOnboarding.set(false);
         this.showFeatureWalkthrough.set(false);
         this.showStreakModal.set(false);
@@ -572,9 +574,10 @@ export class App {
         !profile.avatarUrl ||
         !profile.focusAreas?.length ||
         !profile.selectedMentorIds?.length;
-      this.showPostAuthOnboarding.set(needsOnboarding);
+      if (!needsOnboarding) this.onboardingDismissed.set(false);
+      this.showPostAuthOnboarding.set(needsOnboarding && !this.onboardingDismissed());
       const tourCompleted = profile?.tourCompleted === true || localStorage.getItem('tourCompleted') === 'true';
-      this.showFeatureWalkthrough.set(!needsOnboarding && !tourCompleted && !this.hideAppTourPrompt());
+      this.showFeatureWalkthrough.set(!needsOnboarding && !this.showPostAuthOnboarding() && !tourCompleted && !this.hideAppTourPrompt());
     });
 
     // Watch for deep links (e.g. from URL ?courseId=... or simulated push notifications)
@@ -651,7 +654,13 @@ export class App {
 
   editProfileOnboarding(): void {
     this.showProfileModal.set(false);
+    this.onboardingDismissed.set(false);
     this.showPostAuthOnboarding.set(true);
+  }
+
+  dismissPostAuthOnboarding(): void {
+    this.onboardingDismissed.set(true);
+    this.showPostAuthOnboarding.set(false);
   }
 
   handlePostAuthOnboardingCompleted(): void {

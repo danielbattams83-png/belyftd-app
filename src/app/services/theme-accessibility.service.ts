@@ -1,4 +1,5 @@
-import {Injectable, signal, effect} from '@angular/core';
+import {Injectable, signal, effect, inject} from '@angular/core';
+import {FirebaseService} from './firebase.service';
 
 export type AppTheme = 'dark' | 'light';
 export type AppFontSize = 'normal' | 'large' | 'extra-large';
@@ -7,10 +8,14 @@ export type AppFontSize = 'normal' | 'large' | 'extra-large';
   providedIn: 'root',
 })
 export class ThemeAccessibilityService {
+  private readonly firebase = inject(FirebaseService);
   readonly theme = signal<AppTheme>('light');
   readonly highContrast = signal<boolean>(false);
   readonly fontSize = signal<AppFontSize>('normal');
   readonly screenReaderMessage = signal<string>('');
+  readonly saving = signal(false);
+  readonly saveFeedback = signal('');
+  private saveSequence = 0;
 
   constructor() {
     // Restore from localStorage if in browser
@@ -65,6 +70,16 @@ export class ThemeAccessibilityService {
         }
       }
     });
+
+    effect(() => {
+      const profile = this.firebase.userProfile();
+      if (!profile) return;
+      if (profile.themePreference === 'dark' || profile.themePreference === 'light') this.theme.set(profile.themePreference);
+      if (typeof profile.highContrast === 'boolean') this.highContrast.set(profile.highContrast);
+      if (profile.textSize === 'normal' || profile.textSize === 'large' || profile.textSize === 'extra-large') {
+        this.fontSize.set(profile.textSize);
+      }
+    });
   }
 
   toggleTheme(): void {
@@ -74,12 +89,14 @@ export class ThemeAccessibilityService {
       document.documentElement.classList.toggle('dark', nextTheme === 'dark');
     }
     this.announce(`Theme changed to ${nextTheme} mode`);
+    void this.persistPreferences();
   }
 
   toggleHighContrast(): void {
     const nextVal = !this.highContrast();
     this.highContrast.set(nextVal);
     this.announce(nextVal ? 'High contrast enabled' : 'Standard contrast enabled');
+    void this.persistPreferences();
   }
 
   setFontSize(size: AppFontSize): void {
@@ -87,6 +104,22 @@ export class ThemeAccessibilityService {
     this.fontSize.set(nextSize);
     const label = nextSize === 'extra-large' ? 'extra large' : nextSize === 'large' ? 'large' : 'default';
     this.announce(`Text size set to ${label}`);
+    void this.persistPreferences();
+  }
+
+  private async persistPreferences(): Promise<void> {
+    const sequence = ++this.saveSequence;
+    this.saving.set(true);
+    this.saveFeedback.set('Saving…');
+    let synced = false;
+    try {
+      synced = await this.firebase.savePreferenceFields({
+        themePreference: this.theme(), highContrast: this.highContrast(), textSize: this.fontSize(),
+      });
+    } catch { synced = false; }
+    if (sequence !== this.saveSequence) return;
+    this.saving.set(false);
+    this.saveFeedback.set(synced ? 'Accessibility preferences saved.' : 'Saved on this device. Reconnect and change a preference to sync it.');
   }
 
   announce(message: string): void {

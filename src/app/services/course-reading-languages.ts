@@ -28,7 +28,7 @@ const LANGUAGE_LABELS: Record<string, string> = {
   English: 'English', 'English (Indian)': 'English', Mandarin: 'Mandarin', Cantonese: 'Cantonese',
   Swahili: 'Swahili', Portuguese: 'Portuguese', Spanish: 'Spanish', French: 'French',
   'Nigerian Pidgin': 'Nigerian Pidgin', Indonesian: 'Indonesian', 'Bahasa Indonesia': 'Indonesian',
-  Malaysian: 'Malaysian', Japanese: 'Japanese', Hindi: 'Hindi', Tamil: 'Tamil', Italian: 'Italian', Greek: 'Greek',
+  Malaysian: 'Malaysian', Malay: 'Malaysian', Japanese: 'Japanese', Hindi: 'Hindi', Tamil: 'Tamil', Italian: 'Italian', Greek: 'Greek',
 };
 
 export function courseReadingLanguageForCode(code: string): CourseReadingLanguage | undefined {

@@ -10,16 +10,15 @@ export interface AppLanguage {
 /** Spoken-language options. `codes` are the BCP-47 tags a caption track may use. */
 export const APP_LANGUAGES: readonly AppLanguage[] = [
   {name: 'English', codes: ['en', 'en-us', 'en-gb', 'en-au']},
-  {name: 'French', codes: ['fr', 'fr-fr', 'fr-ca']},
-  {name: 'Spanish', codes: ['es', 'es-es', 'es-mx', 'es-419']},
   {name: 'Mandarin', codes: ['zh', 'zh-hans', 'zh-cn', 'cmn']},
   {name: 'Cantonese', codes: ['yue', 'zh-hk', 'zh-yue']},
-  {name: 'Portuguese', codes: ['pt', 'pt-br', 'pt-pt']},
   {name: 'Swahili', codes: ['sw', 'sw-ke', 'sw-tz']},
+  {name: 'Portuguese', codes: ['pt', 'pt-br', 'pt-pt']},
+  {name: 'Spanish', codes: ['es', 'es-es', 'es-mx', 'es-419']},
+  {name: 'French', codes: ['fr', 'fr-fr', 'fr-ca']},
   {name: 'Nigerian Pidgin', codes: ['pcm']},
   {name: 'Indonesian', codes: ['id', 'id-id']},
-  {name: 'Malaysian', codes: ['ms', 'ms-my']},
-  {name: 'Bahasa Gaul', codes: ['id-gaul']},
+  {name: 'Malay', codes: ['ms', 'ms-my']},
   {name: 'Japanese', codes: ['ja', 'ja-jp']},
   {name: 'Hindi', codes: ['hi', 'hi-in']},
   {name: 'Tamil', codes: ['ta', 'ta-in']},
@@ -50,9 +49,16 @@ const DAILY_READS_KEY = 'belyftd_daily_messages_read';
 const SAVED_MESSAGES_KEY = 'belyftd_saved_daily_messages';
 
 const languageNames = new Set(APP_LANGUAGES.map(language => language.name));
+const LEGACY_LANGUAGE_NAMES: Record<string, string> = {'Malaysian': 'Malay', 'Bahasa Gaul': 'Indonesian'};
 
 function knownLanguage(value: string | null | undefined): string {
-  return value && languageNames.has(value) ? value : 'English';
+  if (!value) return 'English';
+  const normalized = LEGACY_LANGUAGE_NAMES[value] ?? value;
+  return languageNames.has(normalized) ? normalized : 'English';
+}
+
+function localDateKey(date = new Date()): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
 function readList(key: string): string[] {
@@ -93,6 +99,8 @@ export class UserPreferencesService {
 
   readonly languages = APP_LANGUAGES;
   readonly months = BIRTHDAY_MONTHS;
+  readonly saving = signal(false);
+  readonly saveFeedback = signal('');
   readonly primaryLanguage = signal('English');
   readonly secondaryLanguage = signal('');
   readonly birthdayMonth = signal<number | null>(null);
@@ -117,7 +125,9 @@ export class UserPreferencesService {
     return new Set([...this.viewedLifeLessons(), ...completed]).size;
   });
 
-  readonly dailyMessagesRead = computed(() => this.dailyMessageReads().length);
+  readonly dailyMessageQuota = 1;
+  readonly dailyMessagesUsedToday = computed(() => this.dailyMessageReads().includes(localDateKey()) ? 1 : 0);
+  readonly dailyMessagesRead = this.dailyMessagesUsedToday;
 
   readonly dailyMessageStreak = computed(() => {
     const profile = this.firebase.userProfile();
@@ -162,16 +172,19 @@ export class UserPreferencesService {
     effect(() => {
       const profile = this.firebase.userProfile();
       if (!profile || typeof localStorage === 'undefined') return;
-      if (localStorage.getItem(PRIMARY_KEY) === null && profile.preferredLanguage) {
-        this.primaryLanguage.set(knownLanguage(profile.preferredLanguage));
+      if (profile.preferredLanguage) {
+        const primary = knownLanguage(profile.preferredLanguage);
+        this.primaryLanguage.set(primary);
+        localStorage.setItem(PRIMARY_KEY, primary);
       }
-      if (localStorage.getItem(SECONDARY_KEY) === null && profile.secondaryLanguage) {
-        const secondary = profile.secondaryLanguage;
-        this.secondaryLanguage.set(languageNames.has(secondary) ? secondary : '');
+      if (typeof profile.secondaryLanguage === 'string') {
+        const secondary = profile.secondaryLanguage ? knownLanguage(profile.secondaryLanguage) : '';
+        const next = secondary === this.primaryLanguage() ? '' : secondary;
+        this.secondaryLanguage.set(next);
+        localStorage.setItem(SECONDARY_KEY, next);
       }
-      if (localStorage.getItem(BIRTHDAY_KEY) === null && profile.birthdayMonth && profile.birthdayDay) {
-        this.birthdayMonth.set(profile.birthdayMonth);
-        this.birthdayDay.set(profile.birthdayDay);
+      if (profile.birthdayMonth !== undefined || profile.birthdayDay !== undefined) {
+        this.setBirthdayState(profile.birthdayMonth ?? null, profile.birthdayDay ?? null);
       }
     });
 
@@ -185,31 +198,32 @@ export class UserPreferencesService {
     });
   }
 
-  setPrimaryLanguage(language: string): void {
+  setPrimaryLanguage(language: string): Promise<void> {
     const next = knownLanguage(language);
     this.primaryLanguage.set(next);
     if (typeof localStorage !== 'undefined') localStorage.setItem(PRIMARY_KEY, next);
-    void this.firebase.savePreferenceFields({preferredLanguage: next});
+    if (this.secondaryLanguage() === next) {
+      this.secondaryLanguage.set('');
+      if (typeof localStorage !== 'undefined') localStorage.setItem(SECONDARY_KEY, '');
+    }
+    return this.persistPreferenceFields({preferredLanguage: next, ...(this.secondaryLanguage() === '' ? {secondaryLanguage: ''} : {})});
   }
 
-  setSecondaryLanguage(language: string): void {
-    const next = languageNames.has(language) ? language : '';
+  setSecondaryLanguage(language: string): Promise<void> {
+    const normalized = knownLanguage(language);
+    const next = language && normalized !== this.primaryLanguage() ? normalized : '';
     this.secondaryLanguage.set(next);
     if (typeof localStorage !== 'undefined') localStorage.setItem(SECONDARY_KEY, next);
-    void this.firebase.savePreferenceFields({secondaryLanguage: next});
+    return this.persistPreferenceFields({secondaryLanguage: next});
   }
 
-  setBirthday(month: number | null, day: number | null): void {
+  setBirthday(month: number | null, day: number | null): Promise<void> {
     const validMonth = this.months.find(item => item.value === month) ?? null;
     const nextMonth = validMonth?.value ?? null;
     const maxDay = validMonth?.days ?? 0;
     const nextDay = nextMonth && day && day >= 1 && day <= maxDay ? day : null;
-    this.birthdayMonth.set(nextMonth);
-    this.birthdayDay.set(nextDay);
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(BIRTHDAY_KEY, nextMonth && nextDay ? `${String(nextMonth).padStart(2, '0')}-${String(nextDay).padStart(2, '0')}` : '');
-    }
-    void this.firebase.savePreferenceFields({birthdayMonth: nextMonth, birthdayDay: nextDay});
+    this.setBirthdayState(nextMonth, nextDay);
+    return this.persistPreferenceFields({birthdayMonth: nextMonth, birthdayDay: nextDay});
   }
 
   markLifeLessonViewed(id: string): void {
@@ -229,14 +243,40 @@ export class UserPreferencesService {
     this.savedDailyMessages.set(next);
     this.appliedRemoteSaved = next.join(',');
     writeList(SAVED_MESSAGES_KEY, next.map(String));
-    void this.firebase.savePreferenceFields({savedDailyMessages: next});
+    void this.persistPreferenceFields({savedDailyMessages: next});
   }
 
-  markDailyMessageRead(date = new Date().toISOString().slice(0, 10)): void {
+  markDailyMessageRead(date = localDateKey()): void {
     if (this.dailyMessageReads().includes(date)) return;
     const next = [...this.dailyMessageReads(), date];
     this.dailyMessageReads.set(next);
     writeList(DAILY_READS_KEY, next);
+  }
+
+  private saveSequence = 0;
+
+  private setBirthdayState(month: number | null, day: number | null): void {
+    const validMonth = this.months.find(item => item.value === month) ?? null;
+    const maxDay = validMonth?.days ?? 0;
+    const nextDay = validMonth && day && day >= 1 && day <= maxDay ? day : null;
+    this.birthdayMonth.set(validMonth?.value ?? null);
+    this.birthdayDay.set(nextDay);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(BIRTHDAY_KEY, validMonth && nextDay
+        ? `${String(validMonth.value).padStart(2, '0')}-${String(nextDay).padStart(2, '0')}` : '');
+    }
+  }
+
+  private async persistPreferenceFields(fields: Parameters<FirebaseService['savePreferenceFields']>[0]): Promise<void> {
+    const sequence = ++this.saveSequence;
+    this.saving.set(true);
+    this.saveFeedback.set('Saving…');
+    let synced = false;
+    try { synced = await this.firebase.savePreferenceFields(fields); }
+    catch { synced = false; }
+    if (sequence !== this.saveSequence) return;
+    this.saving.set(false);
+    this.saveFeedback.set(synced ? 'Saved to your profile.' : 'Saved on this device. Reconnect and change this preference to sync it.');
   }
 
   /** Show the caption track for the primary language, or English when that track is missing. */

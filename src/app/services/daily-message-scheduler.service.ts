@@ -1,4 +1,4 @@
-import {Injectable, signal} from '@angular/core';
+import {Injectable, effect, signal} from '@angular/core';
 import {Capacitor} from '@capacitor/core';
 import {LocalNotifications} from '@capacitor/local-notifications';
 import {DailyAffirmationDocument} from '../models/firestore.models';
@@ -27,14 +27,23 @@ interface PeriodicSyncManagerLike {
 export class DailyMessageSchedulerService {
   readonly notificationsEnabled = signal(false);
   readonly notificationStatus = signal<string | null>(null);
+  readonly saving = signal(false);
 
   private refreshInFlight: Promise<void> | null = null;
   private webScheduleTimer: number | null = null;
 
   constructor(private readonly firebaseService: FirebaseService) {
+    effect(() => {
+      const enabled = this.firebaseService.userProfile()?.dailyMessageNotificationsEnabled;
+      if (typeof enabled !== 'boolean' || typeof window === 'undefined' || localStorage.getItem(REMINDERS_ENABLED_KEY) !== null) return;
+      this.notificationsEnabled.set(enabled);
+      localStorage.setItem(REMINDERS_ENABLED_KEY, String(enabled));
+      if (enabled) void this.activateScheduler();
+    });
     if (typeof window === 'undefined') return;
 
-    this.notificationsEnabled.set(localStorage.getItem(REMINDERS_ENABLED_KEY) === 'true');
+    const savedSetting = localStorage.getItem(REMINDERS_ENABLED_KEY);
+    if (savedSetting !== null) this.notificationsEnabled.set(savedSetting === 'true');
     window.addEventListener('online', () => void this.refreshAffirmations());
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
@@ -90,7 +99,7 @@ export class DailyMessageSchedulerService {
       await this.postWorkerMessage({type: 'SET_DAILY_NOTIFICATIONS_ENABLED', enabled: true});
       await this.refreshAffirmations();
       await this.activateScheduler();
-      this.setStatus('Daily message reminders are on.');
+      await this.syncNotificationPreference(true);
     } catch (error) {
       console.warn('[DailyMessageScheduler] Could not enable notifications:', error);
       this.setStatus('Could not enable daily reminders on this device.');
@@ -98,6 +107,7 @@ export class DailyMessageSchedulerService {
   }
 
   async disableNotifications(): Promise<void> {
+    this.saving.set(true);
     this.notificationsEnabled.set(false);
     localStorage.setItem(REMINDERS_ENABLED_KEY, 'false');
     await this.writeSetting('notificationsEnabled', false);
@@ -111,7 +121,16 @@ export class DailyMessageSchedulerService {
     }
 
     await this.postWorkerMessage({type: 'SET_DAILY_NOTIFICATIONS_ENABLED', enabled: false});
-    this.setStatus('Daily message reminders disabled.');
+    await this.syncNotificationPreference(false);
+  }
+
+  private async syncNotificationPreference(enabled: boolean): Promise<void> {
+    this.saving.set(true);
+    const synced = await this.firebaseService.savePreferenceFields({dailyMessageNotificationsEnabled: enabled});
+    this.saving.set(false);
+    this.setStatus(synced
+      ? (enabled ? 'Daily message reminders are on and saved.' : 'Daily message reminders disabled and saved.')
+      : (enabled ? 'Reminders are on for this device. Profile sync is pending.' : 'Reminders are off for this device. Profile sync is pending.'));
   }
 
   async refreshAffirmations(): Promise<void> {

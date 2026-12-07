@@ -275,6 +275,18 @@ input[type="range"] { min-height: 44px; }
 :root.high-contrast :is([class*="border-slate-"], [class*="border-gray-"]) {
   border-color: var(--hc-border);
 }
+:root.high-contrast :is(input, select, textarea, option) {
+  color: var(--hc-text);
+  border-color: var(--hc-border);
+}
+:root.high-contrast :is(input, select, textarea, option) {
+  background-color: var(--hc-surface);
+}
+:root.high-contrast :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 3px;
+}
+.profile-dialog, #post-auth-onboarding-wizard { overscroll-behavior: contain; }
 
 /* Pulse animation for audio waveform visualization */
 @keyframes audio-bar {

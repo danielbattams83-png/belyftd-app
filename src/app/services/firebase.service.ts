@@ -77,6 +77,10 @@ export interface UserProfileDocument {
   ageBracket?: string;
   preferredLanguage?: string;
   secondaryLanguage?: string;
+  themePreference?: 'dark' | 'light';
+  highContrast?: boolean;
+  textSize?: 'normal' | 'large' | 'extra-large';
+  dailyMessageNotificationsEnabled?: boolean;
   birthdayMonth?: number | null;
   birthdayDay?: number | null;
   savedDailyMessages?: number[];
@@ -100,6 +104,7 @@ export interface UserOnboardingData {
   ageBracket: string;
   country: string;
   preferredLanguage: string;
+  secondaryLanguage?: string;
   avatarUrl: string;
   focusAreas: string[];
   selectedMentorIds: string[];
@@ -487,8 +492,10 @@ export class FirebaseService {
     }
   }
 
-  /** Saves language and birthday choices locally, and to Firestore when a signed-in profile exists. */
-  async savePreferenceFields(fields: Partial<Pick<UserProfileDocument, 'preferredLanguage' | 'secondaryLanguage' | 'birthdayMonth' | 'birthdayDay' | 'savedDailyMessages'>>): Promise<void> {
+  /** Saves profile preferences locally first, then confirms whether Firestore sync succeeded. */
+  async savePreferenceFields(fields: Partial<Pick<UserProfileDocument,
+    'preferredLanguage' | 'secondaryLanguage' | 'birthdayMonth' | 'birthdayDay' | 'savedDailyMessages' |
+    'themePreference' | 'highContrast' | 'textSize' | 'dailyMessageNotificationsEnabled'>>): Promise<boolean> {
     const current = this.userProfile();
     if (current) {
       const updated = {...current, ...fields, updatedAt: new Date().toISOString()};
@@ -497,14 +504,34 @@ export class FirebaseService {
     }
 
     const user = this.currentUser();
-    if (!user || user.isAnonymous || !this.db) return;
+    if (!user || user.isAnonymous || !this.db) return false;
     try {
-      await updateDoc(doc(this.db, 'users', user.uid), {
+      await setDoc(doc(this.db, 'users', user.uid), {
         ...fields,
         updatedAt: serverTimestamp(),
-      });
+      }, {merge: true});
+      return true;
     } catch (error) {
       console.warn('[FirebaseService] Preference save kept locally:', error);
+      return false;
+    }
+  }
+
+  /** Saves an onboarding draft as the learner edits it, so closing or reloading the wizard does not discard changes. */
+  async saveUserOnboardingDraft(fields: Partial<UserOnboardingData>): Promise<void> {
+    const user = this.currentUser();
+    if (!user || user.isAnonymous || !this.db) throw new Error('Sign in is required to save profile changes.');
+    await setDoc(doc(this.db, 'users', user.uid), {
+      ...fields,
+      id: user.uid,
+      uid: user.uid,
+      updatedAt: serverTimestamp(),
+    }, {merge: true});
+    const profile = this.userProfile();
+    if (profile) {
+      const updated = {...profile, ...fields, updatedAt: new Date().toISOString()};
+      this.userProfile.set(updated);
+      this._saveLocalStorageUserProfile(updated);
     }
   }
 

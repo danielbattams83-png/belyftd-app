@@ -1578,7 +1578,7 @@
   }
 
   @if (showPostAuthOnboarding()) {
-    <app-post-auth-onboarding-wizard (completed)="handlePostAuthOnboardingCompleted()" />
+    <app-post-auth-onboarding-wizard (completed)="handlePostAuthOnboardingCompleted()" (closed)="dismissPostAuthOnboarding()" />
   }
 
   @if (showFeatureWalkthrough()) {

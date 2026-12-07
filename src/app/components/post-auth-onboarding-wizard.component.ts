@@ -1,8 +1,10 @@
-import {ChangeDetectionStrategy, Component, computed, inject, output, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, inject, output, signal, HostListener} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {MatIconModule} from '@angular/material/icon';
 import {COUNTRY_OPTIONS, FirebaseService, UserOnboardingData} from '../services/firebase.service';
 import {MentorshipDataService} from '../services/mentorship-data.service';
+import {UserPreferencesService} from '../services/user-preferences.service';
+import {canonicalMentorLanguage} from '../services/mentor-voices';
 
 interface AvatarOption {
   id: string;
@@ -39,21 +41,22 @@ const FOCUS_AREAS = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, MatIconModule],
   template: `
-    <div class="modal-backdrop fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/70 p-3 backdrop-blur-sm sm:p-5" role="presentation">
+    <div class="modal-backdrop fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/70 p-3 backdrop-blur-sm sm:p-5" role="presentation" (click)="closeWizard()">
       <section
         id="post-auth-onboarding-wizard"
         role="dialog"
         aria-modal="true"
         aria-labelledby="onboarding-title"
-        class="dialog-panel flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+        (click)="$event.stopPropagation()"
+        class="dialog-panel flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
       >
         <header class="border-b border-slate-200 px-5 py-4 dark:border-slate-800 sm:px-7">
           <div class="mb-3 flex items-center justify-between gap-3">
             <div>
-              <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Your Lyftd profile</p>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Your Lyft'd Profile</p>
               <h1 id="onboarding-title" class="mt-1 text-xl font-bold font-display">A little about you</h1>
             </div>
-            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400" aria-live="polite" aria-atomic="true">Step {{ step() }} of 3</span>
+            <div class="flex items-center gap-3"><span class="text-xs font-semibold text-slate-500 dark:text-slate-400" aria-live="polite" aria-atomic="true">Step {{ step() }} of 3</span><button type="button" (click)="closeWizard()" aria-label="Close profile setup" class="rounded-full p-2 hover:bg-slate-100 focus-accessible dark:hover:bg-slate-800"><mat-icon>close</mat-icon></button></div>
           </div>
           <div
             class="grid grid-cols-3 gap-1.5"
@@ -86,6 +89,10 @@ const FOCUS_AREAS = [
                     @for (bracket of ageBrackets; track bracket) { <option [value]="bracket">{{ bracket }}</option> }
                   </select>
                 </label>
+                <label class="space-y-1.5 text-xs font-semibold sm:col-span-2">
+                  <span>2nd language <span class="font-normal text-slate-500">(optional)</span></span>
+                  <select [value]="secondaryLanguage()" (change)="setSecondaryLanguage(readValue($event))" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"><option value="">None</option>@for (language of languages; track language.name) { @if (language.name !== preferredLanguage()) { <option [value]="language.name">{{ language.name }}</option> } }</select>
+                </label>
                 <label class="space-y-1.5 text-xs font-semibold">
                   <span>Country</span>
                   <span class="relative block">
@@ -109,13 +116,13 @@ const FOCUS_AREAS = [
                 <legend class="text-xs font-bold">Choose your avatar <span class="text-rose-600">(required)</span></legend>
                 <div class="grid grid-cols-3 gap-2 md:grid-cols-6">
                   @if (socialAvatarUrl()) {
-                    <button type="button" (click)="avatarUrl.set(socialAvatarUrl()!)" [attr.aria-pressed]="avatarUrl() === socialAvatarUrl()" class="flex flex-col items-center gap-1.5 rounded-xl border p-2 text-[10px] font-semibold transition focus-accessible" [class.border-indigo-500]="avatarUrl() === socialAvatarUrl()" [class.bg-indigo-50]="avatarUrl() === socialAvatarUrl()" [class.dark:bg-indigo-950]="avatarUrl() === socialAvatarUrl()">
+                    <button type="button" (click)="setAvatar(socialAvatarUrl()!)" [attr.aria-pressed]="avatarUrl() === socialAvatarUrl()" class="flex flex-col items-center gap-1.5 rounded-xl border p-2 text-[10px] font-semibold transition focus-accessible" [class.border-indigo-500]="avatarUrl() === socialAvatarUrl()" [class.bg-indigo-50]="avatarUrl() === socialAvatarUrl()" [class.dark:bg-indigo-950]="avatarUrl() === socialAvatarUrl()">
                       <img [src]="socialAvatarUrl()" alt="" class="h-12 w-12 rounded-full object-cover" />
                       <span>Google photo</span>
                     </button>
                   }
                   @for (avatar of avatars; track avatar.id) {
-                    <button type="button" (click)="avatarUrl.set(avatar.url)" [attr.aria-label]="avatar.label + ' avatar'" [attr.aria-pressed]="avatarUrl() === avatar.url" class="flex flex-col items-center gap-1.5 rounded-xl border p-2 text-[10px] font-semibold transition focus-accessible" [class.border-indigo-500]="avatarUrl() === avatar.url" [class.bg-indigo-50]="avatarUrl() === avatar.url" [class.dark:bg-indigo-950]="avatarUrl() === avatar.url">
+                    <button type="button" (click)="setAvatar(avatar.url)" [attr.aria-label]="avatar.label + ' avatar'" [attr.aria-pressed]="avatarUrl() === avatar.url" class="flex flex-col items-center gap-1.5 rounded-xl border p-2 text-[10px] font-semibold transition focus-accessible" [class.border-indigo-500]="avatarUrl() === avatar.url" [class.bg-indigo-50]="avatarUrl() === avatar.url" [class.dark:bg-indigo-950]="avatarUrl() === avatar.url">
                       <img [src]="avatar.url" alt="" class="h-12 w-12 rounded-full object-cover" />
                       <span>{{ avatar.label }}</span>
                     </button>
@@ -141,7 +148,7 @@ const FOCUS_AREAS = [
             <div class="space-y-5">
               <div>
                 <h2 class="text-base font-bold">Choose your mentors</h2>
-                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Pick one or two mentors to follow. Recommendations are ordered by your focus areas.</p>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Pick one or two mentors. Recommendations match your languages and focus areas.</p>
               </div>
               <div class="grid gap-3 md:grid-cols-2">
                 @for (item of recommendedMentors(); track item.mentor.id) {
@@ -162,6 +169,9 @@ const FOCUS_AREAS = [
                         @if (selectedMentorIds().includes(item.mentor.id)) { <mat-icon class="text-base text-indigo-600 dark:text-indigo-400">check_circle</mat-icon> }
                       </span>
                       <span class="mt-0.5 block text-[11px] text-slate-500 dark:text-slate-400">{{ item.mentor.title }}</span>
+                      <span class="mt-1 block text-[10px] text-slate-600 dark:text-slate-300">Speaks: {{ item.mentor.languages.join(', ') }}</span>
+                      @if (item.primaryMatch) { <span class="mt-1 mr-1 inline-block rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-800 dark:bg-indigo-900 dark:text-indigo-100">Primary language</span> }
+                      @if (item.secondaryMatch) { <span class="mt-1 inline-block rounded-full bg-cyan-100 px-2 py-0.5 text-[10px] font-bold text-cyan-900 dark:bg-cyan-900 dark:text-cyan-100">2nd language</span> }
                       @if (item.matchCount) { <span class="mt-1 block text-[10px] font-bold text-emerald-700 dark:text-emerald-400">{{ item.matchCount }} focus match{{ item.matchCount === 1 ? '' : 'es' }}</span> }
                       <span class="mt-2 flex flex-wrap gap-1">
                         @for (tag of item.mentor.lifeExperienceTags || []; track tag) { <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[9px] font-medium text-amber-800 dark:bg-amber-950/50 dark:text-amber-200">{{ tag }}</span> }
@@ -177,6 +187,7 @@ const FOCUS_AREAS = [
           @if (statusMessage()) {
             <p class="rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:bg-rose-950/50 dark:text-rose-200" role="alert">{{ statusMessage() }}</p>
           }
+          @if (draftStatus()) { <p class="text-xs text-slate-500 dark:text-slate-300" aria-live="polite">{{ draftStatus() }}</p> }
         </div>
 
         <footer class="flex items-center justify-between border-t border-slate-200 px-5 py-4 dark:border-slate-800 sm:px-7">
@@ -196,10 +207,12 @@ const FOCUS_AREAS = [
 })
 export class PostAuthOnboardingWizardComponent {
   readonly completed = output<void>();
+  readonly closed = output<void>();
   readonly firebaseService = inject(FirebaseService);
   readonly dataService = inject(MentorshipDataService);
+  readonly preferences = inject(UserPreferencesService);
   readonly ageBrackets = ['Under 18', '18-24', '25-34', '35+'];
-  readonly languages = ['English', 'Spanish', 'French', 'Swahili', 'Portuguese'];
+  readonly languages = this.preferences.languages;
   readonly countries = COUNTRY_OPTIONS;
   readonly avatars = AVATAR_OPTIONS;
   readonly focusAreaOptions = FOCUS_AREAS;
@@ -208,11 +221,14 @@ export class PostAuthOnboardingWizardComponent {
   readonly ageBracket = signal('');
   readonly country = signal('');
   readonly preferredLanguage = signal('English');
+  readonly secondaryLanguage = signal('');
   readonly avatarUrl = signal('');
   readonly focusAreas = signal<string[]>([]);
   readonly selectedMentorIds = signal<string[]>([]);
   readonly saving = signal(false);
   readonly statusMessage = signal<string | null>(null);
+  readonly draftStatus = signal('');
+  private draftQueue: Promise<void> = Promise.resolve();
   readonly socialAvatarUrl = signal<string | null>(this.firebaseService.currentUser()?.photoURL ?? null);
   readonly selectedCountryFlag = computed(() => this.countries.find(option => option.name === this.country())?.flag || '🌐');
 
@@ -224,19 +240,38 @@ export class PostAuthOnboardingWizardComponent {
       .map((mentor, index) => ({
         mentor,
         index,
-        matchCount: mentor.recommendedFor.filter(area => selectedAreas.includes(area)).length
+        matchCount: mentor.recommendedFor.filter(area => selectedAreas.includes(area)).length,
+        primaryMatch: mentor.languages.some(language => canonicalMentorLanguage(language) === this.preferredLanguage()),
+        secondaryMatch: !!this.secondaryLanguage() && mentor.languages.some(language => canonicalMentorLanguage(language) === this.secondaryLanguage()),
+        languageScore: (mentor.languages.some(language => canonicalMentorLanguage(language) === this.preferredLanguage()) ? 10 : 0) +
+          (!!this.secondaryLanguage() && mentor.languages.some(language => canonicalMentorLanguage(language) === this.secondaryLanguage()) ? 6 : 0)
       }))
-      .sort((left, right) => right.matchCount - left.matchCount || left.index - right.index);
+      .sort((left, right) => right.languageScore - left.languageScore || right.matchCount - left.matchCount || left.index - right.index);
   });
 
   constructor() {
     const profile = this.firebaseService.userProfile();
     this.ageBracket.set(profile?.ageBracket || '');
     this.country.set(profile?.country || '');
-    this.preferredLanguage.set(profile?.preferredLanguage || 'English');
+    const normalizeLanguage = (value?: string): string => {
+      const legacy: Record<string, string> = {'Malaysian': 'Malay', 'Bahasa Gaul': 'Indonesian', 'English (Indian)': 'English'};
+      const normalized = legacy[value || ''] || value || '';
+      return this.languages.some(language => language.name === normalized) ? normalized : 'English';
+    };
+    this.preferredLanguage.set(normalizeLanguage(profile?.preferredLanguage));
+    this.secondaryLanguage.set(profile?.secondaryLanguage ? normalizeLanguage(profile.secondaryLanguage) : '');
     this.avatarUrl.set(profile?.avatarUrl || this.socialAvatarUrl() || AVATAR_OPTIONS[0].url);
     this.focusAreas.set(profile?.focusAreas || []);
     this.selectedMentorIds.set((profile?.selectedMentorIds || []).filter(id => this.dataService.mentors().some(mentor => mentor.id === id)));
+  }
+
+  @HostListener('document:keydown.escape') onEscape(): void { this.closeWizard(); }
+  closeWizard(): void { if (this.saving()) return; void this.closeAfterSavingDraft(); }
+  private async closeAfterSavingDraft(): Promise<void> { await this.draftQueue; this.closed.emit(); }
+  private persistDraft(): void {
+    const data: Partial<UserOnboardingData> = {ageBracket: this.ageBracket(), country: this.country(), preferredLanguage: this.preferredLanguage(), secondaryLanguage: this.secondaryLanguage(), avatarUrl: this.avatarUrl(), focusAreas: this.focusAreas(), selectedMentorIds: this.selectedMentorIds()};
+    this.draftStatus.set('Saving profile changes…');
+    this.draftQueue = this.draftQueue.then(() => this.firebaseService.saveUserOnboardingDraft(data)).then(() => this.draftStatus.set('Profile changes saved.')).catch(() => this.draftStatus.set('Changes kept on this screen; profile sync is unavailable.'));
   }
 
   nextStep(): void {
@@ -271,6 +306,7 @@ export class PostAuthOnboardingWizardComponent {
 
   toggleFocusArea(area: string): void {
     this.focusAreas.update(areas => areas.includes(area) ? areas.filter(item => item !== area) : [...areas, area]);
+    this.persistDraft();
     this.statusMessage.set(null);
   }
 
@@ -278,14 +314,14 @@ export class PostAuthOnboardingWizardComponent {
     this.selectedMentorIds.update(ids => {
       if (ids.includes(mentorId)) {
         this.statusMessage.set(null);
-        return ids.filter(id => id !== mentorId);
+        const next = ids.filter(id => id !== mentorId); queueMicrotask(() => this.persistDraft()); return next;
       }
       if (ids.length >= 2) {
         this.statusMessage.set('Choose no more than two mentors.');
         return ids;
       }
       this.statusMessage.set(null);
-      return [...ids, mentorId];
+      const next = [...ids, mentorId]; queueMicrotask(() => this.persistDraft()); return next;
     });
   }
 
@@ -295,18 +331,24 @@ export class PostAuthOnboardingWizardComponent {
 
   setAgeBracket(value: string): void {
     this.ageBracket.set(value);
+    this.persistDraft();
     this.statusMessage.set(null);
   }
 
   setCountry(value: string): void {
     this.country.set(value);
+    this.persistDraft();
     this.statusMessage.set(null);
   }
 
   setPreferredLanguage(value: string): void {
     this.preferredLanguage.set(value);
+    if (this.secondaryLanguage() === value) this.secondaryLanguage.set('');
+    this.persistDraft();
     this.statusMessage.set(null);
   }
+  setSecondaryLanguage(value: string): void { this.secondaryLanguage.set(value); this.persistDraft(); }
+  setAvatar(value: string): void { this.avatarUrl.set(value); this.persistDraft(); }
 
   async completeOnboarding(): Promise<void> {
     if (this.selectedMentorIds().length < 1) {
@@ -318,6 +360,7 @@ export class PostAuthOnboardingWizardComponent {
       ageBracket: this.ageBracket(),
       country: this.country(),
       preferredLanguage: this.preferredLanguage(),
+      secondaryLanguage: this.secondaryLanguage(),
       avatarUrl: this.avatarUrl(),
       focusAreas: this.focusAreas(),
       selectedMentorIds: this.selectedMentorIds()
@@ -327,6 +370,7 @@ export class PostAuthOnboardingWizardComponent {
     this.statusMessage.set(null);
     try {
       await this.firebaseService.completeUserOnboarding(data);
+      await this.draftQueue;
       this.dataService.userProfile.update(profile => ({
         ...profile,
         name: this.firebaseService.userProfile()?.fullName || profile.name,
