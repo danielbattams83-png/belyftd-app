@@ -30,6 +30,8 @@
 .profile-heading app-back-button,
 .profile-heading button {
   color: #f8fafc !important;
+  border: 1px solid rgb(248 250 252 / 45%);
+  background: rgb(15 23 42 / 28%);
 }
 
 .profile-heading button:hover {
@@ -132,6 +134,28 @@
   border-color: #475569;
   background-color: #111c2c;
   color: #f1f5f9;
+}
+
+:host-context(.high-contrast) .profile-dialog {
+  background: var(--hc-surface, #fff);
+  color: var(--hc-text, #111827);
+  border-color: var(--hc-border, #111827);
+}
+
+:host-context(.high-contrast) .profile-stat-grid > button,
+:host-context(.high-contrast) #profile-preferences,
+:host-context(.high-contrast) .profile-dialog section:not(.profile-identity) {
+  border-color: var(--hc-border, #111827);
+}
+
+:host-context(.high-contrast) .profile-stat-grid > button,
+:host-context(.high-contrast) #profile-preferences {
+  background: var(--hc-surface, #fff);
+}
+
+:host-context(.dark.high-contrast) .profile-dialog {
+  background: var(--hc-surface, #000);
+  color: var(--hc-text, #fff);
 }
 
 @media (min-width: 640px) {

@@ -38,7 +38,7 @@ const PROFILE_VIDEOS = {
             id="close-profile-btn"
             type="button"
             (click)="closeModal.emit()"
-            class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 flex items-center justify-center cursor-pointer focus-accessible"
+            class="w-8 h-8 rounded-full text-slate-900 flex items-center justify-center cursor-pointer focus-accessible"
           >
             <mat-icon class="text-base">close</mat-icon>
           </button>
@@ -55,7 +55,7 @@ const PROFILE_VIDEOS = {
         </button>
 
         <!-- User Identity Card -->
-        <div class="profile-identity card flex items-center gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800">
+        <div class="profile-identity card flex items-center gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
           @if (activeProfile().avatarUrl || !firebaseService.hasActiveSession()) {
             <img
               [src]="activeProfile().avatarUrl || dataService.userProfile().avatar"
@@ -152,7 +152,7 @@ const PROFILE_VIDEOS = {
           @if (connectedMentors().length) {
             <div class="grid gap-2 md:grid-cols-2">
               @for (mentor of connectedMentors(); track mentor.id) {
-                <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-850">
+                <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
                   <img [src]="mentor.avatar" [alt]="mentor.name" class="h-11 w-11 rounded-xl object-cover" referrerpolicy="no-referrer" />
                   <div class="min-w-0">
                     <p class="truncate text-xs font-bold text-slate-900 dark:text-slate-100">{{ mentor.preferredNickname || mentor.name }}</p>
@@ -171,18 +171,19 @@ const PROFILE_VIDEOS = {
 
           <div class="space-y-3">
             <label class="block text-xs font-bold text-slate-900 dark:text-slate-100" for="profile-language">Choose language</label>
-            <select id="profile-language" [value]="preferences.primaryLanguage()" (change)="preferences.setPrimaryLanguage(readValue($event))" class="border border-slate-300 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+            <select id="profile-language" [value]="preferences.primaryLanguageCode()" (change)="preferences.setPrimaryLanguage(readValue($event))" class="border border-slate-300 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+              <option value="">Choose a language</option>
               @for (language of preferences.languages; track language.name) {
-                <option [value]="language.name" [disabled]="language.name === preferences.primaryLanguage()">{{ language.name }}</option>
+                <option [value]="language.code">{{ language.name }}</option>
               }
             </select>
             <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">Lesson captions follow this language, and use English when that track is not available yet.</p>
 
             <label class="block text-xs font-bold text-slate-900 dark:text-slate-100" for="profile-language-secondary">2nd language <span class="font-medium text-slate-500">(optional)</span></label>
-            <select id="profile-language-secondary" [value]="preferences.secondaryLanguage()" (change)="preferences.setSecondaryLanguage(readValue($event))" class="border border-slate-300 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+            <select id="profile-language-secondary" [value]="preferences.secondaryLanguageCode()" (change)="preferences.setSecondaryLanguage(readValue($event))" [disabled]="!preferences.primaryLanguageChosen()" class="border border-slate-300 bg-white px-3 text-sm text-slate-900 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
               <option value="">None</option>
               @for (language of preferences.languages; track language.name) {
-                <option [value]="language.name">{{ language.name }}</option>
+                <option [value]="language.code" [disabled]="language.name === preferences.primaryLanguage()">{{ language.name }}</option>
               }
             </select>
             @if (preferences.saveFeedback()) { <p class="text-xs text-slate-500 dark:text-slate-300" aria-live="polite">{{ preferences.saveFeedback() }}</p> }
@@ -208,7 +209,7 @@ const PROFILE_VIDEOS = {
           </fieldset>
 
           @if (firebaseService.hasActiveSession()) {
-            <section aria-labelledby="profile-notifications-title" class="flex items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-850">
+            <section aria-labelledby="profile-notifications-title" class="flex items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-slate-700 dark:bg-slate-800">
               <div class="flex min-w-0 items-start gap-3">
                 <mat-icon class="shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden="true">{{ reminders.notificationsEnabled() ? 'notifications_active' : 'notifications_none' }}</mat-icon>
                 <div class="min-w-0">
@@ -238,7 +239,7 @@ const PROFILE_VIDEOS = {
           <div class="space-y-3" aria-labelledby="profile-accessibility-title">
             <h4 id="profile-accessibility-title" class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Accessibility</h4>
 
-            <div class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-850">
+            <div class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50 p-3.5 dark:border-slate-700 dark:bg-slate-800">
               <div>
                 <div id="profile-contrast-label" class="text-xs font-bold text-slate-900 dark:text-slate-100">High Contrast</div>
                 <div class="text-[11px] text-slate-600 dark:text-slate-300">Stronger text and borders, without muted gray type.</div>
@@ -257,7 +258,7 @@ const PROFILE_VIDEOS = {
               </button>
             </div>
 
-            <div class="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-3.5 dark:border-slate-700 dark:bg-slate-850" aria-disabled="true">
+            <div class="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-3.5 dark:border-slate-600 dark:bg-slate-800" aria-disabled="true">
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
                   <span id="profile-sign-language-label" class="text-xs font-bold text-slate-900 dark:text-slate-100">Sign Language</span>
@@ -286,7 +287,7 @@ const PROFILE_VIDEOS = {
             </select>
             @if (themeService.saveFeedback()) { <p class="text-xs text-slate-500 dark:text-slate-300" aria-live="polite">{{ themeService.saveFeedback() }}</p> }
 
-            <div class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-850">
+            <div class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50 p-3.5 dark:border-slate-700 dark:bg-slate-800">
               <div>
                 <div class="text-xs font-bold text-slate-900 dark:text-slate-100">Color Theme</div>
                 <div class="text-[11px] text-slate-600 dark:text-slate-300">Currently in {{ themeService.theme() }} mode</div>

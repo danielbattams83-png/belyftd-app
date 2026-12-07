@@ -29,6 +29,24 @@ describe('PostAuthOnboardingWizardComponent', () => {
   it('steps forward and back, offers 15 languages, and prioritizes native and second-language mentors', () => {
     const fixture = TestBed.createComponent(PostAuthOnboardingWizardComponent);
     const component = fixture.componentInstance;
+    fixture.detectChanges();
+    const primarySelect = fixture.nativeElement.querySelector('#wizard-primary-language') as HTMLSelectElement;
+    const secondSelect = fixture.nativeElement.querySelector('#wizard-secondary-language') as HTMLSelectElement;
+    expect(Array.from(primarySelect.options).slice(1).map(option => option.value)).toEqual(['en', 'zh-CN', 'yue-HK', 'sw', 'pt-BR', 'es-419', 'fr', 'pcm', 'id', 'ms-MY', 'ja', 'hi', 'ta', 'it', 'el']);
+    expect(Array.from(primarySelect.options).some(option => option.text.includes('[object Object]'))).toBe(false);
+    component.preferredLanguage.set('');
+    component.secondaryLanguage.set('');
+    fixture.detectChanges();
+    expect(secondSelect.disabled).toBe(true);
+    primarySelect.value = 'sw';
+    primarySelect.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(component.preferredLanguage()).toBe('Swahili');
+    expect(secondSelect.disabled).toBe(false);
+    component.setSecondaryLanguage('sw');
+    expect(component.secondaryLanguage()).toBe('');
+    component.setPreferredLanguage('id');
+    component.setSecondaryLanguage('ms-MY');
     component.setAgeBracket('18-24'); component.setCountry('Australia'); component.setAvatar('avatar');
     component.nextStep();
     expect(component.step()).toBe(2);
@@ -58,5 +76,13 @@ describe('PostAuthOnboardingWizardComponent', () => {
     expect(saveDraft).toHaveBeenCalledWith(expect.objectContaining({preferredLanguage: 'Japanese', secondaryLanguage: 'English'}));
     expect(saveDraft.mock.calls.some(([data]) => data.focusAreas?.includes('Mindset'))).toBe(true);
     expect(saveDraft.mock.calls.some(([data]) => data.selectedMentorIds?.includes('kenji'))).toBe(true);
+  });
+
+  it('reports local draft retention instead of claiming Firestore success when a save fails', async () => {
+    saveDraft.mockRejectedValueOnce(new Error('offline'));
+    const component = TestBed.createComponent(PostAuthOnboardingWizardComponent).componentInstance;
+    component.setCountry('Australia');
+    await vi.waitFor(() => expect(component.draftStatus()).toContain('saved on this device'));
+    expect(component.draftStatus()).not.toContain('Profile changes saved');
   });
 });

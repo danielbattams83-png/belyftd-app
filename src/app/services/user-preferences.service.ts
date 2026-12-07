@@ -3,27 +3,28 @@ import {FirebaseService} from './firebase.service';
 import {countCompletedLifeLessons} from './curriculum.service';
 
 export interface AppLanguage {
+  code: string;
   name: string;
   codes: readonly string[];
 }
 
 /** Spoken-language options. `codes` are the BCP-47 tags a caption track may use. */
 export const APP_LANGUAGES: readonly AppLanguage[] = [
-  {name: 'English', codes: ['en', 'en-us', 'en-gb', 'en-au']},
-  {name: 'Mandarin', codes: ['zh', 'zh-hans', 'zh-cn', 'cmn']},
-  {name: 'Cantonese', codes: ['yue', 'zh-hk', 'zh-yue']},
-  {name: 'Swahili', codes: ['sw', 'sw-ke', 'sw-tz']},
-  {name: 'Portuguese', codes: ['pt', 'pt-br', 'pt-pt']},
-  {name: 'Spanish', codes: ['es', 'es-es', 'es-mx', 'es-419']},
-  {name: 'French', codes: ['fr', 'fr-fr', 'fr-ca']},
-  {name: 'Nigerian Pidgin', codes: ['pcm']},
-  {name: 'Indonesian', codes: ['id', 'id-id']},
-  {name: 'Malay', codes: ['ms', 'ms-my']},
-  {name: 'Japanese', codes: ['ja', 'ja-jp']},
-  {name: 'Hindi', codes: ['hi', 'hi-in']},
-  {name: 'Tamil', codes: ['ta', 'ta-in']},
-  {name: 'Italian', codes: ['it', 'it-it']},
-  {name: 'Greek', codes: ['el', 'el-gr']},
+  {code: 'en', name: 'English', codes: ['en', 'en-us', 'en-gb', 'en-au']},
+  {code: 'zh-CN', name: 'Mandarin', codes: ['zh', 'zh-hans', 'zh-cn', 'cmn']},
+  {code: 'yue-HK', name: 'Cantonese', codes: ['yue', 'zh-hk', 'zh-yue']},
+  {code: 'sw', name: 'Swahili', codes: ['sw', 'sw-ke', 'sw-tz']},
+  {code: 'pt-BR', name: 'Portuguese', codes: ['pt', 'pt-br', 'pt-pt']},
+  {code: 'es-419', name: 'Spanish', codes: ['es', 'es-es', 'es-mx', 'es-419']},
+  {code: 'fr', name: 'French', codes: ['fr', 'fr-fr', 'fr-ca']},
+  {code: 'pcm', name: 'Nigerian Pidgin', codes: ['pcm']},
+  {code: 'id', name: 'Indonesian', codes: ['id', 'id-id']},
+  {code: 'ms-MY', name: 'Malay', codes: ['ms', 'ms-my']},
+  {code: 'ja', name: 'Japanese', codes: ['ja', 'ja-jp']},
+  {code: 'hi', name: 'Hindi', codes: ['hi', 'hi-in']},
+  {code: 'ta', name: 'Tamil', codes: ['ta', 'ta-in']},
+  {code: 'it', name: 'Italian', codes: ['it', 'it-it']},
+  {code: 'el', name: 'Greek', codes: ['el', 'el-gr']},
 ];
 
 export const BIRTHDAY_MONTHS = [
@@ -53,6 +54,8 @@ const LEGACY_LANGUAGE_NAMES: Record<string, string> = {'Malaysian': 'Malay', 'Ba
 
 function knownLanguage(value: string | null | undefined): string {
   if (!value) return 'English';
+  const byCode = APP_LANGUAGES.find(language => language.code.toLowerCase() === value.toLowerCase());
+  if (byCode) return byCode.name;
   const normalized = LEGACY_LANGUAGE_NAMES[value] ?? value;
   return languageNames.has(normalized) ? normalized : 'English';
 }
@@ -102,6 +105,7 @@ export class UserPreferencesService {
   readonly saving = signal(false);
   readonly saveFeedback = signal('');
   readonly primaryLanguage = signal('English');
+  readonly primaryLanguageChosen = signal(false);
   readonly secondaryLanguage = signal('');
   readonly birthdayMonth = signal<number | null>(null);
   readonly birthdayDay = signal<number | null>(null);
@@ -128,6 +132,8 @@ export class UserPreferencesService {
   readonly dailyMessageQuota = 1;
   readonly dailyMessagesUsedToday = computed(() => this.dailyMessageReads().includes(localDateKey()) ? 1 : 0);
   readonly dailyMessagesRead = this.dailyMessagesUsedToday;
+  readonly primaryLanguageCode = computed(() => this.primaryLanguageChosen() ? (this.languages.find(language => language.name === this.primaryLanguage())?.code ?? '') : '');
+  readonly secondaryLanguageCode = computed(() => this.languages.find(language => language.name === this.secondaryLanguage())?.code ?? '');
 
   readonly dailyMessageStreak = computed(() => {
     const profile = this.firebase.userProfile();
@@ -137,6 +143,7 @@ export class UserPreferencesService {
   constructor() {
     if (typeof window !== 'undefined') {
       this.primaryLanguage.set(knownLanguage(localStorage.getItem(PRIMARY_KEY)));
+      this.primaryLanguageChosen.set(localStorage.getItem(PRIMARY_KEY) !== null);
       const secondary = localStorage.getItem(SECONDARY_KEY) || '';
       this.secondaryLanguage.set(languageNames.has(secondary) ? secondary : '');
       const birthday = localStorage.getItem(BIRTHDAY_KEY) || '';
@@ -188,6 +195,7 @@ export class UserPreferencesService {
       if (profile.preferredLanguage) {
         const primary = knownLanguage(profile.preferredLanguage);
         this.primaryLanguage.set(primary);
+        this.primaryLanguageChosen.set(true);
         localStorage.setItem(PRIMARY_KEY, primary);
       }
       if (typeof profile.secondaryLanguage === 'string') {
@@ -214,6 +222,7 @@ export class UserPreferencesService {
   setPrimaryLanguage(language: string): Promise<void> {
     const next = knownLanguage(language);
     this.primaryLanguage.set(next);
+    this.primaryLanguageChosen.set(true);
     if (typeof localStorage !== 'undefined') localStorage.setItem(PRIMARY_KEY, next);
     if (this.secondaryLanguage() === next) {
       this.secondaryLanguage.set('');

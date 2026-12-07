@@ -282,6 +282,8 @@ input[type="range"] { min-height: 44px; }
 :root.high-contrast :is(input, select, textarea, option) {
   background-color: var(--hc-surface);
 }
+:root.dark :is(select, option) { color-scheme: dark; }
+:root.light :is(select, option) { color-scheme: light; }
 :root.high-contrast :is(button, a, input, select, textarea, [tabindex]):focus-visible {
   outline: 3px solid #f59e0b;
   outline-offset: 3px;

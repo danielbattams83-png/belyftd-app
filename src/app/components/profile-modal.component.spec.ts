@@ -8,6 +8,7 @@ import {ThemeAccessibilityService} from '../services/theme-accessibility.service
 import {DailyMessageSchedulerService} from '../services/daily-message-scheduler.service';
 import {CurriculumService} from '../services/curriculum.service';
 import {UserPreferencesService} from '../services/user-preferences.service';
+import {APP_LANGUAGES} from '../services/user-preferences.service';
 
 describe('ProfileModalComponent close behavior', () => {
   beforeEach(() => TestBed.configureTestingModule({
@@ -15,11 +16,11 @@ describe('ProfileModalComponent close behavior', () => {
     providers: [
       provideRouter([]),
       {provide: FirebaseService, useValue: {userProfile: signal(null), currentUser: () => null, hasActiveSession: () => false, loadUserProfileForSession: vi.fn()}},
-      {provide: MentorshipDataService, useValue: {userProfile: signal({name: 'Learner'}), mentors: signal([])}},
-      {provide: ThemeAccessibilityService, useValue: {}},
-      {provide: DailyMessageSchedulerService, useValue: {}},
-      {provide: CurriculumService, useValue: {}},
-      {provide: UserPreferencesService, useValue: {}},
+      {provide: MentorshipDataService, useValue: {userProfile: signal({name: 'Learner', avatar: '', gradeOrAge: 'Adult', country: 'Australia', role: 'student', streakDays: 0, focusAreas: []}), mentors: signal([])}},
+      {provide: ThemeAccessibilityService, useValue: {theme: signal('light'), highContrast: signal(false), fontSize: signal('normal'), saveFeedback: signal(''), toggleTheme: vi.fn(), toggleHighContrast: vi.fn(), setFontSize: vi.fn(), announce: vi.fn()}},
+      {provide: DailyMessageSchedulerService, useValue: {notificationsEnabled: signal(false), notificationStatus: signal(null), saving: signal(false), toggleNotifications: vi.fn()}},
+      {provide: CurriculumService, useValue: {modules: signal([]), isCompleted: vi.fn(() => false)}},
+      {provide: UserPreferencesService, useValue: {languages: APP_LANGUAGES, primaryLanguage: signal('English'), primaryLanguageCode: signal(''), primaryLanguageChosen: signal(false), secondaryLanguageCode: signal(''), saveFeedback: signal(''), lifeLessonsViewed: signal(0), lifeLessonsCompleted: signal(0), dailyMessagesUsedToday: signal(0), dailyMessageQuota: 1, birthdayDay: signal(null), birthdayMonth: signal(null), birthdayDayOptions: () => [], months: [], setPrimaryLanguage: vi.fn(), setSecondaryLanguage: vi.fn(), setBirthday: vi.fn()}},
     ],
   }));
 
@@ -32,5 +33,17 @@ describe('ProfileModalComponent close behavior', () => {
     component.closeFromBackdrop({target: backdrop, currentTarget: backdrop} as unknown as MouseEvent);
     component.onEscape();
     expect(close).toHaveBeenCalledTimes(2);
+  });
+
+  it('renders all profile language options as primitive codes with readable labels', () => {
+    const fixture = TestBed.createComponent(ProfileModalComponent);
+    fixture.detectChanges();
+    const primary = fixture.nativeElement.querySelector('#profile-language') as HTMLSelectElement;
+    const secondary = fixture.nativeElement.querySelector('#profile-language-secondary') as HTMLSelectElement;
+    const expectedCodes = ['en', 'zh-CN', 'yue-HK', 'sw', 'pt-BR', 'es-419', 'fr', 'pcm', 'id', 'ms-MY', 'ja', 'hi', 'ta', 'it', 'el'];
+    expect(Array.from(primary.options).slice(1).map(option => option.value)).toEqual(expectedCodes);
+    expect(Array.from(secondary.options).slice(1).map(option => option.value)).toEqual(expectedCodes);
+    expect(Array.from(primary.options).some(option => option.text.includes('[object Object]'))).toBe(false);
+    expect(secondary.disabled).toBe(true);
   });
 });

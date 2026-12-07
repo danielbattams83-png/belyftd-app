@@ -17,8 +17,13 @@ describe('UserPreferencesService profile preferences', () => {
   it('offers the 15 course languages and persists primary, secondary, and birthday choices', async () => {
     const preferences = TestBed.inject(UserPreferencesService);
     expect(APP_LANGUAGES).toHaveLength(15);
+    expect(preferences.primaryLanguageCode()).toBe('');
+    expect(preferences.primaryLanguageChosen()).toBe(false);
+    await preferences.setPrimaryLanguage('sw');
+    expect(preferences.primaryLanguage()).toBe('Swahili');
+    expect(preferences.primaryLanguageCode()).toBe('sw');
     await preferences.setPrimaryLanguage('Indonesian');
-    await preferences.setSecondaryLanguage('Malay');
+    await preferences.setSecondaryLanguage('ms-MY');
     await preferences.setBirthday(7, 12);
     expect(preferences.primaryLanguage()).toBe('Indonesian');
     expect(preferences.secondaryLanguage()).toBe('Malay');
@@ -37,5 +42,13 @@ describe('UserPreferencesService profile preferences', () => {
     preferences.markDailyMessageRead(date);
     expect(preferences.dailyMessagesUsedToday()).toBe(1);
     expect(savePreferenceFields).toHaveBeenCalledWith({dailyMessageReadDates: [date]});
+  });
+
+  it('does not claim a cloud save when Firestore rejects the preference write', async () => {
+    savePreferenceFields.mockResolvedValueOnce(false);
+    const preferences = TestBed.inject(UserPreferencesService);
+    await preferences.setPrimaryLanguage('sw');
+    expect(preferences.saveFeedback()).toContain('Saved on this device');
+    expect(preferences.saveFeedback()).not.toContain('Saved to your profile');
   });
 });

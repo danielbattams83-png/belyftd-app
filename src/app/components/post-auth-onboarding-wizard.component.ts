@@ -82,18 +82,14 @@ const FOCUS_AREAS = [
               </div>
 
               <div class="grid gap-4 md:grid-cols-2">
-                <label class="space-y-1.5 text-xs font-semibold">
+                <label class="space-y-1.5 text-xs font-semibold order-1">
                   <span>Age bracket</span>
                   <select [value]="ageBracket()" (change)="setAgeBracket(readValue($event))" aria-required="true" [attr.aria-invalid]="statusMessage() && !ageBracket() ? 'true' : null" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800">
                     <option value="">Select age bracket</option>
                     @for (bracket of ageBrackets; track bracket) { <option [value]="bracket">{{ bracket }}</option> }
                   </select>
                 </label>
-                <label class="space-y-1.5 text-xs font-semibold sm:col-span-2">
-                  <span>2nd language <span class="font-normal text-slate-500">(optional)</span></span>
-                  <select [value]="secondaryLanguage()" (change)="setSecondaryLanguage(readValue($event))" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"><option value="">None</option>@for (language of languages; track language.name) { <option [value]="language.name" [disabled]="language.name === preferredLanguage()">{{ language.name }}</option> }</select>
-                </label>
-                <label class="space-y-1.5 text-xs font-semibold">
+                <label class="space-y-1.5 text-xs font-semibold order-2">
                   <span>Country</span>
                   <span class="relative block">
                     <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-lg" aria-hidden="true">{{ selectedCountryFlag() }}</span>
@@ -103,12 +99,16 @@ const FOCUS_AREAS = [
                     </select>
                   </span>
                 </label>
-                <label class="space-y-1.5 text-xs font-semibold sm:col-span-2">
+                <label class="space-y-1.5 text-xs font-semibold order-3">
                   <span>Preferred language</span>
-                  <select [value]="preferredLanguage()" (change)="setPreferredLanguage(readValue($event))" aria-required="true" [attr.aria-invalid]="statusMessage() && !preferredLanguage() ? 'true' : null" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800">
+                  <select id="wizard-primary-language" [value]="preferredLanguageCode()" (change)="setPreferredLanguage(readValue($event))" aria-required="true" [attr.aria-invalid]="statusMessage() && !preferredLanguage() ? 'true' : null" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800">
                     <option value="">Select language</option>
-                    @for (language of languages; track language) { <option [value]="language">{{ language }}</option> }
+                    @for (language of languages; track language.code) { <option [value]="language.code">{{ language.name }}</option> }
                   </select>
+                </label>
+                <label class="space-y-1.5 text-xs font-semibold order-4" [attr.aria-disabled]="!preferredLanguage()">
+                  <span>2nd language <span class="font-normal text-slate-500">(optional)</span></span>
+                  <select id="wizard-secondary-language" [value]="secondaryLanguageCode()" (change)="setSecondaryLanguage(readValue($event))" [disabled]="!preferredLanguage()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800"><option value="">None</option>@for (language of languages; track language.code) { <option [value]="language.code" [disabled]="language.name === preferredLanguage()">{{ language.name }}</option> }</select>
                 </label>
               </div>
 
@@ -220,8 +220,10 @@ export class PostAuthOnboardingWizardComponent {
   readonly step = signal<1 | 2 | 3>(1);
   readonly ageBracket = signal('');
   readonly country = signal('');
-  readonly preferredLanguage = signal('English');
+  readonly preferredLanguage = signal('');
   readonly secondaryLanguage = signal('');
+  readonly preferredLanguageCode = computed(() => this.languages.find(language => language.name === this.preferredLanguage())?.code ?? '');
+  readonly secondaryLanguageCode = computed(() => this.languages.find(language => language.name === this.secondaryLanguage())?.code ?? '');
   readonly avatarUrl = signal('');
   readonly focusAreas = signal<string[]>([]);
   readonly selectedMentorIds = signal<string[]>([]);
@@ -256,8 +258,9 @@ export class PostAuthOnboardingWizardComponent {
     this.ageBracket.set(localDraft?.ageBracket || profile?.ageBracket || '');
     this.country.set(localDraft?.country || profile?.country || '');
     const normalizeLanguage = (value?: string): string => {
+      if (!value) return '';
       const legacy: Record<string, string> = {'Malaysian': 'Malay', 'Bahasa Gaul': 'Indonesian', 'English (Indian)': 'English'};
-      const normalized = legacy[value || ''] || value || '';
+      const normalized = legacy[value] || this.languages.find(language => language.code.toLowerCase() === value.toLowerCase())?.name || value;
       return this.languages.some(language => language.name === normalized) ? normalized : 'English';
     };
     this.preferredLanguage.set(normalizeLanguage(localDraft?.preferredLanguage || profile?.preferredLanguage));
@@ -279,7 +282,7 @@ export class PostAuthOnboardingWizardComponent {
     const data: Partial<UserOnboardingData> = {ageBracket: this.ageBracket(), country: this.country(), preferredLanguage: this.preferredLanguage(), secondaryLanguage: this.secondaryLanguage(), avatarUrl: this.avatarUrl(), focusAreas: this.focusAreas(), selectedMentorIds: this.selectedMentorIds()};
     if (typeof localStorage !== 'undefined') localStorage.setItem(this.draftStorageKey, JSON.stringify(data));
     this.draftStatus.set('Saving profile changes…');
-    this.draftQueue = this.draftQueue.then(() => this.firebaseService.saveUserOnboardingDraft(data)).then(() => this.draftStatus.set('Profile changes saved.')).catch(() => this.draftStatus.set('Changes kept on this screen; profile sync is unavailable.'));
+    this.draftQueue = this.draftQueue.then(() => this.firebaseService.saveUserOnboardingDraft(data)).then(() => this.draftStatus.set('Profile changes saved.')).catch(() => this.draftStatus.set('Changes saved on this device; profile sync is pending.'));
   }
 
   nextStep(): void {
@@ -350,12 +353,17 @@ export class PostAuthOnboardingWizardComponent {
   }
 
   setPreferredLanguage(value: string): void {
-    this.preferredLanguage.set(value);
-    if (this.secondaryLanguage() === value) this.secondaryLanguage.set('');
+    const selected = this.languages.find(language => language.code === value || language.name === value)?.name ?? '';
+    this.preferredLanguage.set(selected);
+    if (this.secondaryLanguage() === selected) this.secondaryLanguage.set('');
     this.persistDraft();
     this.statusMessage.set(null);
   }
-  setSecondaryLanguage(value: string): void { this.secondaryLanguage.set(value); this.persistDraft(); }
+  setSecondaryLanguage(value: string): void {
+    const selected = this.languages.find(language => language.code === value || language.name === value)?.name ?? '';
+    this.secondaryLanguage.set(selected !== this.preferredLanguage() ? selected : '');
+    this.persistDraft();
+  }
   setAvatar(value: string): void { this.avatarUrl.set(value); this.persistDraft(); }
 
   async completeOnboarding(): Promise<void> {
