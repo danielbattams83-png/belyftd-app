@@ -26,6 +26,7 @@ export class ExploreStackComponent {
   readonly label = input('Highlights');
 
   readonly expanded = signal<number | null>(null);
+  private collapseSuppressedUntil = 0;
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly preferences = inject(UserPreferencesService);
@@ -79,7 +80,7 @@ export class ExploreStackComponent {
     return new IntersectionObserver(
       (entries) => {
         const open = this.expanded();
-        if (open === null) return;
+        if (open === null || Date.now() < this.collapseSuppressedUntil) return;
 
         for (const entry of entries) {
           const index = Number((entry.target as HTMLElement).dataset['index']);
@@ -108,7 +109,8 @@ export class ExploreStackComponent {
   }
 
   toggle(index: number): void {
-    this.expanded.update((current) => (current === index ? null : index));
+    this.collapseSuppressedUntil = Date.now() + 450;
+    this.expanded.set(this.expanded() === index ? null : index);
     if (this.expanded() !== index || !this.label().toLowerCase().includes('life lesson')) return;
     const number = this.cards()[index]?.tag?.match(/\d+/)?.[0];
     if (number) this.preferences.markLifeLessonViewed(`life-${number.padStart(2, '0')}`);
