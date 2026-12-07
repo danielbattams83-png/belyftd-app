@@ -23,8 +23,10 @@ export class AppVideoService {
   readonly activeVideo = signal<AppVideo | null>(null);
   readonly loading = signal(false);
   readonly errorMessage = signal('');
+  readonly playbackRequest = signal(0);
 
   async open(id: AppVideoId): Promise<void> {
+    this.playbackRequest.update(request => request + 1);
     this.audioPlayer.pause();
     this.errorMessage.set('');
     const cached = this.cache.get(id);

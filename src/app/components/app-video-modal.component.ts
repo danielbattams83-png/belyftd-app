@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, ElementRef, HostListener, inject, viewChild} from '@angular/core';
+import {ChangeDetectionStrategy, Component, ElementRef, HostListener, effect, inject, signal, viewChild} from '@angular/core';
 import {AppVideoService} from '../services/app-video.service';
 
 @Component({
@@ -21,7 +21,10 @@ import {AppVideoService} from '../services/app-video.service';
           @if (videos.loading()) {
             <div class="flex aspect-video items-center justify-center rounded-2xl border border-white/10 bg-slate-900 text-sm text-slate-300" role="status">Loading video…</div>
           } @else if (video.url) {
-            <video #player class="max-h-[72vh] w-full rounded-2xl bg-black object-contain" controls playsinline preload="metadata" [poster]="video.posterUrl" [src]="video.url"></video>
+            <video #player class="max-h-[72vh] w-full rounded-2xl bg-black object-contain" controls autoplay playsinline preload="metadata" [poster]="video.posterUrl" [src]="video.url" (playing)="autoplayBlocked.set(false)"></video>
+            @if (autoplayBlocked()) {
+              <p class="mt-3 text-sm text-amber-200" role="status">Your browser blocked autoplay with sound. Press Play to start the video.</p>
+            }
             <p class="mt-3 text-xs text-slate-400">{{ formatDuration(video.durationSeconds) }}</p>
           } @else {
             <div class="flex aspect-video items-center justify-center rounded-2xl border border-white/10 bg-slate-900 px-5 text-center text-sm text-slate-300" role="status">{{ videos.errorMessage() }}</div>
@@ -34,6 +37,25 @@ import {AppVideoService} from '../services/app-video.service';
 export class AppVideoModalComponent {
   readonly videos = inject(AppVideoService);
   private readonly player = viewChild<ElementRef<HTMLVideoElement>>('player');
+  readonly autoplayBlocked = signal(false);
+  private lastPlaybackRequest = 0;
+
+  private readonly playbackEffect = effect(() => {
+    const request = this.videos.playbackRequest();
+    const video = this.videos.activeVideo();
+    const player = this.player()?.nativeElement;
+    if (!request || request === this.lastPlaybackRequest || !video?.url || !player) return;
+
+    this.lastPlaybackRequest = request;
+    this.autoplayBlocked.set(false);
+    player.muted = false;
+    player.volume = 1;
+    void player.play().then(() => {
+      if (this.videos.playbackRequest() === request) this.autoplayBlocked.set(false);
+    }).catch(() => {
+      if (this.videos.playbackRequest() === request) this.autoplayBlocked.set(true);
+    });
+  });
 
   @HostListener('document:keydown.escape') onEscape(): void {
     if (this.videos.activeVideo()) this.close();
@@ -47,6 +69,7 @@ export class AppVideoModalComponent {
       player.removeAttribute('src');
       player.load();
     }
+    this.autoplayBlocked.set(false);
     this.videos.close();
   }
 
