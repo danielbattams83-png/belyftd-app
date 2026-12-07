@@ -33,6 +33,7 @@ describe('PostAuthOnboardingWizardComponent', () => {
     const primarySelect = fixture.nativeElement.querySelector('#wizard-primary-language') as HTMLSelectElement;
     const secondSelect = fixture.nativeElement.querySelector('#wizard-secondary-language') as HTMLSelectElement;
     expect(Array.from(primarySelect.options).slice(1).map(option => option.value)).toEqual(['en', 'zh-CN', 'yue-HK', 'sw', 'pt-BR', 'es-419', 'fr', 'pcm', 'id', 'ms-MY', 'ja', 'hi', 'ta', 'it', 'el']);
+    expect(primarySelect.compareDocumentPosition(secondSelect) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(Array.from(primarySelect.options).some(option => option.text.includes('[object Object]'))).toBe(false);
     component.preferredLanguage.set('');
     component.secondaryLanguage.set('');
