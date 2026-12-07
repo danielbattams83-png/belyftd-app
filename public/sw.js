@@ -5,7 +5,7 @@
  * =============================================================================
  */
 
-const CACHE_NAME = 'lyftd-pwa-v6';
+const CACHE_NAME = 'lyftd-pwa-v7';
 const DAILY_DB_NAME = 'belyftd-offline';
 const DAILY_DB_VERSION = 1;
 const DAILY_AFFIRMATIONS_STORE = 'dailyAffirmations';

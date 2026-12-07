@@ -42,9 +42,19 @@ fallback=setTimeout(window.hideAppLoader,15000);
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js')
+          const hadController = Boolean(navigator.serviceWorker.controller);
+          let reloadedForWorkerUpdate = false;
+          if (hadController) {
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+              if (reloadedForWorkerUpdate) return;
+              reloadedForWorkerUpdate = true;
+              window.location.reload();
+            });
+          }
+          navigator.serviceWorker.register('/sw.js', {updateViaCache: 'none'})
             .then((reg) => {
               console.log('[PWA] Service Worker registered with scope:', reg.scope);
+              void reg.update().catch(() => undefined);
             })
             .catch((err) => {
               console.warn('[PWA] Service Worker registration failed:', err);

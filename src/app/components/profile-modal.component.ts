@@ -19,6 +19,7 @@ const PROFILE_VIDEOS = {
   selector: 'app-profile-modal',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [BackButtonComponent, CommonModule, MatIconModule],
+  styleUrl: './profile-modal.component.scss',
   template: `
     <div class="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/70 backdrop-blur-sm p-0 sm:p-4 animate-in fade-in duration-200" role="presentation" (click)="closeFromBackdrop($event)">
       <div
@@ -30,7 +31,7 @@ const PROFILE_VIDEOS = {
         class="profile-dialog dialog-panel card bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-slate-100 dark:border-slate-800 p-6 sm:p-7 shadow-2xl max-h-[90vh] overflow-y-auto space-y-6"
       >
         <!-- Header -->
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="profile-heading flex flex-wrap items-center justify-between gap-2">
           <app-back-button class="profile-back" [profile]="true" label="Back" [navigate]="false" (pressed)="closeModal.emit()" />
           <h3 id="profile-dialog-title" class="text-base font-bold font-display">My Lyft'd Profile & Settings</h3>
           <button
@@ -54,7 +55,7 @@ const PROFILE_VIDEOS = {
         </button>
 
         <!-- User Identity Card -->
-        <div class="card flex items-center gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800">
+        <div class="profile-identity card flex items-center gap-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800">
           @if (activeProfile().avatarUrl || !firebaseService.hasActiveSession()) {
             <img
               [src]="activeProfile().avatarUrl || dataService.userProfile().avatar"
@@ -86,7 +87,7 @@ const PROFILE_VIDEOS = {
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2.5 text-center">
+        <div class="profile-stat-grid grid grid-cols-3 gap-2.5 text-center">
           <button id="stat-modules-completed" type="button" (click)="openProgress('/courses')" class="min-h-[44px] rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs transition hover:border-indigo-400 focus-accessible dark:border-slate-800 dark:bg-slate-850">
             <div class="text-xl font-bold text-indigo-600 dark:text-indigo-400 font-display">{{ modulesCompleted() }}</div>
             <div class="mt-0.5 text-[11px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Modules Completed</div>
@@ -172,7 +173,7 @@ const PROFILE_VIDEOS = {
             <label class="block text-xs font-bold text-slate-900 dark:text-slate-100" for="profile-language">Choose language</label>
             <select id="profile-language" [value]="preferences.primaryLanguage()" (change)="preferences.setPrimaryLanguage(readValue($event))" class="border border-slate-300 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
               @for (language of preferences.languages; track language.name) {
-                <option [value]="language.name">{{ language.name }}</option>
+                <option [value]="language.name" [disabled]="language.name === preferences.primaryLanguage()">{{ language.name }}</option>
               }
             </select>
             <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">Lesson captions follow this language, and use English when that track is not available yet.</p>

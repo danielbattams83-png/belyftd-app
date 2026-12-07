@@ -91,7 +91,7 @@ const FOCUS_AREAS = [
                 </label>
                 <label class="space-y-1.5 text-xs font-semibold sm:col-span-2">
                   <span>2nd language <span class="font-normal text-slate-500">(optional)</span></span>
-                  <select [value]="secondaryLanguage()" (change)="setSecondaryLanguage(readValue($event))" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"><option value="">None</option>@for (language of languages; track language.name) { @if (language.name !== preferredLanguage()) { <option [value]="language.name">{{ language.name }}</option> } }</select>
+                  <select [value]="secondaryLanguage()" (change)="setSecondaryLanguage(readValue($event))" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800"><option value="">None</option>@for (language of languages; track language.name) { <option [value]="language.name" [disabled]="language.name === preferredLanguage()">{{ language.name }}</option> }</select>
                 </label>
                 <label class="space-y-1.5 text-xs font-semibold">
                   <span>Country</span>
@@ -229,6 +229,7 @@ export class PostAuthOnboardingWizardComponent {
   readonly statusMessage = signal<string | null>(null);
   readonly draftStatus = signal('');
   private draftQueue: Promise<void> = Promise.resolve();
+  private readonly draftStorageKey = `lyftd_profile_setup_draft_${this.firebaseService.currentUser()?.uid || 'guest'}`;
   readonly socialAvatarUrl = signal<string | null>(this.firebaseService.currentUser()?.photoURL ?? null);
   readonly selectedCountryFlag = computed(() => this.countries.find(option => option.name === this.country())?.flag || '🌐');
 
@@ -251,25 +252,32 @@ export class PostAuthOnboardingWizardComponent {
 
   constructor() {
     const profile = this.firebaseService.userProfile();
-    this.ageBracket.set(profile?.ageBracket || '');
-    this.country.set(profile?.country || '');
+    const localDraft = this.readLocalDraft();
+    this.ageBracket.set(localDraft?.ageBracket || profile?.ageBracket || '');
+    this.country.set(localDraft?.country || profile?.country || '');
     const normalizeLanguage = (value?: string): string => {
       const legacy: Record<string, string> = {'Malaysian': 'Malay', 'Bahasa Gaul': 'Indonesian', 'English (Indian)': 'English'};
       const normalized = legacy[value || ''] || value || '';
       return this.languages.some(language => language.name === normalized) ? normalized : 'English';
     };
-    this.preferredLanguage.set(normalizeLanguage(profile?.preferredLanguage));
-    this.secondaryLanguage.set(profile?.secondaryLanguage ? normalizeLanguage(profile.secondaryLanguage) : '');
-    this.avatarUrl.set(profile?.avatarUrl || this.socialAvatarUrl() || AVATAR_OPTIONS[0].url);
-    this.focusAreas.set(profile?.focusAreas || []);
-    this.selectedMentorIds.set((profile?.selectedMentorIds || []).filter(id => this.dataService.mentors().some(mentor => mentor.id === id)));
+    this.preferredLanguage.set(normalizeLanguage(localDraft?.preferredLanguage || profile?.preferredLanguage));
+    const savedSecondary = localDraft?.secondaryLanguage ?? profile?.secondaryLanguage;
+    this.secondaryLanguage.set(savedSecondary ? normalizeLanguage(savedSecondary) : '');
+    this.avatarUrl.set(localDraft?.avatarUrl || profile?.avatarUrl || this.socialAvatarUrl() || AVATAR_OPTIONS[0].url);
+    this.focusAreas.set(localDraft?.focusAreas || profile?.focusAreas || []);
+    this.selectedMentorIds.set((localDraft?.selectedMentorIds || profile?.selectedMentorIds || []).filter(id => this.dataService.mentors().some(mentor => mentor.id === id)));
   }
 
   @HostListener('document:keydown.escape') onEscape(): void { this.closeWizard(); }
-  closeWizard(): void { if (this.saving()) return; void this.closeAfterSavingDraft(); }
-  private async closeAfterSavingDraft(): Promise<void> { await this.draftQueue; this.closed.emit(); }
+  closeWizard(): void { this.closed.emit(); }
+  private readLocalDraft(): Partial<UserOnboardingData> | null {
+    if (typeof localStorage === 'undefined') return null;
+    try { return JSON.parse(localStorage.getItem(this.draftStorageKey) || 'null') as Partial<UserOnboardingData> | null; }
+    catch { return null; }
+  }
   private persistDraft(): void {
     const data: Partial<UserOnboardingData> = {ageBracket: this.ageBracket(), country: this.country(), preferredLanguage: this.preferredLanguage(), secondaryLanguage: this.secondaryLanguage(), avatarUrl: this.avatarUrl(), focusAreas: this.focusAreas(), selectedMentorIds: this.selectedMentorIds()};
+    if (typeof localStorage !== 'undefined') localStorage.setItem(this.draftStorageKey, JSON.stringify(data));
     this.draftStatus.set('Saving profile changes…');
     this.draftQueue = this.draftQueue.then(() => this.firebaseService.saveUserOnboardingDraft(data)).then(() => this.draftStatus.set('Profile changes saved.')).catch(() => this.draftStatus.set('Changes kept on this screen; profile sync is unavailable.'));
   }
@@ -371,6 +379,7 @@ export class PostAuthOnboardingWizardComponent {
     try {
       await this.firebaseService.completeUserOnboarding(data);
       await this.draftQueue;
+      if (typeof localStorage !== 'undefined') localStorage.removeItem(this.draftStorageKey);
       this.dataService.userProfile.update(profile => ({
         ...profile,
         name: this.firebaseService.userProfile()?.fullName || profile.name,

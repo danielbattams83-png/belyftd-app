@@ -12,11 +12,14 @@ describe('PostAuthOnboardingWizardComponent', () => {
     {id: 'steve', name: 'Steve', title: 'Mentor', avatar: '', languages: ['English'], recommendedFor: [], ageBrackets: []},
   ]);
   const userProfile = signal<any>({preferredLanguage: 'Indonesian', secondaryLanguage: 'Malay'});
+  const saveDraft = vi.fn().mockResolvedValue(undefined);
   beforeEach(() => {
+    saveDraft.mockClear();
+    localStorage.clear();
     TestBed.configureTestingModule({
       imports: [PostAuthOnboardingWizardComponent],
       providers: [
-        {provide: FirebaseService, useValue: {userProfile, currentUser: () => null, saveUserOnboardingDraft: vi.fn().mockResolvedValue(undefined)}},
+        {provide: FirebaseService, useValue: {userProfile, currentUser: () => ({uid: 'test-user'}), saveUserOnboardingDraft: saveDraft}},
         {provide: MentorshipDataService, useValue: {mentors, userProfile: signal({name: 'Learner'})}},
         {provide: UserPreferencesService, useValue: {languages: APP_LANGUAGES}},
       ],
@@ -34,7 +37,7 @@ describe('PostAuthOnboardingWizardComponent', () => {
     expect(component.recommendedMentors().slice(0, 2).map(item => item.mentor.id)).toEqual(['budi', 'kenji']);
     component.previousStep();
     expect(component.step()).toBe(2);
-    expect(component.languages).toHaveLength(15);
+    expect(component.languages.map(language => language.name)).toEqual(['English', 'Mandarin', 'Cantonese', 'Swahili', 'Portuguese', 'Spanish', 'French', 'Nigerian Pidgin', 'Indonesian', 'Malay', 'Japanese', 'Hindi', 'Tamil', 'Italian', 'Greek']);
   });
 
   it('emits close without leaving the wizard stuck', async () => {
@@ -43,5 +46,17 @@ describe('PostAuthOnboardingWizardComponent', () => {
     component.closeWizard();
     await Promise.resolve();
     expect(closed).toHaveBeenCalledOnce();
+  });
+
+  it('saves focus, mentor, and language changes as drafts', async () => {
+    const component = TestBed.createComponent(PostAuthOnboardingWizardComponent).componentInstance;
+    component.toggleFocusArea('Mindset');
+    component.setPreferredLanguage('Japanese');
+    component.setSecondaryLanguage('English');
+    component.toggleMentor('kenji');
+    await vi.waitFor(() => expect(saveDraft).toHaveBeenCalledTimes(4));
+    expect(saveDraft).toHaveBeenCalledWith(expect.objectContaining({preferredLanguage: 'Japanese', secondaryLanguage: 'English'}));
+    expect(saveDraft.mock.calls.some(([data]) => data.focusAreas?.includes('Mindset'))).toBe(true);
+    expect(saveDraft.mock.calls.some(([data]) => data.selectedMentorIds?.includes('kenji'))).toBe(true);
   });
 });

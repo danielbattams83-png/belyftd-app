@@ -172,6 +172,19 @@ export class UserPreferencesService {
     effect(() => {
       const profile = this.firebase.userProfile();
       if (!profile || typeof localStorage === 'undefined') return;
+      if (Array.isArray(profile.dailyMessageReadDates)) {
+        const localReads = untracked(() => this.dailyMessageReads());
+        const remoteReads = profile.dailyMessageReadDates.filter((date): date is string => typeof date === 'string');
+        const sortedRemoteReads = [...remoteReads].sort();
+        const mergedReads = [...new Set([...localReads, ...remoteReads])].sort();
+        if (mergedReads.length !== localReads.length || mergedReads.some((date, index) => date !== localReads[index])) {
+          this.dailyMessageReads.set(mergedReads);
+          writeList(DAILY_READS_KEY, mergedReads);
+        }
+        if (mergedReads.length !== sortedRemoteReads.length || mergedReads.some((date, index) => date !== sortedRemoteReads[index])) {
+          void this.firebase.savePreferenceFields({dailyMessageReadDates: mergedReads});
+        }
+      }
       if (profile.preferredLanguage) {
         const primary = knownLanguage(profile.preferredLanguage);
         this.primaryLanguage.set(primary);
@@ -251,6 +264,7 @@ export class UserPreferencesService {
     const next = [...this.dailyMessageReads(), date];
     this.dailyMessageReads.set(next);
     writeList(DAILY_READS_KEY, next);
+    void this.persistPreferenceFields({dailyMessageReadDates: next});
   }
 
   private saveSequence = 0;

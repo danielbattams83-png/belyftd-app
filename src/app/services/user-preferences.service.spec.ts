@@ -36,5 +36,6 @@ describe('UserPreferencesService profile preferences', () => {
     const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
     preferences.markDailyMessageRead(date);
     expect(preferences.dailyMessagesUsedToday()).toBe(1);
+    expect(savePreferenceFields).toHaveBeenCalledWith({dailyMessageReadDates: [date]});
   });
 });

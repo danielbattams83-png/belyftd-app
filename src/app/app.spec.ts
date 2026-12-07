@@ -49,6 +49,29 @@ describe('App', () => {
     expect(app.showPostAuthOnboarding()).toBe(false);
     expect(app.showFeatureWalkthrough()).toBe(false);
   });
+  it('keeps an active onboarding wizard open while its draft becomes complete', () => {
+    localStorage.setItem('tourCompleted', 'true');
+    const app = TestBed.createComponent(App).componentInstance;
+    app.firebaseService.authLoading.set(false);
+    app.firebaseService.currentUser.set({uid: 'profile-draft-user', isAnonymous: false} as User);
+    app.firebaseService.userProfile.set({
+      id: 'profile-draft-user', displayName: 'Learner', fullName: 'Learner', email: '', phoneNumber: '', country: '', countryCode: '',
+      totalXp: 0, streakDays: 0, completedCourses: [], role: 'student', createdAt: new Date(), updatedAt: new Date(),
+    } as any);
+    TestBed.tick();
+    expect(app.showPostAuthOnboarding()).toBe(true);
+
+    app.firebaseService.userProfile.set({
+      ...app.firebaseService.userProfile(), ageBracket: '18-24', country: 'Australia', preferredLanguage: 'English',
+      avatarUrl: 'avatar.png', focusAreas: ['Mindset'], selectedMentorIds: ['kenji'],
+    } as any);
+    TestBed.tick();
+    expect(app.showPostAuthOnboarding()).toBe(true);
+    app.dismissPostAuthOnboarding();
+    TestBed.tick();
+    expect(app.showPostAuthOnboarding()).toBe(false);
+    localStorage.removeItem('tourCompleted');
+  });
   it('keeps verified mentor recordings visible before the signed-in catalog loads', () => {
     const app = TestBed.createComponent(App).componentInstance;
     for (const mentor of ['Sophie', 'Omari', 'Hannah', 'Steve']) {

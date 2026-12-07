@@ -574,8 +574,11 @@ export class App {
         !profile.avatarUrl ||
         !profile.focusAreas?.length ||
         !profile.selectedMentorIds?.length;
-      if (!needsOnboarding) this.onboardingDismissed.set(false);
-      this.showPostAuthOnboarding.set(needsOnboarding && !this.onboardingDismissed());
+      // Keep an open wizard mounted while draft saves make an incomplete profile
+      // satisfy the required fields. Only Finish or explicit close should end it.
+      const wizardAlreadyOpen = this.showPostAuthOnboarding();
+      if (!needsOnboarding && !wizardAlreadyOpen) this.onboardingDismissed.set(false);
+      this.showPostAuthOnboarding.set(wizardAlreadyOpen || (needsOnboarding && !this.onboardingDismissed()));
       const tourCompleted = profile?.tourCompleted === true || localStorage.getItem('tourCompleted') === 'true';
       this.showFeatureWalkthrough.set(!needsOnboarding && !this.showPostAuthOnboarding() && !tourCompleted && !this.hideAppTourPrompt());
     });

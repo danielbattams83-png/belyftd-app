@@ -81,6 +81,7 @@ export interface UserProfileDocument {
   highContrast?: boolean;
   textSize?: 'normal' | 'large' | 'extra-large';
   dailyMessageNotificationsEnabled?: boolean;
+  dailyMessageReadDates?: string[];
   birthdayMonth?: number | null;
   birthdayDay?: number | null;
   savedDailyMessages?: number[];
@@ -495,7 +496,7 @@ export class FirebaseService {
   /** Saves profile preferences locally first, then confirms whether Firestore sync succeeded. */
   async savePreferenceFields(fields: Partial<Pick<UserProfileDocument,
     'preferredLanguage' | 'secondaryLanguage' | 'birthdayMonth' | 'birthdayDay' | 'savedDailyMessages' |
-    'themePreference' | 'highContrast' | 'textSize' | 'dailyMessageNotificationsEnabled'>>): Promise<boolean> {
+    'themePreference' | 'highContrast' | 'textSize' | 'dailyMessageNotificationsEnabled' | 'dailyMessageReadDates'>>): Promise<boolean> {
     const current = this.userProfile();
     if (current) {
       const updated = {...current, ...fields, updatedAt: new Date().toISOString()};
