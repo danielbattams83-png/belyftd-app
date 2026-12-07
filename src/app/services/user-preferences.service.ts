@@ -220,13 +220,16 @@ export class UserPreferencesService {
   }
 
   setPrimaryLanguage(language: string): Promise<void> {
-    const next = knownLanguage(language);
-    this.primaryLanguage.set(next);
-    this.primaryLanguageChosen.set(true);
-    if (typeof localStorage !== 'undefined') localStorage.setItem(PRIMARY_KEY, next);
-    if (this.secondaryLanguage() === next) {
+    const next = language ? knownLanguage(language) : '';
+    this.primaryLanguage.set(next || 'English');
+    this.primaryLanguageChosen.set(!!next);
+    if (typeof localStorage !== 'undefined') {
+      if (next) localStorage.setItem(PRIMARY_KEY, next);
+      else localStorage.removeItem(PRIMARY_KEY);
+    }
+    if (!next || this.secondaryLanguage() === next) {
       this.secondaryLanguage.set('');
-      if (typeof localStorage !== 'undefined') localStorage.setItem(SECONDARY_KEY, '');
+      if (typeof localStorage !== 'undefined') localStorage.removeItem(SECONDARY_KEY);
     }
     return this.persistPreferenceFields({preferredLanguage: next, ...(this.secondaryLanguage() === '' ? {secondaryLanguage: ''} : {})});
   }
