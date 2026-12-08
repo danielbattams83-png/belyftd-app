@@ -6,6 +6,9 @@ import { computed, Injectable, signal } from '@angular/core';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import {
   getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
   collection,
   doc,
   setDoc,
@@ -388,7 +391,18 @@ export class FirebaseService {
     try {
       this.app = getApps().length ? getApp() : initializeApp(environment.firebase);
       this.auth = getAuth(this.app);
-      this.db = getFirestore(this.app);
+      if (typeof window !== 'undefined') {
+        try {
+          this.db = initializeFirestore(this.app, {
+            localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()}),
+          });
+        } catch (error) {
+          console.warn('[FirebaseService] Persistent Firestore cache unavailable; using the default cache.', error);
+          this.db = getFirestore(this.app);
+        }
+      } else {
+        this.db = getFirestore(this.app);
+      }
       this.storage = getStorage(this.app, `gs://${environment.firebase.storageBucket}`);
 
       this.isConnected.set(true);
@@ -647,7 +661,17 @@ export class FirebaseService {
 
   async getModuleCatalog(): Promise<CurriculumModule[]> {
     const snapshot = await getDocs(collection(this._requireFirestore(), 'moduleCatalog'));
-    return snapshot.docs.map(document => ({...document.data(), id: document.id} as CurriculumModule));
+    return snapshot.docs.map(document => {
+      const data = document.data() as Partial<CurriculumModule>;
+      const units = Array.isArray(data.units) ? data.units.map(unit => ({
+        id: unit.id,
+        title: unit.title,
+        hasText: unit.hasText,
+        hasMedia: unit.hasMedia,
+        description: unit.description,
+      })) : [];
+      return {...data, id: document.id, units} as CurriculumModule;
+    });
   }
 
   async getModuleUnits(moduleId: string): Promise<ModuleUnitDocument[]> {

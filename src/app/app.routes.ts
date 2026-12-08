@@ -1,10 +1,6 @@
 import {Routes} from '@angular/router';
-import {CourseUnitComponent} from './components/course-unit.component';
-import {JoinComponent} from './components/join.component';
 import {tierAccessGuard} from './guards/tier-access.guard';
 import {adminAuthGuard} from './guards/admin-auth.guard';
-import {LegalPageComponent} from './components/legal-page.component';
-import {SponsorAdminComponent} from './pages/admin/sponsor-admin/sponsor-admin.component';
 
 export const routes: Routes = [
   {path: '', pathMatch: 'full', children: []},
@@ -22,21 +18,21 @@ export const routes: Routes = [
   {path: 'p/:slug', children: []},
   {path: 'profile', pathMatch: 'full', children: []},
   {path: 'settings', pathMatch: 'full', children: []},
-  {path: 'privacy', component: LegalPageComponent, data: {page: 'privacy'}},
-  {path: 'terms', component: LegalPageComponent, data: {page: 'terms'}},
+  {path: 'privacy', loadComponent: () => import('./components/legal-page.component').then(module => module.LegalPageComponent), data: {page: 'privacy'}},
+  {path: 'terms', loadComponent: () => import('./components/legal-page.component').then(module => module.LegalPageComponent), data: {page: 'terms'}},
 
   {path: 'admin/login', title: 'Super Admin Access | Lyft’d', loadComponent: () => import('./pages/admin/admin-login/admin-login.component').then(module => module.AdminLoginComponent)},
   {path: 'admin/content', title: 'Media CMS | Lyft’d', canActivate: [adminAuthGuard], loadComponent: () => import('./pages/admin/admin-content.component').then(module => module.AdminContentComponent)},
-  {path: 'admin/sponsors', title: 'Partner Co-Branding | Lyft’d', component: SponsorAdminComponent, canActivate: [adminAuthGuard]},
-  {path: 'join', component: JoinComponent},
+  {path: 'admin/sponsors', title: 'Partner Co-Branding | Lyft’d', loadComponent: () => import('./pages/admin/sponsor-admin/sponsor-admin.component').then(module => module.SponsorAdminComponent), canActivate: [adminAuthGuard]},
+  {path: 'join', loadComponent: () => import('./components/join.component').then(module => module.JoinComponent)},
   {
     path: 'courses/:moduleId/units/:unitId',
-    component: CourseUnitComponent,
+    loadComponent: () => import('./components/course-unit.component').then(module => module.CourseUnitComponent),
     canActivate: [tierAccessGuard],
   },
   {
     path: 'modules/:moduleId/units/:unitId',
-    component: CourseUnitComponent,
+    loadComponent: () => import('./components/course-unit.component').then(module => module.CourseUnitComponent),
     canActivate: [tierAccessGuard],
   },
   {path: '**', redirectTo: ''},

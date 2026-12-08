@@ -691,6 +691,7 @@
     <!-- ================================================= -->
     <!-- TAB: FOUNDATIONAL COURSES GRID (10 LEADERSHIP M.) -->
     <!-- ================================================= -->
+    @defer (when activeTab() === 'courses') {
     @if (activeTab() === 'courses') {
       <div id="tab-courses-content" class="courses-page pt-6 animate-in fade-in duration-150">
         
@@ -777,10 +778,12 @@
 
       </div>
     }
+    }
 
     <!-- ========================================== -->
     <!-- TAB 2: MENTORS DIRECTORY & 1-ON-1 SESSIONS -->
     <!-- ========================================== -->
+    @defer (when activeTab() === 'mentors') {
     @if (activeTab() === 'mentors') {
       <section id="tab-mentors-content" class="mentor-directory space-y-6 py-6">
         <h2 id="mentors-tour-anchor" class="text-3xl font-bold">Meet Your Mentors</h2>
@@ -800,7 +803,7 @@
           @for (mentor of filteredMentors(); track mentor.id) {
             <article class="mentor-card">
               <div class="mentor-portrait">
-                <img [src]="mentor.avatar" [alt]="'Portrait of ' + mentor.name" width="720" height="1280" />
+                <img [src]="mentor.avatar" [alt]="'Portrait of ' + mentor.name" width="720" height="1280" loading="lazy" decoding="async" />
                 @if (mentor.region) {
                   <span class="mentor-region-badge">{{ mentor.region }}</span>
                 }
@@ -825,7 +828,9 @@
         </div>
       </section>
     }
+    }
 
+    @defer (when activeTab() === 'quests') {
     @if (activeTab() === 'quests') {
       <div id="tab-quests-content" class="space-y-6 pt-6 animate-in fade-in duration-150">
         <div id="life-lessons" class="mx-auto w-full max-w-6xl lg:px-6">
@@ -895,10 +900,12 @@
 
       </div>
     }
+    }
 
     <!-- ========================================== -->
     <!-- TAB 4: YOUR KEY (24/7 YOUTH AI COMPANION)-->
     <!-- ========================================== -->
+    @defer (when activeTab() === 'your-key') {
     @if (activeTab() === 'your-key') {
       <div id="tab-your-key-content" class="animate-in fade-in duration-150">
         <div class="mx-auto flex w-full max-w-4xl flex-col items-center gap-10 px-6 py-10 lg:flex-row">
@@ -1077,10 +1084,12 @@
         </div>
       </div>
     }
+    }
 
     <!-- ========================================== -->
     <!-- TAB 5: COMMUNITY HYPE WALL                 -->
     <!-- ========================================== -->
+    @defer (when activeTab() === 'community') {
     @if (activeTab() === 'community') {
       <div id="tab-community-content" class="space-y-6 pt-6 animate-in fade-in duration-150">
         
@@ -1167,6 +1176,10 @@
                       [src]="post.authorAvatar"
                       [alt]="post.authorName"
                       class="w-10 h-10 rounded-2xl object-cover border border-slate-200 dark:border-slate-700"
+                      width="40"
+                      height="40"
+                      loading="lazy"
+                      decoding="async"
                       referrerpolicy="no-referrer"
                     />
                     } @else {
@@ -1224,11 +1237,15 @@
 
       </div>
     }
+    }
 
+    @defer (when activeTab() === 'partners') {
     @if (activeTab() === 'partners') {
       <app-partner-with-us />
     }
+    }
 
+    @defer (when activeTab() === 'faq') {
     @if (activeTab() === 'faq') {
       <section id="tab-faq-content" class="mx-auto w-full max-w-[800px] space-y-6 px-4 pt-6 animate-in fade-in duration-150 md:px-8" aria-labelledby="faq-title">
         <div>
@@ -1264,6 +1281,7 @@
           }
         </form>
       </section>
+    }
     }
 
     <footer class="mt-8 border-t border-slate-200/80 pt-5 text-center dark:border-slate-800">
@@ -1302,7 +1320,9 @@
   <!-- PERSISTENT FLOATING AUDIO PLAYER           -->
   <!-- ========================================== -->
   <app-audio-player />
+  @defer (when appVideos.activeVideo()) {
   <app-video-modal />
+  }
 
   <!-- ========================================== -->
   <!-- MOBILE BOTTOM DOCK NAVIGATION              -->
@@ -1409,32 +1429,41 @@
   <!-- ========================================== -->
 
   <!-- Foundational Course Modal (Lesson details, text, audio & completion) -->
+  @defer (when dataService.activeSelectedCourse()) {
   @if (dataService.activeSelectedCourse()) {
     <app-course-modal
       [course]="dataService.activeSelectedCourse()"
       (closeModal)="closeCourseModal()"
     />
   }
+  }
 
   <!-- Voice Journal Recorder Modal -->
+  @defer (when showVoiceRecorder()) {
   @if (showVoiceRecorder()) {
     <app-voice-recorder (closeModal)="showVoiceRecorder.set(false)" />
   }
+  }
 
   <!-- Direct Mentor Chat Dialog -->
+  @defer (when activeChatMentor()) {
   @if (activeChatMentor()) {
     <app-mentor-chat-dialog
       [mentor]="activeChatMentor()!"
       (closeDialog)="closeMentorChat()"
     />
   }
+  }
 
   <!-- Custom AI Audio Pep Talk Generator Modal -->
+  @defer (when showCustomPepTalk()) {
   @if (showCustomPepTalk()) {
     <app-custom-pep-talk-modal (closeModal)="showCustomPepTalk.set(false)" />
   }
+  }
 
   <!-- Profile & Settings Modal -->
+  @defer (when showProfileModal()) {
   @if (showProfileModal()) {
     <app-profile-modal
       (closeModal)="closeProfile()"
@@ -1442,6 +1471,7 @@
       (editOnboarding)="editProfileOnboarding()"
       (replayTour)="replayAppTour()"
     />
+  }
   }
 
   <!-- Streak Celebration Modal -->
@@ -1567,18 +1597,24 @@
   }
 
   <!-- Registration & Profile Modal -->
+  @defer (when showRedemptionGate() || showRegisterModal()) {
   @if (showRedemptionGate()) {
     <app-redemption-gate />
   } @else if (showRegisterModal()) {
     <app-register-modal (closeModal)="showRegisterModal.set(false)" (signedIn)="handleSignedIn()"></app-register-modal>
   }
+  }
 
+  @defer (when showPostAuthOnboarding()) {
   @if (showPostAuthOnboarding()) {
     <app-post-auth-onboarding-wizard (completed)="handlePostAuthOnboardingCompleted()" (closed)="dismissPostAuthOnboarding()" />
   }
+  }
 
+  @defer (when showFeatureWalkthrough()) {
   @if (showFeatureWalkthrough()) {
     <app-feature-walkthrough [initialTab]="tourTab()" (tabChange)="selectTab($event)" (completed)="handleFeatureWalkthroughCompleted()" />
+  }
   }
 
   <!-- ========================================== -->

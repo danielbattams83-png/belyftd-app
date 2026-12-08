@@ -22,7 +22,7 @@ export const HOME_CAROUSEL_VIDEOS: CarouselVideo[] = [
     caption: 'Hannah, Sophie, Omari, and Steve welcome you.',
     videoUrl: 'https://firebasestorage.googleapis.com/v0/b/belyft-d-app.firebasestorage.app/o/App_Videos%2Fmentor-intro.mp4?alt=media&v=3',
     src: 'https://firebasestorage.googleapis.com/v0/b/belyft-d-app.firebasestorage.app/o/App_Videos%2Fmentor-intro.mp4?alt=media&v=3',
-    poster: 'https://firebasestorage.googleapis.com/v0/b/belyft-d-app.firebasestorage.app/o/App_Videos%2Fmentor-intro-poster.jpg?alt=media',
+    poster: `${BASE}/mentor-intro-poster.webp`,
     aspect: '9/16',
     soundToggle: true,
   },
@@ -33,7 +33,7 @@ export const HOME_CAROUSEL_VIDEOS: CarouselVideo[] = [
     duration: '0:35',
     videoUrl: 'https://firebasestorage.googleapis.com/v0/b/belyft-d-app.firebasestorage.app/o/App_Videos%2Fsandy-welcome.mp4?alt=media&v=3',
     src: 'https://firebasestorage.googleapis.com/v0/b/belyft-d-app.firebasestorage.app/o/App_Videos%2Fsandy-welcome.mp4?alt=media&v=3',
-    poster: 'https://firebasestorage.googleapis.com/v0/b/belyft-d-app.firebasestorage.app/o/App_Videos%2Fsandy-welcome-poster.jpg?alt=media',
+    poster: `${BASE}/sandy-welcome-poster.webp`,
     aspect: '9/16',
   },
   {
@@ -53,7 +53,7 @@ export const HOME_CAROUSEL_VIDEOS: CarouselVideo[] = [
     duration: '0:25',
     videoUrl: 'https://firebasestorage.googleapis.com/v0/b/belyft-d-app.firebasestorage.app/o/App_Videos%2Flyftd-life-lessons-intro-hannah.mp4?alt=media&v=3',
     src: 'https://firebasestorage.googleapis.com/v0/b/belyft-d-app.firebasestorage.app/o/App_Videos%2Flyftd-life-lessons-intro-hannah.mp4?alt=media&v=3',
-    poster: '/assets/mentors/lyftd-life-lessons-intro-hannah.jpg',
+    poster: '/assets/mentors/lyftd-life-lessons-intro-hannah.webp',
     aspect: '9/16',
   },
 ];

@@ -118,7 +118,7 @@ export class SpotlightBento extends HTMLElement {
         (c, i) => `
       <div class="sb-card" role="button" tabindex="0" aria-expanded="${i === this.#active}" aria-controls="${id}-d${i}" data-i="${i}">
         <div class="sb-inner">
-          <div class="sb-media">${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.alt || '')}"${c.position ? ` style="object-position:${esc(c.position)}"` : ''} loading="lazy" decoding="async" draggable="false">` : ''}</div>
+          <div class="sb-media">${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.alt || '')}" width="720" height="480"${c.position ? ` style="object-position:${esc(c.position)}"` : ''} loading="lazy" decoding="async" draggable="false">` : ''}</div>
           <span class="sb-hint" aria-hidden="true"></span>
           <div class="sb-body">
             ${c.tag ? `<span class="sb-tag">${esc(c.tag)}</span>` : ''}

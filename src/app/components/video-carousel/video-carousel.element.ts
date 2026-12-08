@@ -97,7 +97,7 @@ class VideoCarousel extends HTMLElement {
           <div class="vc-cf"><div class="vc-lift"><div class="vc-inner">
             ${v.placeholder
               ? `<div class="vc-ph" aria-hidden="true"><span class="vc-ph-badge">${esc(v.badge || "Coming Soon / Intro")}</span><span class="vc-ph-play">${I.play}</span></div>`
-              : `<img src="${esc(v.poster)}" alt="" width="${posterBox(v.aspect).width}" height="${posterBox(v.aspect).height}" draggable="false" loading="${real && i < 3 ? "eager" : "lazy"}" decoding="async">
+              : `<img src="${esc(v.poster)}" alt="" width="${posterBox(v.aspect).width}" height="${posterBox(v.aspect).height}" draggable="false" loading="${real && i === this._li ? "eager" : "lazy"}" fetchpriority="${real && i === this._li ? "high" : "low"}" decoding="async">
             <video muted playsinline webkit-playsinline loop preload="none" disablepictureinpicture disableremoteplayback
                    poster="${esc(v.poster)}" data-src="${esc(v.src)}" aria-hidden="true" tabindex="-1"></video>`}
             ${v.placeholder ? "" : `<button type="button" class="vc-sound" aria-label="Unmute video">${I.mute}</button>`}
@@ -350,7 +350,7 @@ class VideoCarousel extends HTMLElement {
     const v = c?.querySelector("video");
     if (!v) return null;
     if (!v.getAttribute("src") && v.dataset.src) {
-      v.preload = "none";
+      v.preload = "metadata";
       v.src = v.dataset.src;
       const resumeAt = this._resumeAt;
       if (resumeAt && this._isCenter(c)) {

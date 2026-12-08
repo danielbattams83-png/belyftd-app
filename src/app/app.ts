@@ -33,13 +33,6 @@ import {UserPreferencesService} from './services/user-preferences.service';
 import {TenantService} from './services/tenant.service';
 import {AudioTrack, Mentor, GoalQuest, CommunityPost, VoiceJournal} from './models/app.models';
 
-interface HopeUnit {
-  id: string;
-  moduleId: string;
-  title: string;
-  mentor: string;
-  avatar: string;
-}
 import {AudioPlayerComponent} from './components/audio-player.component';
 import {VoiceRecorderComponent} from './components/voice-recorder.component';
 import {MentorChatDialogComponent} from './components/mentor-chat-dialog.component';
@@ -119,7 +112,6 @@ export class App {
   private readonly router = inject(Router);
   private profileReturnUrl = '/';
   readonly pwaService = inject(PwaInstallService);
-  readonly hopeVideoUrl = signal<string | null>(null);
   readonly homeCarouselVideos = HOME_CAROUSEL_VIDEOS;
   readonly homeCarouselStart = HOME_CAROUSEL_START;
   readonly lifeLessonsIntro = HOME_CAROUSEL_VIDEOS.find(video => video.src?.includes('lyftd-life-lessons-intro-hannah'));
@@ -325,7 +317,6 @@ export class App {
   readonly faqContact = signal('');
   readonly faqSending = signal(false);
   readonly faqNotice = signal<string | null>(null);
-  readonly hopeUnits = signal<HopeUnit[]>([]);
   readonly dailyMessageScheduler = inject(DailyMessageSchedulerService);
   readonly isLoggedIn = computed(() => this.firebaseService.isLoggedIn());
 
@@ -360,10 +351,6 @@ export class App {
     void video.play().catch(() => {
       // Browser autoplay policies may still require the user to press play.
     });
-  }
-
-  playHopeUnit(unit: HopeUnit): void {
-    void this.router.navigate(['/modules', unit.moduleId, 'units', unit.id]);
   }
 
   /** The tour has no FAQ step, so a visit to F.A.Q. starts the tour on Home. */
@@ -467,24 +454,6 @@ export class App {
     return name.split(/\s+/)[0] || '';
   });
 
-    private async loadHopeModule(): Promise<void> {
-    this.hopeVideoUrl.set('https://firebasestorage.googleapis.com/v0/b/belyft-d-app.firebasestorage.app/o/App_Videos%2FHero-Hope-Hannah-f69d46967a11.mp4?alt=media');
-
-    const units = (await this.firebaseService.getModuleUnits('module-5')).filter(unit => unit.id === 'unit-2');
-    this.hopeUnits.set(units.flatMap(unit => {
-      const firstAudio = Object.entries(unit.audioUrls ?? {})[0];
-      if (!firstAudio) return [];
-      const [mentor] = firstAudio;
-      return [{
-        id: unit.id,
-        moduleId: 'module-5',
-        title: unit.title || unit.id,
-        mentor,
-        avatar: productionMentorForLabel(mentor)?.avatar || '/logo.png',
-      }];
-    }));
-  }
-
   constructor() {
     inject(DestroyRef).onDestroy(() => {
       this.stopHeroVideo();
@@ -526,15 +495,6 @@ export class App {
       });
     });
 
-    effect(() => {
-      const authLoading = this.firebaseService.authLoading();
-      this.firebaseService.currentUser();
-      this.firebaseService.subscriptionTier();
-      if (typeof window === 'undefined' || authLoading) return;
-      void this.loadHopeModule().catch(error => {
-        console.error('[App] Unable to load course units:', error);
-      });
-    });
 
     effect(() => {
       const authLoading = this.firebaseService.authLoading();

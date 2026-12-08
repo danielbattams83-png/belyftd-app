@@ -1,9 +1,7 @@
-import catalogSnapshot from '../models/course-catalog.json';
 import {canAccessModule, TierService} from './tier.service';
 import {VERIFIED_MENTOR_RECORDINGS} from './verified-mentor-recordings';
 import {PRODUCTION_MENTORS, productionMentorForLabel} from './production-mentors';
-import {parseMentorLabel, isProductionMentorVariant} from './course-assets';
-import {Injectable, inject, signal, effect, computed} from '@angular/core';
+import {Injectable, inject, signal, computed} from '@angular/core';
 import {UserProfile, AudioTrack, Mentor, GoalQuest, CommunityPost, ChatMessage, VoiceJournal, Course} from '../models/app.models';
 import {FirebaseService} from './firebase.service';
 
@@ -45,15 +43,6 @@ export class MentorshipDataService {
       }));
     }
     this._syncInitialCourseCompletions();
-    effect(() => {
-      const user = this.firebaseService.currentUser();
-      const tier = this.firebaseService.subscriptionTier();
-      const request = ++this.catalogRequest;
-      this.audioTracks.set([]);
-      this.audioCatalogError.set(null);
-      this.audioCatalogLoading.set(false);
-      if (user && tier) void this.loadAudioCatalog(request);
-    });
   }
 
   // Foundational Courses (10 Modules)
@@ -152,45 +141,6 @@ export class MentorshipDataService {
   });
   readonly audioCatalogLoading = signal(false);
   readonly audioCatalogError = signal<string | null>(null);
-  private catalogRequest = 0;
-
-  private async loadAudioCatalog(request: number): Promise<void> {
-    this.audioCatalogLoading.set(true);
-    this.audioCatalogError.set(null);
-    const moduleIds = catalogSnapshot.filter(module => canAccessModule(this.firebaseService.subscriptionTier(), module.id)).map(module => module.id);
-    const results = await Promise.allSettled(moduleIds.map(async moduleId => {
-      const units = await this.firebaseService.getModuleUnits(moduleId);
-      const tracks = units.flatMap(unit => Object.entries(unit.audioUrls ?? {}).flatMap(([label, storagePath]) => {
-        if (typeof storagePath !== 'string' || !storagePath.trim() || !storagePath.startsWith(`course-content/${moduleId}/${unit.id}/audio/`) || !isProductionMentorVariant(label)) return [];
-        const {mentorName, language} = parseMentorLabel(label);
-        return [{
-          id: storagePath,
-          title: unit.title || unit.id,
-          speaker: `${mentorName} - ${language}`,
-          mentorName, language,
-          speakerRole: 'Course mentor',
-          speakerAvatar: productionMentorForLabel(label)?.avatar || '/logo.png',
-          category: 'Mindset' as const,
-          duration: 'Listen', durationSec: 0,
-          audioUrl: storagePath,
-          transcript: unit.textContent,
-          moodTags: [], likes: 0, isFavorite: false,
-        }];
-      }));
-      const checked = await Promise.allSettled(tracks.map(async track => {
-        const url = await this.firebaseService.getCourseMediaUrlFromPath(track.audioUrl);
-        if (!url?.trim()) throw new Error('Recording unavailable.');
-        return track;
-      }));
-      return checked.flatMap(result => result.status === 'fulfilled' ? [result.value] : []);
-    }));
-    if (request !== this.catalogRequest) return;
-    this.audioTracks.set(results.flatMap(result => result.status === 'fulfilled' ? result.value : []));
-    if (results.some(result => result.status === 'rejected')) {
-      this.audioCatalogError.set('Some mentor recordings could not be loaded. Please try again.');
-    }
-    this.audioCatalogLoading.set(false);
-  }
 
   readonly mentors = signal<Mentor[]>(PRODUCTION_MENTORS);
 
