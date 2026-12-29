@@ -234,19 +234,29 @@ exports.getCourseMediaUrl = onCall({serviceAccount: 'course-media@belyft-d-app.i
   const mediaMap = mediaType === 'audio' ? unit.audioUrls : unit.videoUrls;
   const extension = mediaType === 'audio' ? 'mp3' : 'mp4';
   const expectedPrefix = `course-content/${moduleId}/${unitId}/${mediaType}/`;
-  if (
-    typeof mediaMap !== 'object' ||
-    mediaMap === null ||
-    !Object.values(mediaMap).includes(storagePath) ||
-    !storagePath.startsWith(expectedPrefix) ||
-    !new RegExp(`^[A-Za-z0-9_.-]+\\.${extension}$`).test(storagePath.slice(expectedPrefix.length))
-  ) {
+  const tier1Match = mediaType === 'audio'
+    ? /^audio\/modules\/module-(\d{2})\/unit-(\d{2})\/([A-Za-z0-9-]+)\.mp3$/.exec(storagePath)
+    : null;
+  const tier1Allowed = !!tier1Match
+    && moduleNumber >= 1 && moduleNumber <= 5
+    && Number(tier1Match[1]) === moduleNumber
+    && Number(tier1Match[2]) === Number(String(unitId).replace(/^unit-/, ''));
+  const legacyAllowed = typeof mediaMap === 'object' && mediaMap !== null
+    && Object.values(mediaMap).includes(storagePath)
+    && storagePath.startsWith(expectedPrefix)
+    && new RegExp(`^[A-Za-z0-9_.-]+\\.${extension}$`).test(storagePath.slice(expectedPrefix.length));
+  if (!tier1Allowed && !legacyAllowed) {
     throw new HttpsError('permission-denied', 'The requested file is not part of this course unit.');
   }
 
   const expires = Date.now() + 10 * 60 * 1000;
-  const file = getStorage().bucket('belyft-d-app.firebasestorage.app').file(storagePath);
-  const [exists] = await file.exists();
+  const bucket = getStorage().bucket('belyft-d-app.firebasestorage.app');
+  let file = bucket.file(storagePath);
+  let [exists] = await file.exists();
+  if (!exists && tier1Allowed && moduleId === 'module-1' && unitId === 'unit-5') {
+    file = bucket.file(storagePath.replace('/unit-05/', '/unit-04/'));
+    [exists] = await file.exists();
+  }
   if (!exists) throw new HttpsError('not-found', 'This recording is not available.');
   const [url] = await file.getSignedUrl({
     version: 'v4',

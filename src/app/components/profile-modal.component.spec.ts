@@ -15,7 +15,7 @@ describe('ProfileModalComponent close behavior', () => {
     imports: [ProfileModalComponent],
     providers: [
       provideRouter([]),
-      {provide: FirebaseService, useValue: {userProfile: signal(null), currentUser: () => null, hasActiveSession: () => false, loadUserProfileForSession: vi.fn()}},
+      {provide: FirebaseService, useValue: {userProfile: signal(null), currentUser: () => null, subscriptionTier: signal(null), hasActiveSession: () => false, loadUserProfileForSession: vi.fn()}},
       {provide: MentorshipDataService, useValue: {userProfile: signal({name: 'Learner', avatar: '', gradeOrAge: 'Adult', country: 'Australia', role: 'student', streakDays: 0, focusAreas: []}), mentors: signal([])}},
       {provide: ThemeAccessibilityService, useValue: {theme: signal('light'), highContrast: signal(false), fontSize: signal('normal'), saveFeedback: signal(''), toggleTheme: vi.fn(), toggleHighContrast: vi.fn(), setFontSize: vi.fn(), announce: vi.fn()}},
       {provide: DailyMessageSchedulerService, useValue: {notificationsEnabled: signal(false), notificationStatus: signal(null), saving: signal(false), toggleNotifications: vi.fn()}},
@@ -40,7 +40,7 @@ describe('ProfileModalComponent close behavior', () => {
     fixture.detectChanges();
     const primary = fixture.nativeElement.querySelector('#profile-language') as HTMLSelectElement;
     const secondary = fixture.nativeElement.querySelector('#profile-language-secondary') as HTMLSelectElement;
-    const expectedCodes = ['en', 'zh-CN', 'yue-HK', 'sw', 'pt-BR', 'es-419', 'fr', 'pcm', 'id', 'ms-MY', 'ja', 'hi', 'ta', 'it', 'el'];
+    const expectedCodes = ['en', 'zh-CN', 'yue-HK', 'sw', 'pt-BR', 'es-419', 'fr', 'pcm', 'id', 'ms-MY', 'ja', 'hi', 'ta', 'it', 'el', 'ru'];
     expect(Array.from(primary.options).slice(1).map(option => option.value)).toEqual(expectedCodes);
     expect(Array.from(secondary.options).slice(1).map(option => option.value)).toEqual(expectedCodes);
     expect(Array.from(primary.options).some(option => option.text.includes('[object Object]'))).toBe(false);

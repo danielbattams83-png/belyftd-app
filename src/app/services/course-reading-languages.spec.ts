@@ -8,10 +8,13 @@ describe('translated course language roster', () => {
     expect(courseReadingLanguageForCode('yue-HK')?.folder).toBe('yue-Hant-HK_Cantonese');
     expect(courseReadingLanguageForLabel('Malaysian')?.code).toBe('ms-MY');
     expect(courseReadingLanguageForLabel('Malay')?.label).toBe('Malay');
+    expect(courseReadingLanguageForCode('ru')?.label).toBe('Russian');
+    expect(courseReadingLanguageForLabel('Russian')?.code).toBe('ru');
   });
 
   it('limits course reading languages to each mentor’s supported voice roster', () => {
     expect(mentorReadingLanguages(['budi']).map(language => language.code)).toEqual(['id', 'ms-MY']);
     expect(mentorReadingLanguages(['kenji']).map(language => language.code)).toEqual(['en', 'ja']);
+    expect(mentorReadingLanguages(['alexei']).map(language => language.code)).toEqual(['ru']);
   });
 });

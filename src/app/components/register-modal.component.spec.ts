@@ -59,11 +59,11 @@ describe('authentication modal', () => {
     const {component} = setup();
     backend.signInUser.mockResolvedValue({success: true, message: 'Signed in'});
     component.loginForm.setValue({email: 'member@example.com', password: 'a-password'});
-    const close = vi.fn();
-    component.closeModal.subscribe(close);
+    const signedIn = vi.fn();
+    component.signedIn.subscribe(signedIn);
     await component.handleLogin();
     expect(backend.signInUser).toHaveBeenCalledWith('member@example.com', 'a-password');
-    expect(close).toHaveBeenCalledOnce();
+    expect(signedIn).toHaveBeenCalledOnce();
     expect(component.isSubmitting()).toBe(false);
   });
 

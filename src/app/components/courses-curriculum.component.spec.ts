@@ -234,7 +234,7 @@ describe('module selector and unit drawer', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate');
     element.querySelectorAll<HTMLButtonElement>('.module-card')[2].click();
     fixture.detectChanges();
-    expect(element.textContent).toContain('Unlock Unit');
+    expect(element.textContent).toContain('Unlock to View');
     element.querySelector<HTMLButtonElement>('.action-pill--primary')!.click();
     expect(TestBed.inject(TierService).requiredUpgrade()).toBe(2);
     expect(navigate).not.toHaveBeenCalled();

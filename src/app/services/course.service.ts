@@ -1,5 +1,5 @@
 import {AudioTrack} from '../models/app.models';
-import {parseMentorLabel} from './course-assets';
+import {parseCourseAudioPath, parseMentorLabel} from './course-assets';
 import {languageCodeFor, MENTOR_VOICES} from './mentor-voices';
 
 export type UnitAudioTrack = Record<string, string | undefined>;
@@ -23,13 +23,12 @@ export function mentorAudioUnits(tracks: readonly AudioTrack[], mentorId: string
   for (const track of tracks) {
     const mentor = track.mentorName ?? parseMentorLabel(track.speaker).mentorName;
     if (mentor.toLowerCase() !== mentorId.toLowerCase()) continue;
-    const path = track.audioUrl?.trim();
-    const match = path?.match(/^course-content\/(module-[1-9][0-9]*)\/(unit-[1-9][0-9]*)\/audio\/[^/]+\.mp3$/);
+    const parsed = parseCourseAudioPath(track.audioUrl);
     const language = languageCodeFor(track.language ?? parseMentorLabel(track.speaker).language);
-    if (!match || !language) continue;
-    const key = `${match[1]}/${match[2]}`;
-    const unit = units.get(key) ?? {moduleId: match[1], unitId: match[2], audioTracks: {}};
-    unit.audioTracks[language] = path;
+    if (!parsed || !language) continue;
+    const key = `${parsed.moduleId}/${parsed.unitId}`;
+    const unit = units.get(key) ?? {moduleId: parsed.moduleId, unitId: parsed.unitId, audioTracks: {}};
+    unit.audioTracks[language] = parsed.storagePath;
     units.set(key, unit);
   }
   return [...units.values()].sort((a, b) => a.moduleId.localeCompare(b.moduleId, undefined, {numeric: true})

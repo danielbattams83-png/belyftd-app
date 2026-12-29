@@ -22,6 +22,7 @@ export const COURSE_READING_LANGUAGES: readonly CourseReadingLanguage[] = [
   {folder: 'ta_Tamil', code: 'ta', label: 'Tamil'},
   {folder: 'it_Italian', code: 'it', label: 'Italian'},
   {folder: 'el_Greek', code: 'el', label: 'Greek'},
+  {folder: 'ru_Russian', code: 'ru', label: 'Russian'},
 ];
 
 const LANGUAGE_LABELS: Record<string, string> = {
@@ -29,6 +30,7 @@ const LANGUAGE_LABELS: Record<string, string> = {
   Swahili: 'Swahili', Portuguese: 'Portuguese', Spanish: 'Spanish', French: 'French',
   'Nigerian Pidgin': 'Nigerian Pidgin', Indonesian: 'Indonesian', 'Bahasa Indonesia': 'Indonesian',
   Malaysian: 'Malay', Malay: 'Malay', Japanese: 'Japanese', Hindi: 'Hindi', Tamil: 'Tamil', Italian: 'Italian', Greek: 'Greek',
+  Russian: 'Russian',
 };
 
 export function courseReadingLanguageForCode(code: string): CourseReadingLanguage | undefined {

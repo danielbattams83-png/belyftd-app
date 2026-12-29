@@ -6,6 +6,7 @@ import {productionMentorForLabel} from '../services/production-mentors';
 import {MentorAudioComponent} from './mentor-audio.component';
 import {AudioTrack} from '../models/app.models';
 import {parseMentorLabel, isProductionMentorVariant} from '../services/course-assets';
+import {VERIFIED_MENTOR_RECORDINGS} from '../services/verified-mentor-recordings';
 import {NavigationService} from '../services/navigation.service';
 import {TenantService} from '../services/tenant.service';
 import {ChangeDetectionStrategy, Component, ElementRef, OnInit, OnDestroy, afterNextRender, computed, effect, inject, input, output, signal, viewChild} from '@angular/core';
@@ -379,7 +380,7 @@ export class CourseUnitComponent implements OnInit, OnDestroy {
         const videoMedia = legacyVideo;
         const audioMedia = legacyAudio;
         if (this.destroyed) return;
-        this.audioTracks.set(audioMedia.flatMap(({key: label, path}) => {
+        const legacyTracks = audioMedia.flatMap(({key: label, path}) => {
           const {mentorName, language} = parseMentorLabel(label);
           return [{
             id: path, title: unit.title || unit.id,
@@ -388,7 +389,10 @@ export class CourseUnitComponent implements OnInit, OnDestroy {
             duration: 'Listen', durationSec: 0, audioUrl: path, transcript: unit.textContent,
             moodTags: [], likes: 0, isFavorite: false,
           }];
-        }));
+        });
+        const tier1Tracks = Object.keys(unit.audioUrls ?? {}).length ? [] : VERIFIED_MENTOR_RECORDINGS.filter(track =>
+          track.audioUrl?.includes(`/module-${String(moduleId).replace(/^module-/, '').padStart(2, '0')}/unit-${String(unitId).replace(/^unit-/, '').padStart(2, '0')}/`));
+        this.audioTracks.set(legacyTracks.length ? legacyTracks : tier1Tracks.map(track => ({...track, title: unit.title || track.title, transcript: unit.textContent})));
         const user = this.firebaseService.currentUser();
         if (user) {
           this.sponsor.set(await this.firebaseService.getSponsorProfile(user.uid));

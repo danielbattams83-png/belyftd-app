@@ -74,13 +74,14 @@ describe('App', () => {
   });
   it('keeps verified mentor recordings visible before the signed-in catalog loads', () => {
     const app = TestBed.createComponent(App).componentInstance;
-    for (const mentor of ['Sophie', 'Omari', 'Hannah', 'Steve']) {
+    for (const mentor of ['Sophie', 'Omari', 'Hannah', 'Steve', 'Alexei', 'Budi', 'Amara', 'Kenji', 'Aoi', 'Vikram', 'Liam', 'Mateo', 'Elena']) {
       const recordings = app.mentorRecordings(mentor);
       expect(recordings.length).toBeGreaterThan(0);
-      expect(recordings.every(track => track.audioUrl?.startsWith('course-content/'))).toBe(true);
+      expect(recordings.every(track => track.audioUrl?.startsWith('audio/modules/'))).toBe(true);
     }
-    expect([...new Set(app.mentorRecordings('Sophie').map(track => track.language))].sort()).toEqual(['Mandarin']);
-    expect([...new Set(app.mentorRecordings('Omari').map(track => track.language))].sort()).toEqual(['English', 'Swahili']);
+    expect([...new Set(app.mentorRecordings('Sophie').map(track => track.language))].sort()).toEqual(['Cantonese']);
+    expect([...new Set(app.mentorRecordings('Omari').map(track => track.language))].sort()).toEqual(['Portuguese', 'Swahili']);
+    expect([...new Set(app.mentorRecordings('Alexei').map(track => track.language))]).toEqual(['Russian']);
   });
 
   it('requires sign-in before requesting a mentor recording', () => {

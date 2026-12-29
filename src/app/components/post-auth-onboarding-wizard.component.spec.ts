@@ -26,13 +26,13 @@ describe('PostAuthOnboardingWizardComponent', () => {
     });
   });
 
-  it('steps forward and back, offers 15 languages, and prioritizes native and second-language mentors', () => {
+  it('steps forward and back, offers 16 languages, and prioritizes native and second-language mentors', () => {
     const fixture = TestBed.createComponent(PostAuthOnboardingWizardComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
     const primarySelect = fixture.nativeElement.querySelector('#wizard-primary-language') as HTMLSelectElement;
     const secondSelect = fixture.nativeElement.querySelector('#wizard-secondary-language') as HTMLSelectElement;
-    expect(Array.from(primarySelect.options).slice(1).map(option => option.value)).toEqual(['en', 'zh-CN', 'yue-HK', 'sw', 'pt-BR', 'es-419', 'fr', 'pcm', 'id', 'ms-MY', 'ja', 'hi', 'ta', 'it', 'el']);
+    expect(Array.from(primarySelect.options).slice(1).map(option => option.value)).toEqual(['en', 'zh-CN', 'yue-HK', 'sw', 'pt-BR', 'es-419', 'fr', 'pcm', 'id', 'ms-MY', 'ja', 'hi', 'ta', 'it', 'el', 'ru']);
     expect(primarySelect.compareDocumentPosition(secondSelect) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(Array.from(primarySelect.options).some(option => option.text.includes('[object Object]'))).toBe(false);
     component.preferredLanguage.set('');
@@ -56,7 +56,7 @@ describe('PostAuthOnboardingWizardComponent', () => {
     expect(component.recommendedMentors().slice(0, 2).map(item => item.mentor.id)).toEqual(['budi', 'kenji']);
     component.previousStep();
     expect(component.step()).toBe(2);
-    expect(component.languages.map(language => language.name)).toEqual(['English', 'Mandarin', 'Cantonese', 'Swahili', 'Portuguese', 'Spanish', 'French', 'Nigerian Pidgin', 'Indonesian', 'Malay', 'Japanese', 'Hindi', 'Tamil', 'Italian', 'Greek']);
+    expect(component.languages.map(language => language.name)).toEqual(['English', 'Mandarin', 'Cantonese', 'Swahili', 'Portuguese', 'Spanish', 'French', 'Nigerian Pidgin', 'Indonesian', 'Malay', 'Japanese', 'Hindi', 'Tamil', 'Italian', 'Greek', 'Russian']);
   });
 
   it('emits close without leaving the wizard stuck', async () => {

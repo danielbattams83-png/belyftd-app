@@ -25,6 +25,7 @@ export const APP_LANGUAGES: readonly AppLanguage[] = [
   {code: 'ta', name: 'Tamil', codes: ['ta', 'ta-in']},
   {code: 'it', name: 'Italian', codes: ['it', 'it-it']},
   {code: 'el', name: 'Greek', codes: ['el', 'el-gr']},
+  {code: 'ru', name: 'Russian', codes: ['ru', 'ru-ru']},
 ];
 
 export const BIRTHDAY_MONTHS = [

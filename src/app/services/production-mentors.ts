@@ -17,8 +17,6 @@ const REGIONAL_MENTORS: MentorSeed[] = [
     bio: 'Guides learners through leadership, resilience, and purposeful personal growth with grounded, real-world perspective.'},
   {id: 'budi', name: 'Budi', region: 'Indonesia', languages: mentorLanguages('budi'), title: 'Grounded Leadership',
     bio: 'Focuses on steady daily discipline, family values, and building a resilient long-term mindset.'},
-  {id: 'tari', name: 'Tari', region: 'Indonesia', languages: mentorLanguages('tari'), title: 'Creative & Peer Catalyst',
-    bio: 'Helps young adults build everyday confidence, healthy routines, and practical momentum.'},
   {id: 'kenji', name: 'Kenji', region: 'Japan', languages: mentorLanguages('kenji'), title: 'Mastery & Focus',
     bio: 'Brings calm clarity, continuous improvement (Kaizen), and structured focus to every lesson.'},
   {id: 'aoi', name: 'Aoi', region: 'Japan', languages: mentorLanguages('aoi'), title: 'Mindset & Wellbeing',
@@ -27,15 +25,17 @@ const REGIONAL_MENTORS: MentorSeed[] = [
     bio: 'Equips learners with practical problem-solving, adaptability, and clear career direction.'},
   {id: 'liam', name: 'Liam', region: 'China', languages: mentorLanguages('liam'), title: 'Youth & Student Catalyst',
     bio: 'Helps students and young professionals overcome self-doubt and build early-career momentum.'},
-  {id: 'mateo', name: 'Mateo', region: 'Mediterranean', languages: mentorLanguages('mateo'), title: 'Communication & Presence',
+  {id: 'mateo', name: 'Mateo', region: 'Europe', languages: mentorLanguages('mateo'), title: 'Communication & Presence',
     bio: 'Coaches authentic communication, social confidence, and strong personal presence.'},
-  {id: 'elena', name: 'Elena', region: 'Mediterranean', languages: mentorLanguages('elena'), title: 'Empathy & Connection',
+  {id: 'elena', name: 'Elena', region: 'Europe', languages: mentorLanguages('elena'), title: 'Empathy & Connection',
     bio: 'Focuses on emotional intelligence, healthy boundaries, and meaningful relationships.'},
+  {id: 'alexei', name: 'Alexei', region: 'Europe', languages: mentorLanguages('alexei'), title: 'Clarity & Resilience',
+    bio: 'Alexei brings a calm, grounded voice to personal growth, guiding Russian-speaking learners to step off autopilot and build lasting habits. With a focus on clear thinking, purpose, and quiet resilience, he helps turn honest reflection into steady daily progress.'},
 ];
 
 // Verified against the production bucket and local mentor image folders on 2026-10-21.
 const CORE_MENTORS: MentorSeed[] = [
-  {id: 'sophie', name: 'Sophie', region: 'Australia', languages: mentorLanguages('sophie'), title: 'Bilingual Resilience Mentor',
+  {id: 'sophie', name: 'Sophie', region: 'China', languages: mentorLanguages('sophie'), title: 'Bilingual Resilience Mentor',
     bio: 'Delivers core curriculum modules on building resilience, hope, and navigating life transitions.',
     mediaPaths: ['course-content/module-5/unit-2/audio/hope-sophie--english.mp3', 'course-content/module-5/unit-2/audio/hope-sophie--chinese.mp3'],
     avatar: '/mentors/sophie.webp'},

@@ -26,8 +26,6 @@ export const MENTOR_VOICES: readonly MentorVoice[] = [
   {mentorId: 'amara', language: 'Nigerian Pidgin', languageCode: 'pcm', voiceId: 'amara-pcm'},
   {mentorId: 'budi', language: 'Indonesian', languageCode: 'id', voiceId: 'budi-id'},
   {mentorId: 'budi', language: 'Malaysian', languageCode: 'ms', voiceId: 'budi-ms'},
-  {mentorId: 'tari', language: 'Bahasa Indonesia', languageCode: 'id', voiceId: 'tari-id'},
-  {mentorId: 'tari', language: 'Bahasa Gaul', languageCode: 'id-gaul', voiceId: 'tari-id-gaul'},
   {mentorId: 'kenji', language: 'Japanese', languageCode: 'ja', voiceId: 'kenji-ja'},
   {mentorId: 'kenji', language: 'English', languageCode: 'en', voiceId: 'kenji-en'},
   {mentorId: 'aoi', language: 'Japanese', languageCode: 'ja', voiceId: 'aoi-ja'},
@@ -43,6 +41,7 @@ export const MENTOR_VOICES: readonly MentorVoice[] = [
   {mentorId: 'elena', language: 'Italian', languageCode: 'it', voiceId: 'elena-it'},
   {mentorId: 'elena', language: 'Greek', languageCode: 'el', voiceId: 'elena-el'},
   {mentorId: 'elena', language: 'English', languageCode: 'en', voiceId: 'elena-en'},
+  {mentorId: 'alexei', language: 'Russian', languageCode: 'ru', voiceId: 'alexei-ru'},
 ];
 
 const LANGUAGE_ALIASES: Record<string, string> = {
@@ -56,13 +55,14 @@ const LANGUAGE_ALIASES: Record<string, string> = {
   pcm: 'Nigerian Pidgin', pidgin: 'Nigerian Pidgin', 'nigerian pidgin': 'Nigerian Pidgin',
   id: 'Indonesian', indonesian: 'Indonesian',
   ms: 'Malaysian', malaysian: 'Malaysian', malay: 'Malaysian', 'ms-my': 'Malaysian', 'bahasa malaysia': 'Malaysian', 'bahasa melayu': 'Malaysian',
-  'bahasa indonesia': 'Bahasa Indonesia',
-  'bahasa gaul': 'Bahasa Gaul', 'id-gaul': 'Bahasa Gaul',
+  'bahasa indonesia': 'Indonesian',
+  'bahasa gaul': 'Indonesian', 'id-gaul': 'Indonesian',
   ja: 'Japanese', japanese: 'Japanese',
   hi: 'Hindi', hindi: 'Hindi',
   ta: 'Tamil', tamil: 'Tamil',
   it: 'Italian', italian: 'Italian',
   el: 'Greek', greek: 'Greek',
+  ru: 'Russian', russian: 'Russian',
   'en-in': 'English (Indian)', 'english (indian)': 'English (Indian)',
 };
 

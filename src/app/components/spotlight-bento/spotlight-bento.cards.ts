@@ -53,12 +53,14 @@ export const DASHBOARD_BENTO_CARDS: BentoCard[] = [
     heading: "The Lyft'd System",
     text: 'Better People. Better Businesses. Better Lives.',
     detail: 'A six-week journey of personal discovery and transformation\u2014helping you find your WHY, build HOPE, overcome limiting beliefs, and unlock your unique gifts.',
+    contactEmail: 'info@lifted-app.com',
   },
   {
     tag: 'Business System \u00b7 12 months',
     heading: 'The Increase Business System',
     text: 'Uplifting Businesses. Changing Lives.',
     detail: 'An upward growth cycle \u2014 not a one-time fix. Each stage builds on the last so your business grows stronger, clearer, and more effective.',
+    contactEmail: 'info@lifted-app.com',
   },
   {
     tag: 'Partners',

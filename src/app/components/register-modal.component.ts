@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, computed, inject, output, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {ReactiveFormsModule, FormControl, FormGroup, Validators} from '@angular/forms';
 import {MatIconModule} from '@angular/material/icon';
@@ -79,7 +79,7 @@ const TIME_ZONE_COUNTRY_CODES: Record<string, string> = {
           class="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-wait disabled:opacity-60 focus-accessible dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
         >
           <span class="flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 bg-white text-base font-black text-[#4285F4] dark:border-slate-600" aria-hidden="true">G</span>
-          {{ isSubmitting() ? 'Connecting to Google…' : 'Continue with Google' }}
+          {{ isSubmitting() ? 'Connecting to Google…' : (isLoginMode() ? 'Continue with Google' : 'Sign up with Google') }}
         </button>
 
         @if (isLoginMode()) {
@@ -353,10 +353,12 @@ export class RegisterModalComponent {
       `${country.name} ${country.code} ${country.dialCode}`.toLocaleLowerCase().includes(search)
     );
   });
+  readonly preferSignUp = input(false);
   readonly isLoginMode = signal<boolean>(true);
   readonly statusMessage = signal<string | null>(null);
   readonly isSubmitting = signal<boolean>(false);
   readonly showLoginPassword = signal(false);
+
   readonly showRegistrationPassword = signal(false);
 
   readonly loginForm = new FormGroup({
@@ -384,6 +386,9 @@ export class RegisterModalComponent {
 
   constructor() {
     this.detectCountryFromTimeZone();
+    effect(() => {
+      if (this.preferSignUp()) this.isLoginMode.set(false);
+    });
   }
 
   private detectCountryFromTimeZone(): void {

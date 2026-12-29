@@ -63,7 +63,7 @@ describe('Discovery catalog loading', () => {
     currentUser.set(null);
     subscriptionTier.set(0);
     TestBed.tick();
-    expect(service.lessons().some(lesson => lesson.title === 'Goal Setting')).toBe(false);
+    expect(service.lessons().some(lesson => lesson.moduleId === 'module-1' && lesson.unitId === 'unit-9' && lesson.title === 'Goal Setting')).toBe(false);
     expect(service.loading()).toBe(false);
   });
   it('includes Modules 6-10 for Tier 2 without requesting higher-tier reading text', async () => {

@@ -7,7 +7,7 @@ import {AppVideoService} from '../services/app-video.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (videos.activeVideo(); as video) {
-      <div class="fixed inset-0 z-[100] flex items-end justify-center bg-slate-950/80 p-0 backdrop-blur-md sm:items-center sm:p-5" role="presentation" (click)="close()">
+      <div class="fixed inset-0 z-[1300] flex items-end justify-center bg-slate-950/80 p-0 backdrop-blur-md sm:items-center sm:p-5" role="presentation" (click)="close()">
         <section class="relative w-full max-w-5xl overflow-hidden rounded-t-3xl border border-white/15 bg-slate-950/90 p-4 text-white shadow-2xl shadow-black/50 sm:rounded-3xl sm:p-6" role="dialog" aria-modal="true" aria-labelledby="app-video-modal-title" (click)="$event.stopPropagation()">
           <header class="mb-4 flex items-center justify-between gap-4">
             <div class="min-w-0">

@@ -6,6 +6,7 @@ import {UpgradeModalComponent} from './components/upgrade-modal.component';
 import {SmartSearchComponent} from './components/smart-search/smart-search.component';
 import {MentorRecordingPickerComponent} from './components/mentor-recording-picker.component';
 import {productionMentorForLabel} from './services/production-mentors';
+import {parseCourseAudioPath} from './services/course-assets';
 import {withMentorVoice} from './services/mentor-voices';
 import {BackButtonComponent} from './components/back-button.component';
 import {HomeMentorCarouselComponent} from './components/home-mentor-carousel.component';
@@ -101,8 +102,10 @@ export class App {
     if (sophie >= 0 && hannah >= 0) [mentors[sophie], mentors[hannah]] = [mentors[hannah], mentors[sophie]];
     return mentorBentoCards(mentors);
   });
-  readonly mentorRegionFilters = [...new Set(['All Mentors', 'Australia', 'Africa', 'Indonesia', 'Japan', 'India', 'China', 'Mediterranean'])];
+  readonly mentorRegionFilters = [...new Set(['All Mentors', 'Australia', 'Africa', 'Indonesia', 'Japan', 'India', 'China', 'Europe'])];
   readonly selectedRegion = signal<string>('All');
+  readonly expandedMentorId = signal<string | null>(null);
+  readonly registerPreferSignUp = signal(false);
   readonly curriculum = inject(CurriculumService);
   readonly themeService = inject(ThemeAccessibilityService);
   readonly preferences = inject(UserPreferencesService);
@@ -318,7 +321,10 @@ export class App {
   readonly faqSending = signal(false);
   readonly faqNotice = signal<string | null>(null);
   readonly dailyMessageScheduler = inject(DailyMessageSchedulerService);
-  readonly isLoggedIn = computed(() => this.firebaseService.isLoggedIn());
+  readonly isLoggedIn = computed(() => {
+    const user = this.firebaseService.currentUser();
+    return !!user && !user.isAnonymous;
+  });
 
   readonly navigation = inject(NavigationService);
   readonly isDashboard = signal(true);
@@ -384,17 +390,22 @@ export class App {
     } catch {
       const subject = encodeURIComponent("Question for Lyft'd");
       const body = encodeURIComponent(`Question:\n${question}\n\nFrom: ${contact || 'Not provided'}`);
-      window.location.href = `mailto:belyftd@gmail.com?subject=${subject}&body=${body}`;
-      this.faqNotice.set('We opened your email app with this question ready to send to belyftd@gmail.com.');
+      window.location.href = `mailto:info@lifted-app.com?subject=${subject}&body=${body}`;
+      this.faqNotice.set('We opened your email app with this question ready to send to info@lifted-app.com.');
     } finally {
       this.faqSending.set(false);
     }
   }
 
   selectTab(tab: MainTab): void {
+    if (this.isGatedTab(tab) && !this.requireSignIn(true)) return;
     const path = tab === 'daily-lyft' ? '/dashboard' : tab === 'quests' ? '/life-lessons' : '/' + tab;
     void this.router.navigateByUrl(path);
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  toggleMentorCard(mentorId: string): void {
+    this.expandedMentorId.update(current => current === mentorId ? null : mentorId);
   }
 
   focusDailyLyft(overview: CoursesOverviewComponent): void {
@@ -473,6 +484,7 @@ export class App {
       const onProfile = path === 'profile' || path === 'settings';
       if (!onProfile) this.profileReturnUrl = this.router.url.split('#')[0] || '/';
       this.showProfileModal.set(onProfile);
+      this.enforceMemberGate(path);
     };
     syncNavigation();
     this.router.events.pipe(takeUntilDestroyed()).subscribe(event => {
@@ -500,6 +512,8 @@ export class App {
       const authLoading = this.firebaseService.authLoading();
       if (typeof window === 'undefined' || authLoading || this.hasResolvedInitialAuth()) return;
       this.hasResolvedInitialAuth.set(true);
+      const path = this.router.parseUrl(this.router.url).root.children['primary']?.segments.map(segment => segment.path).join('/') ?? '';
+      this.enforceMemberGate(path);
     });
 
     effect(() => {
@@ -575,6 +589,7 @@ export class App {
     const loader = window as Window & {showAppLoader?: () => void; hideAppLoader?: () => void};
     loader.showAppLoader?.();
     this.showProfileModal.set(false);
+    this.registerPreferSignUp.set(false);
     try {
       await this.router.navigateByUrl('/dashboard', {replaceUrl: true});
     } finally {
@@ -602,10 +617,26 @@ export class App {
     this.showRegisterModal.set(true);
   }
 
-  requireSignIn(): boolean {
-    if (this.firebaseService.isLoggedIn()) return true;
+  requireSignIn(preferSignUp = false): boolean {
+    if (this.isLoggedIn()) return true;
+    this.registerPreferSignUp.set(preferSignUp);
     this.showRegisterModal.set(true);
     return false;
+  }
+
+  private isGatedTab(tab: MainTab): boolean {
+    return tab === 'courses' || tab === 'mentors' || tab === 'quests' || tab === 'your-key';
+  }
+
+  private enforceMemberGate(path: string): void {
+    if (typeof window === 'undefined' || this.firebaseService.authLoading() || !this.hasResolvedInitialAuth()) return;
+    const gated = path === 'courses' || path.startsWith('courses/') || path === 'mentors'
+      || path === 'life-lessons' || path === 'quests' || path === 'your-key' || path === 'coach-spark'
+      || path.startsWith('modules/');
+    if (!gated || this.isLoggedIn()) return;
+    this.registerPreferSignUp.set(true);
+    this.showRegisterModal.set(true);
+    if (path !== 'dashboard' && path !== '') void this.router.navigateByUrl('/dashboard', {replaceUrl: true});
   }
 
   openProfileOrSignIn(): void {
@@ -944,7 +975,7 @@ export class App {
     const allowed = new Set(productionMentorForLabel(mentorName)?.languages ?? []);
     return this.dataService.availableAudioTracks().filter(track => {
       if (track.mentorName !== mentorName || (track.language && !allowed.has(track.language)) || this.audioPlayer.unavailableTracks().has(track.id)) return false;
-      const moduleId = /^course-content\/([^/]+)\//.exec(track.audioUrl?.trim() ?? '')?.[1];
+      const moduleId = parseCourseAudioPath(track.audioUrl)?.moduleId;
       // Guests may browse the audited inventory; playback still requires sign-in.
       return !!moduleId && (!tier || canAccessModule(tier, moduleId));
     });

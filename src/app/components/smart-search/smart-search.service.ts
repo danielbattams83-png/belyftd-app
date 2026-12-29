@@ -5,7 +5,7 @@ import {AudioTrack} from '../../models/app.models';
 import {ModuleUnitDocument} from '../../models/firestore.models';
 import {FirebaseService} from '../../services/firebase.service';
 import {MentorshipDataService} from '../../services/mentorship-data.service';
-import {isProductionMentorVariant, parseMentorLabel} from '../../services/course-assets';
+import {isProductionMentorVariant, parseCourseAudioPath, parseMentorLabel} from '../../services/course-assets';
 import {PRODUCTION_MENTORS} from '../../services/production-mentors';
 
 interface MediaVariant {mentorName: string; language: string; type: 'audio' | 'video'}
@@ -34,7 +34,7 @@ const groups = [
   ['habits', 'habit', 'routine', 'consistency', 'commitment', 'discipline'],
 ];
 const stopWords = new Set('i im am a an the me my to for with in on of and or is feel feeling need want please find show something help some lesson lessons unit units about overcoming quick short listen listening hear by from can could you give bit today'.split(' '));
-const languageAliases: Record<string, string> = {english: 'English', en: 'English', chinese: 'Mandarin', mandarin: 'Mandarin', zh: 'Mandarin', cantonese: 'Cantonese', swahili: 'Swahili', kiswahili: 'Swahili', sw: 'Swahili', portuguese: 'Portuguese', hindi: 'Hindi', tamil: 'Tamil', japanese: 'Japanese', french: 'French', spanish: 'Spanish', italian: 'Italian', greek: 'Greek', malaysian: 'Malaysian', malay: 'Malaysian', ms: 'Malaysian'};
+const languageAliases: Record<string, string> = {english: 'English', en: 'English', chinese: 'Mandarin', mandarin: 'Mandarin', zh: 'Mandarin', cantonese: 'Cantonese', swahili: 'Swahili', kiswahili: 'Swahili', sw: 'Swahili', portuguese: 'Portuguese', hindi: 'Hindi', tamil: 'Tamil', japanese: 'Japanese', french: 'French', spanish: 'Spanish', italian: 'Italian', greek: 'Greek', russian: 'Russian', ru: 'Russian', malaysian: 'Malaysian', malay: 'Malaysian', ms: 'Malaysian'};
 
 /** Small, deterministic intent matcher. Queries stay local; no model/API calls. */
 export function rankDiscoveryLessons(lessons: DiscoveryLesson[], query: string): DiscoveryLesson[] {
@@ -72,9 +72,9 @@ export function rankDiscoveryLessons(lessons: DiscoveryLesson[], query: string):
 export function recordingLessons(tracks: AudioTrack[]): DiscoveryLesson[] {
   const lessons = new Map<string, DiscoveryLesson>();
   for (const track of tracks) {
-    const match = track.audioUrl?.match(/^course-content\/([^/]+)\/([^/]+)\/audio\/[^/]+$/);
-    if (!match || !track.mentorName || !track.language || !isProductionMentorVariant(`${track.mentorName} (${track.language})`)) continue;
-    const [, moduleId, unitId] = match;
+    const parsed = parseCourseAudioPath(track.audioUrl);
+    if (!parsed || !track.mentorName || !track.language || !isProductionMentorVariant(`${track.mentorName} (${track.language})`)) continue;
+    const {moduleId, unitId} = parsed;
     const key = `${moduleId}/${unitId}`;
     const lesson = lessons.get(key) ?? {moduleId, unitId, title: track.title, description: track.transcript, tags: track.moodTags, variants: []};
     lesson.variants.push({mentorName: track.mentorName, language: track.language, type: 'audio'});

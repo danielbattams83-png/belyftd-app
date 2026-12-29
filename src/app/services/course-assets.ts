@@ -36,3 +36,33 @@ export function isProductionMentorVariant(label: string): boolean {
   const mentor = productionMentorForLabel(label);
   return !!mentor && mentor.languages.includes(parseMentorLabel(label).language);
 }
+
+export interface CourseAudioPath {
+  moduleId: string;
+  unitId: string;
+  storagePath: string;
+  languageCode?: string;
+}
+
+const LEGACY_AUDIO_PATH = /^course-content\/(module-[1-9][0-9]*)\/(unit-[1-9][0-9]*)\/audio\/[^/]+\.mp3$/;
+const TIER1_AUDIO_PATH = /^audio\/modules\/module-(\d{2})\/unit-(\d{2})\/([A-Za-z0-9-]+)\.mp3$/;
+
+export function padCourseNumber(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+export function tier1AudioStoragePath(moduleNumber: number, unitNumber: number, languageCode: string): string {
+  return `audio/modules/module-${padCourseNumber(moduleNumber)}/unit-${padCourseNumber(unitNumber)}/${languageCode}.mp3`;
+}
+
+export function parseCourseAudioPath(path: string | undefined): CourseAudioPath | null {
+  const storagePath = path?.trim() ?? '';
+  const legacy = LEGACY_AUDIO_PATH.exec(storagePath);
+  if (legacy) return {moduleId: legacy[1], unitId: legacy[2], storagePath};
+  const tier1 = TIER1_AUDIO_PATH.exec(storagePath);
+  if (!tier1) return null;
+  const moduleNumber = Number(tier1[1]);
+  const unitNumber = Number(tier1[2]);
+  if (moduleNumber < 1 || moduleNumber > 5 || unitNumber < 1) return null;
+  return {moduleId: `module-${moduleNumber}`, unitId: `unit-${unitNumber}`, storagePath, languageCode: tier1[3]};
+}

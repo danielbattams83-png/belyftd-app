@@ -11,6 +11,7 @@ describe('AppVideoModalComponent', () => {
       loading: signal(false),
       errorMessage: signal(''),
       close: vi.fn(() => activeVideo.set(null)),
+      playbackRequest: signal(0),
     };
     await TestBed.configureTestingModule({
       imports: [AppVideoModalComponent],

@@ -60,7 +60,7 @@ describe('Course unit media visibility', () => {
   });
   it('shows only the verified video selector when a unit has video but no audio', async () => {
     const load = vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => undefined);
-    const {element} = await render({}, {'Sophie (chinese)': 'course-content/module-5/unit-2/video/sophie.mp4'});
+    const {element} = await render({}, {'Sophie (chinese)': 'course-content/module-6/unit-2/video/sophie.mp4'}, 3, 'Clean reading content', 'module-6');
     expect(element.querySelector('video')?.controls).toBe(true);
     expect(element.textContent).toContain('Sophie - Mandarin');
     expect(element.querySelector('[aria-label="Mentor audio player"]')).toBeNull();

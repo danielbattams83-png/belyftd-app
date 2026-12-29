@@ -302,26 +302,46 @@ export class FirebaseService {
     const path = storagePath.startsWith(bucketUriPrefix)
       ? storagePath.slice(bucketUriPrefix.length)
       : storagePath;
-    const [root, moduleId, unitId, mediaType, fileName, ...extraSegments] = path.split('/');
-    const extensionSeparator = fileName?.lastIndexOf('.') ?? -1;
-    if (
-      root !== 'course-content' ||
-      !moduleId ||
-      !unitId ||
-      !fileName ||
-      extraSegments.length > 0 ||
-      (mediaType !== 'audio' && mediaType !== 'video') ||
-      extensionSeparator < 1
-    ) {
-      throw new Error('Tiered course media must use the configured course-content Storage path.');
+    const tier1 = /^audio\/modules\/module-(\d{2})\/unit-(\d{2})\/([A-Za-z0-9-]+)\.mp3$/.exec(path);
+    let moduleId = '';
+    let unitId = '';
+    let mediaType: CourseMediaType | '' = '';
+    let normalizedPath = '';
+    if (tier1) {
+      const moduleNumber = Number(tier1[1]);
+      const unitNumber = Number(tier1[2]);
+      if (moduleNumber < 1 || moduleNumber > 5 || unitNumber < 1) {
+        throw new Error('Tiered course media must use a live Tier 1 audio path.');
+      }
+      moduleId = `module-${moduleNumber}`;
+      unitId = `unit-${unitNumber}`;
+      mediaType = 'audio';
+      normalizedPath = path;
+    } else {
+      const [root, legacyModuleId, legacyUnitId, legacyMediaType, fileName, ...extraSegments] = path.split('/');
+      const extensionSeparator = fileName?.lastIndexOf('.') ?? -1;
+      if (
+        root !== 'course-content' ||
+        !legacyModuleId ||
+        !legacyUnitId ||
+        !fileName ||
+        extraSegments.length > 0 ||
+        (legacyMediaType !== 'audio' && legacyMediaType !== 'video') ||
+        extensionSeparator < 1
+      ) {
+        throw new Error('Tiered course media must use the configured course-content Storage path.');
+      }
+      moduleId = legacyModuleId;
+      unitId = legacyUnitId;
+      mediaType = legacyMediaType;
+      normalizedPath = buildCourseMediaStoragePath(
+        moduleId,
+        unitId,
+        mediaType,
+        fileName.slice(0, extensionSeparator),
+        fileName.slice(extensionSeparator + 1)
+      );
     }
-    const normalizedPath = buildCourseMediaStoragePath(
-      moduleId,
-      unitId,
-      mediaType,
-      fileName.slice(0, extensionSeparator),
-      fileName.slice(extensionSeparator + 1)
-    );
     const user = this.currentUser();
     if (!user) throw new Error('Sign in before requesting course media.');
     const getSignedUrl = httpsCallable<

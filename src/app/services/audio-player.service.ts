@@ -1,5 +1,6 @@
 import {canAccessModule} from './tier.service';
 import {FirebaseService} from './firebase.service';
+import {parseCourseAudioPath} from './course-assets';
 import {Injectable, signal, computed, inject, effect} from '@angular/core';
 import {AudioTrack} from '../models/app.models';
 
@@ -21,7 +22,7 @@ export class AudioPlayerService {
     const path = track.audioUrl?.trim();
     if (!path || this.unavailableTracks().has(track.id)) return false;
     if (path.startsWith('blob:')) return true;
-    const moduleId = /^course-content\/(module-[1-9][0-9]*)\/[^/]+\/audio\/[^/]+\.mp3$/.exec(path)?.[1];
+    const moduleId = parseCourseAudioPath(path)?.moduleId;
     return !!moduleId && canAccessModule(this.firebaseService.subscriptionTier(), moduleId);
   }
 
@@ -128,7 +129,7 @@ export class AudioPlayerService {
       this.audioElem.addEventListener('error', () => {
         if (!this.audioElem?.getAttribute('src') || !this.activeTrack()) return;
         const track = this.activeTrack();
-        if (track?.audioUrl?.startsWith('course-content/') && !this.retried && Date.now() - this.resolvedAt > 9 * 60 * 1000) {
+        if (track && parseCourseAudioPath(track.audioUrl) && !this.retried && Date.now() - this.resolvedAt > 9 * 60 * 1000) {
           this.retried = true;
           void this.playTrack(track, this.currentTime(), true);
           return;
@@ -249,7 +250,7 @@ export class AudioPlayerService {
     const track = this.activeTrack();
     if (!track) return;
     if (this.errorMessage() || !this.audioElem?.getAttribute('src') ||
-        (track.audioUrl?.startsWith('course-content/') && Date.now() - this.resolvedAt > 9 * 60 * 1000)) {
+        (parseCourseAudioPath(track.audioUrl) && Date.now() - this.resolvedAt > 9 * 60 * 1000)) {
       void this.playTrack(track, this.currentTime());
       return;
     }

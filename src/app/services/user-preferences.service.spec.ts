@@ -14,9 +14,10 @@ describe('UserPreferencesService profile preferences', () => {
     TestBed.configureTestingModule({providers: [{provide: FirebaseService, useValue: {userProfile: profile, savePreferenceFields}}]});
   });
 
-  it('offers the 15 course languages and persists primary, secondary, and birthday choices', async () => {
+  it('offers the 16 course languages and persists primary, secondary, and birthday choices', async () => {
     const preferences = TestBed.inject(UserPreferencesService);
-    expect(APP_LANGUAGES).toHaveLength(15);
+    expect(APP_LANGUAGES).toHaveLength(16);
+    expect(APP_LANGUAGES.some(language => language.code === 'ru' && language.name === 'Russian')).toBe(true);
     expect(preferences.primaryLanguageCode()).toBe('');
     expect(preferences.primaryLanguageChosen()).toBe(false);
     await preferences.setPrimaryLanguage('sw');
@@ -24,6 +25,10 @@ describe('UserPreferencesService profile preferences', () => {
     expect(preferences.primaryLanguageCode()).toBe('sw');
     await preferences.setPrimaryLanguage('Indonesian');
     await preferences.setSecondaryLanguage('ms-MY');
+    await preferences.setPrimaryLanguage('ru');
+    expect(preferences.primaryLanguage()).toBe('Russian');
+    expect(preferences.primaryLanguageCode()).toBe('ru');
+    await preferences.setPrimaryLanguage('Indonesian');
     await preferences.setBirthday(7, 12);
     expect(preferences.primaryLanguage()).toBe('Indonesian');
     expect(preferences.secondaryLanguage()).toBe('Malay');
