@@ -444,6 +444,12 @@
   mat-icon { width: 14px; height: 14px; font-size: 14px; }
 }
 .unit-preview-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  min-height: 3lh;
   margin: 0 0 1rem;
   font-size: .875rem;
   line-height: 1.45;

@@ -79,9 +79,7 @@
                     <span class="audio-badge"><mat-icon aria-hidden="true">headphones</mat-icon>Mentor audio</span>
                   }
                 </div>
-                <p class="unit-preview-text">
-                  {{ unit.description || 'No matter what we may think of ourselves, there is something unique and different about each of us. Discover your custom growth journey.' }}
-                </p>
+                <p class="unit-preview-text">{{ unitPreview(module.id, unit) }}</p>
                 <div class="unit-actions">
                   <button
                     type="button"

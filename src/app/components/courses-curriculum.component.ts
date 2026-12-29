@@ -1,9 +1,14 @@
 import {ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, input, NgZone, output, signal, untracked, viewChild} from '@angular/core';
 import {MatIconModule} from '@angular/material/icon';
 import {CurriculumService} from '../services/curriculum.service';
+import {FirebaseService} from '../services/firebase.service';
+import {UserPreferencesService} from '../services/user-preferences.service';
+import {courseReadingLanguageForLabel} from '../services/course-reading-languages';
+import {readingExcerpt, unitTitlePreview} from '../services/reading-content';
 import {CourseUnitComponent} from './course-unit.component';
 import {CurriculumMentorHubComponent, CurriculumMentorAudio} from './curriculum-mentor-hub.component';
 import {AudioTrack} from '../models/app.models';
+import type {CurriculumUnit} from '../models/curriculum.model';
 
 const RING_RADIUS = 17;
 const INITIAL_SYNC_MS = 120;
@@ -20,6 +25,11 @@ const WHEEL_COOLDOWN_MS = 420;
 })
 export class CoursesCurriculumComponent {
   readonly curriculum = inject(CurriculumService);
+  private readonly firebase = inject(FirebaseService);
+  private readonly preferences = inject(UserPreferencesService);
+  private readonly previewCache = new Map<string, string>();
+  private readonly loadedPreviews = signal<Record<string, string>>({});
+  readonly readingLanguage = computed(() => courseReadingLanguageForLabel(this.preferences.primaryLanguage())?.code ?? 'en');
   readonly filter = input<'all' | 'completed' | 'in-progress'>('all');
   readonly filterChange = output<'all' | 'completed' | 'in-progress'>();
   readonly mentorAudio = input<CurriculumMentorAudio[]>([]);
@@ -78,6 +88,13 @@ export class CoursesCurriculumComponent {
     inject(DestroyRef).onDestroy(() => {
       if (this.rafId) cancelAnimationFrame(this.rafId);
       clearTimeout(this.programmaticTimer);
+    });
+
+    effect(() => {
+      const module = this.activeModule();
+      const language = this.readingLanguage();
+      if (!module || !this.curriculum.canAccess(module.id)) return;
+      untracked(() => { void this.loadModulePreviews(module.id, module.units, language); });
     });
 
     // The track lives inside an @if, so attach to it whenever the viewChild resolves rather than in ngAfterViewInit.
@@ -208,6 +225,37 @@ export class CoursesCurriculumComponent {
 
   unitNumber(id: string): string {
     return id.split('-')[1];
+  }
+
+  unitPreview(moduleId: string, unit: CurriculumUnit): string {
+    const cached = this.loadedPreviews()[this.previewKey(moduleId, unit.id, this.readingLanguage())];
+    if (cached) return cached;
+    if (unit.description?.trim()) return unit.description.trim();
+    return unitTitlePreview(unit.title);
+  }
+
+  private previewKey(moduleId: string, unitId: string, language: string): string {
+    return `${moduleId}/${unitId}/${language}`;
+  }
+
+  private publishPreview(key: string, excerpt: string): void {
+    this.loadedPreviews.update(current => current[key] === excerpt ? current : {...current, [key]: excerpt});
+  }
+
+  private async loadModulePreviews(moduleId: string, units: readonly CurriculumUnit[], language: string): Promise<void> {
+    await Promise.all(units.map(async unit => {
+      const key = this.previewKey(moduleId, unit.id, language);
+      const cached = this.previewCache.get(key);
+      if (cached) { this.publishPreview(key, cached); return; }
+      if (language === 'en' && unit.description?.trim()) return;
+      try {
+        const reading = await this.firebase.getCourseReadingTranslation(moduleId, unit.id, language);
+        const excerpt = readingExcerpt(reading.content, reading.title || unit.title, this.unitNumber(unit.id), 160);
+        if (!excerpt) return;
+        this.previewCache.set(key, excerpt);
+        this.publishPreview(key, excerpt);
+      } catch { /* Keep the catalog description or unique title fallback. */ }
+    }));
   }
 
   private get scrollBehavior(): ScrollBehavior {

@@ -30,7 +30,7 @@ const REGIONAL_MENTORS: MentorSeed[] = [
   {id: 'elena', name: 'Elena', region: 'Europe', languages: mentorLanguages('elena'), title: 'Empathy & Connection',
     bio: 'Focuses on emotional intelligence, healthy boundaries, and meaningful relationships.'},
   {id: 'alexei', name: 'Alexei', region: 'Europe', languages: mentorLanguages('alexei'), title: 'Clarity & Resilience',
-    bio: 'Alexei brings a calm, grounded voice to personal growth, guiding Russian-speaking learners to step off autopilot and build lasting habits. With a focus on clear thinking, purpose, and quiet resilience, he helps turn honest reflection into steady daily progress.'},
+    bio: 'Guides Russian-speaking learners toward clear thinking, purposeful habits, and quiet resilience.'},
 ];
 
 // Verified against the production bucket and local mentor image folders on 2026-10-21.

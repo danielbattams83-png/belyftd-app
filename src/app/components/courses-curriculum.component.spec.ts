@@ -5,6 +5,7 @@ import {CoursesCurriculumComponent} from './courses-curriculum.component';
 import {FirebaseService} from '../services/firebase.service';
 import {TierService} from '../services/tier.service';
 import {CurriculumService} from '../services/curriculum.service';
+import {UserPreferencesService} from '../services/user-preferences.service';
 
 const unit = (id: string, hasMedia = false) => ({id, title: `Lesson ${id}`, hasText: true, hasMedia});
 const modules = [
@@ -22,6 +23,10 @@ describe('module selector and unit drawer', () => {
     const firebase = {
       subscriptionTier: signal(tier), userProfile: signal({completedCourses: completed}),
       getModuleCatalog: vi.fn().mockResolvedValue(modules), recordCourseCompletion: vi.fn(async () => undefined),
+      getCourseReadingTranslation: vi.fn(async (_moduleId: string, unitId: string) => ({
+        content: `Preview body for ${unitId} starts here with a distinct lesson excerpt.`,
+        title: unitId, languageCode: 'en',
+      })),
     };
     TestBed.configureTestingModule({imports: [CoursesCurriculumComponent], providers: [
       provideRouter([]), {provide: FirebaseService, useValue: firebase},
@@ -42,6 +47,29 @@ describe('module selector and unit drawer', () => {
     expect(element.textContent).toContain('Read Unit');
     expect(element.textContent).toContain('Read & Listen');
     expect(component.activeModuleId()).toBe('module-1');
+  });
+
+  it('shows a distinct preview on each unit card and reuses cached excerpts', async () => {
+    const {fixture, element, firebase, component} = await setup();
+    TestBed.inject(UserPreferencesService).primaryLanguage.set('Russian');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const first = Array.from(element.querySelectorAll('.unit-preview-text'), node => node.textContent?.trim());
+    expect(first.every(Boolean)).toBe(true);
+    expect(new Set(first).size).toBe(first.length);
+    expect(first.join(' ')).not.toContain('Discover your custom growth journey.');
+    const calls = firebase.getCourseReadingTranslation.mock.calls.length;
+    expect(calls).toBeGreaterThan(0);
+    component.selectModule('module-2');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    component.selectModule('module-1');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(firebase.getCourseReadingTranslation.mock.calls.length).toBe(calls + 1);
   });
 
   it('renders every unit open with stack indices and no accordion controls', async () => {

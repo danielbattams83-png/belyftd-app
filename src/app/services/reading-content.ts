@@ -62,3 +62,58 @@ export function renderReadingMarkdown(markdown: string | null | undefined): stri
   flushParagraph(); closeList();
   return html.join('\n');
 }
+
+const UNIT_HEADING = /^(?:unit|lesson|урок)\s+(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|первый|второй|третий|четв[её]ртый|пятый|шестой|седьмой|восьмой|девятый|десятый)(?=\s|[:.\-–—]|$)[:.\-–—]?\s*/i;
+
+const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const normalizeHeading = (value: string): string =>
+  cleanUnitDisplayTitle(value).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+const stripTitlePrefix = (line: string, unitTitle: string): string => {
+  const title = unitTitle.trim();
+  if (!title) return line;
+  return line.replace(new RegExp(`^${escapeRegExp(title)}(?:\\s*[:.\\-–—]\\s*|\\s*$)`, 'i'), '').trim();
+};
+
+/** Drop a leading unit number or title so a card preview starts in the lesson body. */
+export function stripLeadingUnitHeading(text: string, unitTitle: string, unitNumber?: string): string {
+  const lines = text.replace(/\r\n?/g, '\n').split('\n');
+  const titleKey = normalizeHeading(unitTitle);
+  const numberPattern = unitNumber ? new RegExp(`^(?:unit|lesson|урок)\\s+0*${escapeRegExp(unitNumber.replace(/^0+/, '') || unitNumber)}(?=\\s|[:.\\-–—]|$)`, 'i') : null;
+  while (lines.length) {
+    const line = lines[0].trim();
+    if (!line) { lines.shift(); continue; }
+    const withoutUnit = line.replace(UNIT_HEADING, '').trim();
+    const hadUnitHeading = withoutUnit !== line || Boolean(numberPattern?.test(line));
+    const candidate = hadUnitHeading ? withoutUnit : line;
+    const candidateKey = normalizeHeading(candidate);
+    if (hadUnitHeading || (titleKey && candidateKey === titleKey)) {
+      const remainder = stripTitlePrefix(candidate, unitTitle);
+      const laterBody = lines.slice(1).some(entry => entry.trim());
+      if (hadUnitHeading && laterBody) { lines.shift(); continue; }
+      if (remainder && normalizeHeading(remainder) !== titleKey) lines[0] = remainder;
+      else lines.shift();
+      continue;
+    }
+    const titled = stripTitlePrefix(line, unitTitle);
+    if (titled !== line && titled) { lines[0] = titled; continue; }
+    break;
+  }
+  return lines.join('\n').trim();
+}
+
+/** Clean ~max character excerpt from reading text, starting after any unit heading. */
+export function readingExcerpt(text: string | null | undefined, unitTitle: string, unitNumber?: string, max = 160): string {
+  const body = stripLeadingUnitHeading(cleanContent(text), unitTitle, unitNumber).replace(/\s+/g, ' ').trim();
+  if (!body) return '';
+  if (body.length <= max) return body;
+  const sliced = body.slice(0, Math.max(1, max - 1));
+  const cut = sliced.lastIndexOf(' ');
+  return `${(cut >= Math.floor(max * 0.6) ? sliced.slice(0, cut) : sliced).trimEnd()}…`;
+}
+
+/** Unique fallback when a unit has no description or readable excerpt yet. */
+export function unitTitlePreview(title: string): string {
+  return title.trim();
+}

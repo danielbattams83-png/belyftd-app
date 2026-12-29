@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {cleanContent, cleanUnitDisplayTitle, renderReadingMarkdown} from './reading-content';
+import {cleanContent, cleanUnitDisplayTitle, readingExcerpt, renderReadingMarkdown, stripLeadingUnitHeading} from './reading-content';
 
 describe('reading text sanitizer', () => {
   it('strips localized page-count suffixes from unit display titles', () => {
@@ -41,5 +41,15 @@ describe('reading text sanitizer', () => {
   it('renders only web links from markdown link syntax', () => {
     expect(renderReadingMarkdown('[read](https://example.org/path)')).toContain('<a href="https://example.org/path" target="_blank" rel="noopener noreferrer">read</a>');
     expect(renderReadingMarkdown('[unsafe](javascript:alert(1))')).not.toContain('<a ');
+  });
+  it('strips a leading unit heading so the excerpt starts in the body', () => {
+    expect(stripLeadingUnitHeading('Unit one: Mindset.\n\nYour mindset is the invisible force.', 'Mindset', '1'))
+      .toBe('Your mindset is the invisible force.');
+    expect(stripLeadingUnitHeading('Урок первый: Твоё «зачем».\n\nЧто бы мы ни думали о себе.', 'Why?', '1'))
+      .toBe('Что бы мы ни думали о себе.');
+    expect(stripLeadingUnitHeading('Unit two: As a Man Thinks. Proverbs twenty-three, verse seven.', 'As a Man Thinks', '2'))
+      .toBe('Proverbs twenty-three, verse seven.');
+    expect(readingExcerpt('Unit 1: Why?\n\nNo matter what we may think of ourselves there is something unique and different about each of us.', 'Why?', '1', 80))
+      .toMatch(/^No matter what we may think/);
   });
 });

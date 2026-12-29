@@ -6,12 +6,27 @@ import {CurriculumModule, CurriculumUnit, sortCurriculum} from '../models/curric
 import {FirebaseService} from './firebase.service';
 import {TierService, canAccessModule} from './tier.service';
 
+const SNAPSHOT_DESCRIPTIONS = new Map(
+  (catalogSnapshot as CurriculumModule[]).flatMap(module =>
+    module.units.flatMap(unit => unit.description ? [[`${module.id}/${unit.id}`, unit.description] as const] : [])),
+);
+
+function withSnapshotDescriptions(modules: CurriculumModule[]): CurriculumModule[] {
+  return modules.map(module => ({
+    ...module,
+    units: module.units.map(unit => unit.description ? unit : {
+      ...unit,
+      description: SNAPSHOT_DESCRIPTIONS.get(`${module.id}/${unit.id}`),
+    }),
+  }));
+}
+
 @Injectable({providedIn: 'root'})
 export class CurriculumService {
   readonly firebase = inject(FirebaseService);
   private readonly tiers = inject(TierService);
   private readonly router = inject(Router);
-  readonly modules = signal<CurriculumModule[]>(sortCurriculum(catalogSnapshot));
+  readonly modules = signal<CurriculumModule[]>(withSnapshotDescriptions(sortCurriculum(catalogSnapshot)));
   readonly loading = signal(true);
   readonly usingSnapshot = signal(false);
   readonly courseModuleCount = computed(() => this.modules().filter(module => !module.supplemental).length);
@@ -24,7 +39,7 @@ export class CurriculumService {
   async load(): Promise<void> {
     try {
       const modules = await this.firebase.getModuleCatalog();
-      if (modules.length) this.modules.set(sortCurriculum(modules));
+      if (modules.length) this.modules.set(withSnapshotDescriptions(sortCurriculum(modules)));
       else this.usingSnapshot.set(true);
     } catch { this.usingSnapshot.set(true); }
     finally { this.loading.set(false); }

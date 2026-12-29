@@ -156,8 +156,12 @@
   color: #ffffff;
 }
 
-.mentor-text,
-.mentor-detail {
+.mentor-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
   margin: 0 0 14px;
   font-size: 14px;
   line-height: 1.45;
