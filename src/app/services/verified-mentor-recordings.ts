@@ -20,7 +20,7 @@ const TIER1_VOICES: readonly Tier1Voice[] = [
   {languageCode: 'pt-BR', language: 'Portuguese', mentorName: 'Omari'},
   {languageCode: 'pcm', language: 'Nigerian Pidgin', mentorName: 'Amara'},
   {languageCode: 'id', language: 'Indonesian', mentorName: 'Budi'},
-  {languageCode: 'ms-MY', language: 'Malaysian', mentorName: 'Budi'},
+  {languageCode: 'ms-MY', language: 'Malay', mentorName: 'Budi'},
   {languageCode: 'ja', language: 'Japanese', mentorName: 'Kenji'},
   {languageCode: 'ja', language: 'Japanese', mentorName: 'Aoi'},
   {languageCode: 'hi', language: 'Hindi', mentorName: 'Vikram'},

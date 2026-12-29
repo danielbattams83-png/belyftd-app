@@ -1,4 +1,4 @@
-import {MENTOR_VOICES} from './mentor-voices';
+import {TIER1_LANGUAGE_MENTORS} from './mentor-voices';
 
 export interface CourseReadingLanguage {
   code: string;
@@ -47,8 +47,8 @@ export function courseReadingLanguageForLabel(label: string): CourseReadingLangu
 
 export function mentorReadingLanguages(mentorIds: readonly string[], preferredCodes: readonly string[] = []): CourseReadingLanguage[] {
   const mentors = new Set(mentorIds.map(id => id.toLowerCase()));
-  const voices = MENTOR_VOICES.filter(voice => !mentors.size || mentors.has(voice.mentorId));
-  const available = new Set(voices.map(voice => courseReadingLanguageForLabel(voice.language)?.code).filter((code): code is string => !!code));
+  const voices = TIER1_LANGUAGE_MENTORS.filter(voice => !mentors.size || mentors.has(voice.mentorId));
+  const available = new Set(voices.map(voice => voice.code));
   const languages = COURSE_READING_LANGUAGES.filter(language => available.has(language.code));
   if (!preferredCodes.length) return languages;
   const preferred = preferredCodes

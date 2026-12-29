@@ -10,25 +10,25 @@ const track = (mentor: string, language: string, unit: number, module = 2): Audi
 
 describe('mentor unit defaults', () => {
   it('requires the correct complete language pair, ignoring whitespace', () => {
-    expect(hasDualLanguageAudio({en: 'english', sw: 'swahili'}, 'omari')).toBe(true);
-    expect(hasDualLanguageAudio({zh: 'mandarin', yue: 'cantonese'}, 'sophie')).toBe(true);
-    expect(hasDualLanguageAudio({yue: 'cantonese'}, 'sophie')).toBe(false);
+    expect(hasDualLanguageAudio({pt: 'portuguese', sw: 'swahili'}, 'omari')).toBe(true);
+    expect(hasDualLanguageAudio({yue: 'cantonese'}, 'sophie')).toBe(true);
+    expect(hasDualLanguageAudio({zh: 'mandarin'}, 'sophie')).toBe(false);
     expect(hasDualLanguageAudio({en: 'english', zh: 'mandarin'}, 'sophie')).toBe(false);
-    expect(hasDualLanguageAudio({en: 'english', sw: '  '}, 'omari')).toBe(false);
+    expect(hasDualLanguageAudio({pt: 'portuguese', sw: '  '}, 'omari')).toBe(false);
     expect(hasDualLanguageAudio({en: 'english', sw: 'swahili'}, 'sophie')).toBe(false);
     expect(hasDualLanguageAudio(undefined, 'sophie')).toBe(false);
   });
   it('prefers dual language units over earlier partial units and supports language codes', () => {
-    const tracks = [track('Omari', 'en', 1), track('Omari', 'sw', 2), track('Omari', 'en', 2)];
+    const tracks = [track('Omari', 'Portuguese', 1), track('Omari', 'Swahili', 2), track('Omari', 'Portuguese', 2)];
     expect(getDefaultUnitForMentor('omari', tracks)?.unitId).toBe('unit-2');
-    expect(getDefaultUnitForMentor('sophie', [track('Sophie', 'Mandarin', 1), track('Sophie', 'Cantonese', 3), track('Sophie', 'Mandarin', 3)])?.unitId).toBe('unit-3');
+    expect(getDefaultUnitForMentor('sophie', [track('Sophie', 'Cantonese', 3)])?.unitId).toBe('unit-3');
   });
   it('never combines languages from different modules, units, or mentors', () => {
-    const tracks = [track('Omari', 'en', 1), track('Omari', 'sw', 2), track('Sophie', 'sw', 1), track('Omari', 'sw', 1, 5)];
-    expect(getDefaultUnitForMentor('omari', tracks)?.audioTracks).toEqual({en: tracks[0].audioUrl});
+    const tracks = [track('Omari', 'Portuguese', 1), track('Omari', 'Swahili', 2), track('Sophie', 'Swahili', 1), track('Omari', 'Swahili', 1, 5)];
+    expect(getDefaultUnitForMentor('omari', tracks)?.audioTracks).toEqual({pt: tracks[0].audioUrl});
   });
   it('falls back to the first valid single-language unit and skips invalid paths', () => {
-    const tracks = [{...track('Omari', 'en', 1), audioUrl: '  '}, {...track('Omari', 'sw', 2), audioUrl: 'javascript:invalid'}, track('Omari', 'sw', 10), track('Omari', 'en', 3)];
+    const tracks = [{...track('Omari', 'Portuguese', 1), audioUrl: '  '}, {...track('Omari', 'Swahili', 2), audioUrl: 'javascript:invalid'}, track('Omari', 'Swahili', 10), track('Omari', 'Portuguese', 3)];
     expect(getDefaultUnitForMentor('omari', tracks)?.unitId).toBe('unit-3');
     expect(getDefaultUnitForMentor('omari', [])).toBeUndefined();
   });
@@ -39,6 +39,6 @@ describe('mentor unit defaults', () => {
     expect(hasDualLanguageAudio(omari?.audioTracks, 'omari')).toBe(true);
     const sophie = getDefaultUnitForMentor('sophie', VERIFIED_MENTOR_RECORDINGS);
     expect(sophie?.audioTracks['yue']).toBeTruthy();
-    expect(hasDualLanguageAudio(sophie?.audioTracks, 'sophie')).toBe(false);
+    expect(hasDualLanguageAudio(sophie?.audioTracks, 'sophie')).toBe(true);
   });
 });

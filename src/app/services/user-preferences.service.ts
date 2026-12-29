@@ -133,7 +133,12 @@ export class UserPreferencesService {
   readonly dailyMessageQuota = 1;
   readonly dailyMessagesUsedToday = computed(() => this.dailyMessageReads().includes(localDateKey()) ? 1 : 0);
   readonly dailyMessagesRead = this.dailyMessagesUsedToday;
-  readonly primaryLanguageCode = computed(() => this.primaryLanguageChosen() ? (this.languages.find(language => language.name === this.primaryLanguage())?.code ?? '') : '');
+  readonly primaryLanguageCode = computed(() => {
+    const profileLanguage = this.firebase.userProfile()?.preferredLanguage;
+    if (!this.primaryLanguageChosen() && !profileLanguage) return '';
+    const name = this.primaryLanguageChosen() ? this.primaryLanguage() : knownLanguage(profileLanguage);
+    return this.languages.find(language => language.name === name)?.code ?? '';
+  });
   readonly secondaryLanguageCode = computed(() => this.languages.find(language => language.name === this.secondaryLanguage())?.code ?? '');
 
   readonly dailyMessageStreak = computed(() => {

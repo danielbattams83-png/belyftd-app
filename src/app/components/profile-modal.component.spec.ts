@@ -20,7 +20,7 @@ describe('ProfileModalComponent close behavior', () => {
       {provide: ThemeAccessibilityService, useValue: {theme: signal('light'), highContrast: signal(false), fontSize: signal('normal'), saveFeedback: signal(''), toggleTheme: vi.fn(), toggleHighContrast: vi.fn(), setFontSize: vi.fn(), announce: vi.fn()}},
       {provide: DailyMessageSchedulerService, useValue: {notificationsEnabled: signal(false), notificationStatus: signal(null), saving: signal(false), toggleNotifications: vi.fn()}},
       {provide: CurriculumService, useValue: {modules: signal([]), isCompleted: vi.fn(() => false)}},
-      {provide: UserPreferencesService, useValue: {languages: APP_LANGUAGES, primaryLanguage: signal('English'), primaryLanguageCode: signal(''), primaryLanguageChosen: signal(false), secondaryLanguageCode: signal(''), saveFeedback: signal(''), saving: signal(false), lifeLessonsViewed: signal(0), lifeLessonsCompleted: signal(0), dailyMessagesUsedToday: signal(0), dailyMessageQuota: 1, birthdayDay: signal(null), birthdayMonth: signal(null), birthdayDayOptions: () => [], months: [], setPrimaryLanguage: vi.fn(), setSecondaryLanguage: vi.fn(), setBirthday: vi.fn(), hydrateFromProfile: vi.fn(), saveCurrentPreferences: vi.fn()}},
+      {provide: UserPreferencesService, useValue: {languages: APP_LANGUAGES, primaryLanguage: signal('Russian'), primaryLanguageCode: signal('ru'), primaryLanguageChosen: signal(true), secondaryLanguage: signal('Cantonese'), secondaryLanguageCode: signal('yue-HK'), saveFeedback: signal(''), saving: signal(false), lifeLessonsViewed: signal(0), lifeLessonsCompleted: signal(0), dailyMessagesUsedToday: signal(0), dailyMessageQuota: 1, birthdayDay: signal(3), birthdayMonth: signal(4), birthdayDayOptions: () => [1, 2, 3, 4], months: [{value: 4, label: 'April', days: 30}], setPrimaryLanguage: vi.fn(), setSecondaryLanguage: vi.fn(), setBirthday: vi.fn(), hydrateFromProfile: vi.fn(), saveCurrentPreferences: vi.fn()}},
     ],
   }));
 
@@ -44,6 +44,24 @@ describe('ProfileModalComponent close behavior', () => {
     expect(Array.from(primary.options).slice(1).map(option => option.value)).toEqual(expectedCodes);
     expect(Array.from(secondary.options).slice(1).map(option => option.value)).toEqual(expectedCodes);
     expect(Array.from(primary.options).some(option => option.text.includes('[object Object]'))).toBe(false);
-    expect(secondary.disabled).toBe(true);
+    expect(secondary.disabled).toBe(false);
+  });
+
+  it('shows saved language and birthday values in the Settings selects after reopen', () => {
+    const first = TestBed.createComponent(ProfileModalComponent);
+    first.detectChanges();
+    first.destroy();
+    const second = TestBed.createComponent(ProfileModalComponent);
+    second.detectChanges();
+    const primary = second.nativeElement.querySelector('#profile-language') as HTMLSelectElement;
+    const secondary = second.nativeElement.querySelector('#profile-language-secondary') as HTMLSelectElement;
+    const month = second.nativeElement.querySelector('#profile-birthday-month') as HTMLSelectElement;
+    const day = second.nativeElement.querySelector('#profile-birthday-day') as HTMLSelectElement;
+    expect(primary.value).toBe('ru');
+    expect(primary.selectedOptions[0]?.textContent).toContain('Russian');
+    expect(secondary.value).toBe('yue-HK');
+    expect(secondary.selectedOptions[0]?.textContent).toContain('Cantonese');
+    expect(month.value).toBe('4');
+    expect(day.value).toBe('3');
   });
 });

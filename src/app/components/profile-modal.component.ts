@@ -169,18 +169,18 @@ import {AppVideoService} from '../services/app-video.service';
           <div class="space-y-3">
             <label class="block text-xs font-bold text-slate-900 dark:text-slate-100" for="profile-language">Choose language</label>
             <select id="profile-language" [value]="preferences.primaryLanguageCode()" (change)="preferences.setPrimaryLanguage(readValue($event))" class="border border-slate-300 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
-              <option value="">Choose a language</option>
+              <option value="" [selected]="!preferences.primaryLanguageCode()">Choose a language</option>
               @for (language of preferences.languages; track language.name) {
-                <option [value]="language.code">{{ language.name }}</option>
+                <option [value]="language.code" [selected]="language.code === preferences.primaryLanguageCode()">{{ language.name }}</option>
               }
             </select>
             <p class="text-[0.6875rem] leading-relaxed text-slate-500 dark:text-slate-400">Lesson captions follow this language, and use English when that track is not available yet.</p>
 
             <label class="block text-xs font-bold text-slate-900 dark:text-slate-100" for="profile-language-secondary">2nd language <span class="font-medium text-slate-500">(optional)</span></label>
             <select id="profile-language-secondary" [value]="preferences.secondaryLanguageCode()" (change)="preferences.setSecondaryLanguage(readValue($event))" [disabled]="!preferences.primaryLanguageChosen()" class="border border-slate-300 bg-white px-3 text-sm text-slate-900 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
-              <option value="">None</option>
+              <option value="" [selected]="!preferences.secondaryLanguageCode()">None</option>
               @for (language of preferences.languages; track language.name) {
-                <option [value]="language.code" [disabled]="language.name === preferences.primaryLanguage()">{{ language.name }}</option>
+                <option [value]="language.code" [selected]="language.code === preferences.secondaryLanguageCode()" [disabled]="language.name === preferences.primaryLanguage()">{{ language.name }}</option>
               }
             </select>
             @if (preferences.saveFeedback()) { <p class="text-xs text-slate-500 dark:text-slate-300" aria-live="polite">{{ preferences.saveFeedback() }}</p> }
@@ -194,15 +194,15 @@ import {AppVideoService} from '../services/app-video.service';
             <p class="text-[0.6875rem] leading-relaxed text-slate-500 dark:text-slate-400">Add a month and day if you would like a birthday message. No year is stored, and no extra sign-in permission is required.</p>
             <div class="grid grid-cols-2 gap-2">
               <select id="profile-birthday-month" aria-label="Birthday month" [value]="preferences.birthdayMonth() ?? ''" (change)="onBirthdayMonth($event)" class="border border-slate-300 bg-white px-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
-                <option value="">Month</option>
+                <option value="" [selected]="!preferences.birthdayMonth()">Month</option>
                 @for (month of preferences.months; track month.value) {
-                  <option [value]="month.value">{{ month.label }}</option>
+                  <option [value]="month.value" [selected]="month.value === preferences.birthdayMonth()">{{ month.label }}</option>
                 }
               </select>
               <select id="profile-birthday-day" aria-label="Birthday day" [value]="preferences.birthdayDay() ?? ''" (change)="onBirthdayDay($event)" [disabled]="!preferences.birthdayMonth()" class="border border-slate-300 bg-white px-3 text-sm text-slate-900 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
-                <option value="">Day</option>
+                <option value="" [selected]="!preferences.birthdayDay()">Day</option>
                 @for (day of preferences.birthdayDayOptions(); track day) {
-                  <option [value]="day">{{ day }}</option>
+                  <option [value]="day" [selected]="day === preferences.birthdayDay()">{{ day }}</option>
                 }
               </select>
             </div>

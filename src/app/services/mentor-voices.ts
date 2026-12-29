@@ -12,36 +12,51 @@ export interface MentorVoice {
  * Roster voice map. `languageCode` is the BCP-47 tag sent to ElevenLabs.
  * `voiceId` is the voice the generator must use for that mentor and language.
  */
+/** Canonical Tier 1 language → primary mentor. Aoi is an optional Japanese co-host and is not listed here. */
+export const TIER1_LANGUAGE_MENTORS: readonly {code: string; language: string; mentorId: string; mentorName: string}[] = [
+  {code: 'en', language: 'English', mentorId: 'hannah', mentorName: 'Hannah'},
+  {code: 'es-419', language: 'Spanish', mentorId: 'hannah', mentorName: 'Hannah'},
+  {code: 'fr', language: 'French', mentorId: 'steve', mentorName: 'Steve'},
+  {code: 'it', language: 'Italian', mentorId: 'elena', mentorName: 'Elena'},
+  {code: 'pcm', language: 'Nigerian Pidgin', mentorId: 'amara', mentorName: 'Amara'},
+  {code: 'pt-BR', language: 'Portuguese', mentorId: 'omari', mentorName: 'Omari'},
+  {code: 'sw', language: 'Swahili', mentorId: 'omari', mentorName: 'Omari'},
+  {code: 'ru', language: 'Russian', mentorId: 'alexei', mentorName: 'Alexei'},
+  {code: 'el', language: 'Greek', mentorId: 'mateo', mentorName: 'Mateo'},
+  {code: 'hi', language: 'Hindi', mentorId: 'vikram', mentorName: 'Vikram'},
+  {code: 'ta', language: 'Tamil', mentorId: 'vikram', mentorName: 'Vikram'},
+  {code: 'id', language: 'Indonesian', mentorId: 'budi', mentorName: 'Budi'},
+  {code: 'ms-MY', language: 'Malay', mentorId: 'budi', mentorName: 'Budi'},
+  {code: 'ja', language: 'Japanese', mentorId: 'kenji', mentorName: 'Kenji'},
+  {code: 'zh-CN', language: 'Mandarin', mentorId: 'liam', mentorName: 'Liam'},
+  {code: 'yue-HK', language: 'Cantonese', mentorId: 'sophie', mentorName: 'Sophie'},
+];
+
 export const MENTOR_VOICES: readonly MentorVoice[] = [
-  {mentorId: 'steve', language: 'English', languageCode: 'en', voiceId: 'steve-en'},
-  {mentorId: 'steve', language: 'French', languageCode: 'fr', voiceId: 'steve-fr'},
   {mentorId: 'hannah', language: 'English', languageCode: 'en', voiceId: 'hannah-en'},
   {mentorId: 'hannah', language: 'Spanish', languageCode: 'es', voiceId: 'hannah-es'},
-  {mentorId: 'sophie', language: 'Mandarin', languageCode: 'zh', voiceId: 'sophie-zh'},
-  {mentorId: 'sophie', language: 'Cantonese', languageCode: 'yue', voiceId: 'sophie-yue'},
-  {mentorId: 'omari', language: 'English', languageCode: 'en', voiceId: 'omari-en'},
-  {mentorId: 'omari', language: 'Swahili', languageCode: 'sw', voiceId: 'omari-sw'},
-  {mentorId: 'omari', language: 'Portuguese', languageCode: 'pt', voiceId: 'omari-pt'},
-  {mentorId: 'amara', language: 'English', languageCode: 'en', voiceId: 'amara-en'},
+  {mentorId: 'steve', language: 'French', languageCode: 'fr', voiceId: 'steve-fr'},
+  {mentorId: 'elena', language: 'Italian', languageCode: 'it', voiceId: 'elena-it'},
   {mentorId: 'amara', language: 'Nigerian Pidgin', languageCode: 'pcm', voiceId: 'amara-pcm'},
-  {mentorId: 'budi', language: 'Indonesian', languageCode: 'id', voiceId: 'budi-id'},
-  {mentorId: 'budi', language: 'Malaysian', languageCode: 'ms', voiceId: 'budi-ms'},
-  {mentorId: 'kenji', language: 'Japanese', languageCode: 'ja', voiceId: 'kenji-ja'},
-  {mentorId: 'kenji', language: 'English', languageCode: 'en', voiceId: 'kenji-en'},
-  {mentorId: 'aoi', language: 'Japanese', languageCode: 'ja', voiceId: 'aoi-ja'},
-  {mentorId: 'aoi', language: 'English', languageCode: 'en', voiceId: 'aoi-en'},
-  {mentorId: 'vikram', language: 'English (Indian)', languageCode: 'en-IN', voiceId: 'vikram-en-in'},
+  {mentorId: 'omari', language: 'Portuguese', languageCode: 'pt', voiceId: 'omari-pt'},
+  {mentorId: 'omari', language: 'Swahili', languageCode: 'sw', voiceId: 'omari-sw'},
+  {mentorId: 'alexei', language: 'Russian', languageCode: 'ru', voiceId: 'alexei-ru'},
+  {mentorId: 'mateo', language: 'Greek', languageCode: 'el', voiceId: 'mateo-el'},
   {mentorId: 'vikram', language: 'Hindi', languageCode: 'hi', voiceId: 'vikram-hi'},
   {mentorId: 'vikram', language: 'Tamil', languageCode: 'ta', voiceId: 'vikram-ta'},
-  {mentorId: 'liam', language: 'English', languageCode: 'en', voiceId: 'liam-en'},
+  {mentorId: 'budi', language: 'Indonesian', languageCode: 'id', voiceId: 'budi-id'},
+  {mentorId: 'budi', language: 'Malay', languageCode: 'ms', voiceId: 'budi-ms'},
+  {mentorId: 'kenji', language: 'Japanese', languageCode: 'ja', voiceId: 'kenji-ja'},
   {mentorId: 'liam', language: 'Mandarin', languageCode: 'zh', voiceId: 'liam-zh'},
-  {mentorId: 'mateo', language: 'Spanish', languageCode: 'es', voiceId: 'mateo-es'},
-  {mentorId: 'mateo', language: 'Italian', languageCode: 'it', voiceId: 'mateo-it'},
-  {mentorId: 'mateo', language: 'Greek', languageCode: 'el', voiceId: 'mateo-el'},
-  {mentorId: 'elena', language: 'Italian', languageCode: 'it', voiceId: 'elena-it'},
+  {mentorId: 'sophie', language: 'Cantonese', languageCode: 'yue', voiceId: 'sophie-yue'},
+  {mentorId: 'aoi', language: 'Japanese', languageCode: 'ja', voiceId: 'aoi-ja'},
+  // Legacy voice ids kept so older recordings can still resolve a playable voice.
+  {mentorId: 'steve', language: 'English', languageCode: 'en', voiceId: 'steve-en'},
+  {mentorId: 'sophie', language: 'Mandarin', languageCode: 'zh', voiceId: 'sophie-zh'},
   {mentorId: 'elena', language: 'Greek', languageCode: 'el', voiceId: 'elena-el'},
   {mentorId: 'elena', language: 'English', languageCode: 'en', voiceId: 'elena-en'},
-  {mentorId: 'alexei', language: 'Russian', languageCode: 'ru', voiceId: 'alexei-ru'},
+  {mentorId: 'mateo', language: 'Spanish', languageCode: 'es', voiceId: 'mateo-es'},
+  {mentorId: 'mateo', language: 'Italian', languageCode: 'it', voiceId: 'mateo-it'},
 ];
 
 const LANGUAGE_ALIASES: Record<string, string> = {
@@ -54,7 +69,7 @@ const LANGUAGE_ALIASES: Record<string, string> = {
   pt: 'Portuguese', portuguese: 'Portuguese',
   pcm: 'Nigerian Pidgin', pidgin: 'Nigerian Pidgin', 'nigerian pidgin': 'Nigerian Pidgin',
   id: 'Indonesian', indonesian: 'Indonesian',
-  ms: 'Malaysian', malaysian: 'Malaysian', malay: 'Malaysian', 'ms-my': 'Malaysian', 'bahasa malaysia': 'Malaysian', 'bahasa melayu': 'Malaysian',
+  ms: 'Malay', malaysian: 'Malay', malay: 'Malay', 'ms-my': 'Malay', 'bahasa malaysia': 'Malay', 'bahasa melayu': 'Malay',
   'bahasa indonesia': 'Indonesian',
   'bahasa gaul': 'Indonesian', 'id-gaul': 'Indonesian',
   ja: 'Japanese', japanese: 'Japanese',
@@ -67,7 +82,19 @@ const LANGUAGE_ALIASES: Record<string, string> = {
 };
 
 export function mentorLanguages(mentorId: string): string[] {
-  return MENTOR_VOICES.filter(voice => voice.mentorId === mentorId).map(voice => voice.language);
+  const assigned = TIER1_LANGUAGE_MENTORS.filter(item => item.mentorId === mentorId).map(item => item.language);
+  return mentorId === 'aoi' ? ['Japanese'] : assigned;
+}
+
+export function tier1MentorForLanguage(language: string): {mentorId: string; mentorName: string; language: string; code: string} | undefined {
+  const name = canonicalMentorLanguage(language);
+  const code = language.trim().toLowerCase();
+  return TIER1_LANGUAGE_MENTORS.find(item => item.language === name || item.code.toLowerCase() === code);
+}
+
+export function canonicalMentorLabel(language: string): string {
+  const assignment = tier1MentorForLanguage(language);
+  return assignment ? `${assignment.mentorName} - ${assignment.language}` : language;
 }
 
 export function canonicalMentorLanguage(value: string): string {

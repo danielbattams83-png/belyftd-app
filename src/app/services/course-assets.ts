@@ -1,4 +1,4 @@
-import {canonicalMentorLanguage} from './mentor-voices';
+import {canonicalMentorLanguage, tier1MentorForLanguage} from './mentor-voices';
 import {productionMentorForLabel} from './production-mentors';
 export type CourseMediaType = 'audio' | 'video';
 
@@ -27,14 +27,18 @@ export function buildCourseMediaStoragePath(
 export function parseMentorLabel(label: string): {mentorName: string; language: string} {
   const match = label.trim().match(/^(.+?)\s*(?:\(([^)]+)\)| - (.+))$/);
   const mentorName = productionMentorForLabel(label)?.name ?? (match?.[1] ?? label).trim();
-  const rawLanguage = (match?.[2] ?? match?.[3] ?? (['Hannah', 'Steve'].includes(mentorName) ? 'English' : '')).trim();
+  const rawLanguage = (match?.[2] ?? match?.[3] ?? (mentorName === 'Hannah' ? 'English' : mentorName === 'Steve' ? 'French' : '')).trim();
   const language = rawLanguage ? canonicalMentorLanguage(rawLanguage) : 'Language not specified';
   return {mentorName, language};
 }
 
 export function isProductionMentorVariant(label: string): boolean {
+  const parsed = parseMentorLabel(label);
+  const assignment = tier1MentorForLanguage(parsed.language);
   const mentor = productionMentorForLabel(label);
-  return !!mentor && mentor.languages.includes(parseMentorLabel(label).language);
+  if (!mentor) return false;
+  if (mentor.id === 'aoi') return parsed.language === 'Japanese';
+  return !!assignment || mentor.languages.includes(parsed.language);
 }
 
 export interface CourseAudioPath {

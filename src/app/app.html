@@ -1619,7 +1619,7 @@
 
   @defer (when showPostAuthOnboarding()) {
   @if (showPostAuthOnboarding()) {
-    <app-post-auth-onboarding-wizard [editMode]="!!firebaseService.userProfile()?.selectedMentorIds?.length" (completed)="handlePostAuthOnboardingCompleted()" (closed)="dismissPostAuthOnboarding()" />
+    <app-post-auth-onboarding-wizard [editMode]="profileEditMode() || !!firebaseService.userProfile()?.ageBracket || !!firebaseService.userProfile()?.selectedMentorIds?.length" (completed)="handlePostAuthOnboardingCompleted()" (closed)="dismissPostAuthOnboarding()" />
   }
   }
 

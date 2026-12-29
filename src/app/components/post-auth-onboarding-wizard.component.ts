@@ -4,7 +4,7 @@ import {MatIconModule} from '@angular/material/icon';
 import {COUNTRY_OPTIONS, FirebaseService, UserOnboardingData, UserProfileDocument} from '../services/firebase.service';
 import {MentorshipDataService} from '../services/mentorship-data.service';
 import {UserPreferencesService} from '../services/user-preferences.service';
-import {canonicalMentorLanguage} from '../services/mentor-voices';
+import {tier1MentorForLanguage} from '../services/mentor-voices';
 
 interface AvatarOption {
   id: string;
@@ -86,7 +86,7 @@ const FOCUS_AREAS = [
                   <span>Age bracket</span>
                   <select [value]="ageBracket()" (change)="setAgeBracket(readValue($event))" aria-required="true" [attr.aria-invalid]="statusMessage() && !ageBracket() ? 'true' : null" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800">
                     <option value="">Select age bracket</option>
-                    @for (bracket of ageBrackets; track bracket) { <option [value]="bracket">{{ bracket }}</option> }
+                    @for (bracket of ageBrackets; track bracket) { <option [value]="bracket" [selected]="bracket === ageBracket()">{{ bracket }}</option> }
                   </select>
                 </label>
                 <label class="space-y-1.5 text-xs font-semibold order-2">
@@ -101,13 +101,13 @@ const FOCUS_AREAS = [
                 <label class="space-y-1.5 text-xs font-semibold order-3">
                   <span>Preferred language</span>
                   <select id="wizard-primary-language" [value]="preferredLanguageCode()" (change)="setPreferredLanguage(readValue($event))" aria-required="true" [attr.aria-invalid]="statusMessage() && !preferredLanguage() ? 'true' : null" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800">
-                    <option value="">Select language</option>
-                    @for (language of languages; track language.code) { <option [value]="language.code">{{ language.name }}</option> }
+                    <option value="" [selected]="!preferredLanguageCode()">Select language</option>
+                    @for (language of languages; track language.code) { <option [value]="language.code" [selected]="language.code === preferredLanguageCode()">{{ language.name }}</option> }
                   </select>
                 </label>
                 <label class="space-y-1.5 text-xs font-semibold order-4" [attr.aria-disabled]="!preferredLanguage()">
                   <span>2nd language <span class="font-normal text-slate-500 dark:text-slate-300">(optional)</span></span>
-                  <select id="wizard-secondary-language" [value]="secondaryLanguageCode()" (change)="setSecondaryLanguage(readValue($event))" [disabled]="!preferredLanguage()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800"><option value="">None</option>@for (language of languages; track language.code) { <option [value]="language.code" [disabled]="language.name === preferredLanguage()">{{ language.name }}</option> }</select>
+                  <select id="wizard-secondary-language" [value]="secondaryLanguageCode()" (change)="setSecondaryLanguage(readValue($event))" [disabled]="!preferredLanguage()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800"><option value="" [selected]="!secondaryLanguageCode()">None</option>@for (language of languages; track language.code) { <option [value]="language.code" [selected]="language.code === secondaryLanguageCode()" [disabled]="language.name === preferredLanguage()">{{ language.name }}</option> }</select>
                 </label>
               </div>
 
@@ -150,7 +150,7 @@ const FOCUS_AREAS = [
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Pick one or two mentors. Recommendations match your languages and focus areas.</p>
               </div>
               <div class="grid gap-3 md:grid-cols-2">
-                @for (item of recommendedMentors(); track item.mentor.id) {
+                @for (item of matchedMentors(); track item.mentor.id) {
                   <button
                     type="button"
                     (click)="toggleMentor(item.mentor.id)"
@@ -169,16 +169,41 @@ const FOCUS_AREAS = [
                       </span>
                       <span class="mt-0.5 block text-[0.6875rem] text-slate-500 dark:text-slate-400">{{ item.mentor.title }}</span>
                       <span class="mt-1 block text-[0.625rem] text-slate-600 dark:text-slate-300">Speaks: {{ item.mentor.languages.join(', ') }}</span>
-                      @if (item.primaryMatch) { <span class="mt-1 mr-1 inline-block rounded-full bg-indigo-100 px-2 py-0.5 text-[0.625rem] font-bold text-indigo-800 dark:bg-indigo-900 dark:text-indigo-100">Primary language</span> }
-                      @if (item.secondaryMatch) { <span class="mt-1 inline-block rounded-full bg-cyan-100 px-2 py-0.5 text-[0.625rem] font-bold text-cyan-900 dark:bg-cyan-900 dark:text-cyan-100">2nd language</span> }
-                      @if (item.matchCount) { <span class="mt-1 block text-[0.625rem] font-bold text-emerald-700 dark:text-emerald-400">{{ item.matchCount }} focus match{{ item.matchCount === 1 ? '' : 'es' }}</span> }
-                      <span class="mt-2 flex flex-wrap gap-1">
-                        @for (tag of item.mentor.lifeExperienceTags || []; track tag) { <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[0.5625rem] font-medium text-amber-800 dark:bg-amber-950/50 dark:text-amber-200">{{ tag }}</span> }
+                      <span class="mt-1 flex flex-wrap gap-1">
+                        @if (item.primaryMatch) { <span class="inline-flex whitespace-nowrap rounded-full bg-indigo-100 px-2 py-0.5 text-[0.625rem] font-bold text-indigo-800 dark:bg-indigo-900 dark:text-indigo-100">Primary · {{ preferredLanguage() }}</span> }
+                        @if (item.secondaryMatch) { <span class="inline-flex whitespace-nowrap rounded-full bg-cyan-100 px-2 py-0.5 text-[0.625rem] font-bold text-cyan-900 dark:bg-cyan-900 dark:text-cyan-100">2nd · {{ secondaryLanguage() }}</span> }
                       </span>
                     </span>
                   </button>
                 }
               </div>
+              @if (otherMentors().length) {
+                <p class="pt-2 text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400">Other mentors</p>
+                <div class="grid gap-3 md:grid-cols-2">
+                  @for (item of otherMentors(); track item.mentor.id) {
+                    <button
+                      type="button"
+                      (click)="toggleMentor(item.mentor.id)"
+                      [attr.aria-pressed]="selectedMentorIds().includes(item.mentor.id)"
+                      class="flex h-full gap-3 border p-3 text-left transition focus-accessible"
+                      [class.border-indigo-600]="selectedMentorIds().includes(item.mentor.id)"
+                      [class.bg-indigo-50]="selectedMentorIds().includes(item.mentor.id)"
+                      [class.border-slate-200]="!selectedMentorIds().includes(item.mentor.id)"
+                      [class.dark:bg-indigo-950]="selectedMentorIds().includes(item.mentor.id)"
+                      [class.dark:border-slate-800]="!selectedMentorIds().includes(item.mentor.id)"
+                    >
+                      <img [src]="item.mentor.avatar" [alt]="item.mentor.name" class="h-14 w-14 shrink-0 rounded-xl object-cover" />
+                      <span class="min-w-0 flex-1">
+                        <span class="flex items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-slate-100">{{ item.mentor.preferredNickname || item.mentor.name }}
+                          @if (selectedMentorIds().includes(item.mentor.id)) { <mat-icon class="text-base text-indigo-600 dark:text-indigo-400">check_circle</mat-icon> }
+                        </span>
+                        <span class="mt-0.5 block text-[0.6875rem] text-slate-500 dark:text-slate-400">{{ item.mentor.title }}</span>
+                        <span class="mt-1 block text-[0.625rem] text-slate-600 dark:text-slate-300">Speaks: {{ item.mentor.languages.join(', ') }}</span>
+                      </span>
+                    </button>
+                  }
+                </div>
+              }
               <p class="text-xs text-slate-500 dark:text-slate-400" aria-live="polite">{{ selectedMentorIds().length }} of 2 mentors selected</p>
             </div>
           }
@@ -239,19 +264,23 @@ export class PostAuthOnboardingWizardComponent {
   readonly recommendedMentors = computed(() => {
     const selectedAreas = this.focusAreas();
     const bracket = this.ageBracket();
+    const primaryId = tier1MentorForLanguage(this.preferredLanguage())?.mentorId;
+    const secondaryId = this.secondaryLanguage() ? tier1MentorForLanguage(this.secondaryLanguage())?.mentorId : undefined;
     return this.dataService.mentors()
       .filter(mentor => !mentor.ageBrackets?.length || !bracket || mentor.ageBrackets.includes(bracket))
       .map((mentor, index) => ({
         mentor,
         index,
         matchCount: mentor.recommendedFor.filter(area => selectedAreas.includes(area)).length,
-        primaryMatch: mentor.languages.some(language => canonicalMentorLanguage(language) === this.preferredLanguage()),
-        secondaryMatch: !!this.secondaryLanguage() && mentor.languages.some(language => canonicalMentorLanguage(language) === this.secondaryLanguage()),
-        languageScore: (mentor.languages.some(language => canonicalMentorLanguage(language) === this.preferredLanguage()) ? 10 : 0) +
-          (!!this.secondaryLanguage() && mentor.languages.some(language => canonicalMentorLanguage(language) === this.secondaryLanguage()) ? 6 : 0)
+        primaryMatch: mentor.id === primaryId,
+        secondaryMatch: !!secondaryId && mentor.id === secondaryId,
+        languageScore: (mentor.id === primaryId ? 10 : 0) + (secondaryId && mentor.id === secondaryId ? 6 : 0)
       }))
       .sort((left, right) => right.languageScore - left.languageScore || right.matchCount - left.matchCount || left.index - right.index);
   });
+  readonly matchedMentors = computed(() => this.recommendedMentors().filter(item => item.primaryMatch || item.secondaryMatch));
+  readonly otherMentors = computed(() => this.recommendedMentors().filter(item => !item.primaryMatch && !item.secondaryMatch));
+  private readonly mentorSelectionTouched = signal(false);
 
   constructor() {
     const localDraft = this.readLocalDraft();
@@ -260,6 +289,16 @@ export class PostAuthOnboardingWizardComponent {
       const profile = this.firebaseService.userProfile();
       if (profile && !this.userHasEdited()) this.hydrateProfile(profile, this.readLocalDraft());
     });
+    effect(() => {
+      this.preferredLanguage();
+      this.secondaryLanguage();
+      if (!this.mentorSelectionTouched()) this.preselectMatchedMentors();
+    });
+  }
+
+  private preselectMatchedMentors(): void {
+    const ids = [...new Set(this.matchedMentors().map(item => item.mentor.id))].slice(0, 2);
+    if (ids.length) this.selectedMentorIds.set(ids);
   }
 
   private normalizeCountry(value?: string): string {
@@ -279,7 +318,7 @@ export class PostAuthOnboardingWizardComponent {
     const list = (draftValue?: string[], profileValue?: string[]) => draftValue?.length ? draftValue : (profileValue ?? []);
     this.ageBracket.set(text(draft?.ageBracket, profile?.ageBracket));
     this.country.set(this.normalizeCountry(text(draft?.country, profile?.country)));
-    this.preferredLanguage.set(this.normalizeLanguage(text(draft?.preferredLanguage, profile?.preferredLanguage || this.preferences.primaryLanguage())));
+    this.preferredLanguage.set(this.normalizeLanguage(text(draft?.preferredLanguage, profile?.preferredLanguage || (this.preferences.primaryLanguageChosen() ? this.preferences.primaryLanguage() : ''))));
     const secondary = text(draft?.secondaryLanguage, profile?.secondaryLanguage || this.preferences.secondaryLanguage());
     this.secondaryLanguage.set(secondary ? this.normalizeLanguage(secondary) : '');
     this.avatarUrl.set(text(draft?.avatarUrl, profile?.avatarUrl ?? undefined) || this.socialAvatarUrl() || AVATAR_OPTIONS[0].url);
@@ -329,6 +368,7 @@ export class PostAuthOnboardingWizardComponent {
     }
     this.statusMessage.set(null);
     this.step.update(step => Math.min(3, step + 1) as 1 | 2 | 3);
+    if (this.step() === 3 && !this.mentorSelectionTouched()) this.preselectMatchedMentors();
   }
 
   previousStep(): void {
@@ -343,6 +383,7 @@ export class PostAuthOnboardingWizardComponent {
   }
 
   toggleMentor(mentorId: string): void {
+    this.mentorSelectionTouched.set(true);
     this.selectedMentorIds.update(ids => {
       if (ids.includes(mentorId)) {
         this.statusMessage.set(null);

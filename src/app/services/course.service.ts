@@ -1,6 +1,6 @@
 import {AudioTrack} from '../models/app.models';
 import {parseCourseAudioPath, parseMentorLabel} from './course-assets';
-import {languageCodeFor, MENTOR_VOICES} from './mentor-voices';
+import {languageCodeFor, TIER1_LANGUAGE_MENTORS} from './mentor-voices';
 
 export type UnitAudioTrack = Record<string, string | undefined>;
 
@@ -12,7 +12,7 @@ export interface MentorAudioUnit {
 
 export function hasDualLanguageAudio(audio: UnitAudioTrack | undefined, mentorId: string): boolean {
   if (!audio) return false;
-  const codes = MENTOR_VOICES.filter(voice => voice.mentorId === mentorId.toLowerCase()).map(voice => voice.languageCode);
+  const codes = TIER1_LANGUAGE_MENTORS.filter(voice => voice.mentorId === mentorId.toLowerCase()).map(voice => voice.code === 'pt-BR' ? 'pt' : voice.code === 'zh-CN' ? 'zh' : voice.code === 'yue-HK' ? 'yue' : voice.code === 'es-419' ? 'es' : voice.code === 'ms-MY' ? 'ms' : voice.code);
   const present = codes.filter(code => !!audio[code]?.trim());
   return codes.length > 1 ? present.length >= 2 : present.length === 1;
 }

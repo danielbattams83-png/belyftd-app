@@ -7,9 +7,16 @@ import {APP_LANGUAGES, UserPreferencesService} from '../services/user-preference
 
 describe('PostAuthOnboardingWizardComponent', () => {
   const mentors = signal<any[]>([
-    {id: 'kenji', name: 'Kenji', title: 'Mentor', avatar: '', languages: ['Japanese', 'English'], recommendedFor: [], ageBrackets: []},
-    {id: 'budi', name: 'Budi', title: 'Mentor', avatar: '', languages: ['Indonesian', 'Malaysian'], recommendedFor: [], ageBrackets: []},
-    {id: 'steve', name: 'Steve', title: 'Mentor', avatar: '', languages: ['English'], recommendedFor: [], ageBrackets: []},
+    {id: 'hannah', name: 'Hannah', title: 'Mentor', avatar: '', languages: ['English', 'Spanish'], recommendedFor: [], ageBrackets: []},
+    {id: 'alexei', name: 'Alexei', title: 'Mentor', avatar: '', languages: ['Russian'], recommendedFor: [], ageBrackets: []},
+    {id: 'sophie', name: 'Sophie', title: 'Mentor', avatar: '', languages: ['Cantonese'], recommendedFor: [], ageBrackets: []},
+    {id: 'mateo', name: 'Mateo', title: 'Mentor', avatar: '', languages: ['Greek'], recommendedFor: [], ageBrackets: []},
+    {id: 'elena', name: 'Elena', title: 'Mentor', avatar: '', languages: ['Italian'], recommendedFor: [], ageBrackets: []},
+    {id: 'omari', name: 'Omari', title: 'Mentor', avatar: '', languages: ['Portuguese', 'Swahili'], recommendedFor: [], ageBrackets: []},
+    {id: 'kenji', name: 'Kenji', title: 'Mentor', avatar: '', languages: ['Japanese'], recommendedFor: [], ageBrackets: []},
+    {id: 'budi', name: 'Budi', title: 'Mentor', avatar: '', languages: ['Indonesian', 'Malay'], recommendedFor: [], ageBrackets: []},
+    {id: 'steve', name: 'Steve', title: 'Mentor', avatar: '', languages: ['French'], recommendedFor: [], ageBrackets: []},
+    {id: 'aoi', name: 'Aoi', title: 'Mentor', avatar: '', languages: ['Japanese'], recommendedFor: [], ageBrackets: []},
   ]);
   const userProfile = signal<any>({preferredLanguage: 'Indonesian', secondaryLanguage: 'Malay'});
   const saveDraft = vi.fn().mockResolvedValue(undefined);
@@ -21,7 +28,7 @@ describe('PostAuthOnboardingWizardComponent', () => {
       providers: [
         {provide: FirebaseService, useValue: {userProfile, currentUser: () => ({uid: 'test-user'}), saveUserOnboardingDraft: saveDraft}},
         {provide: MentorshipDataService, useValue: {mentors, userProfile: signal({name: 'Learner'})}},
-        {provide: UserPreferencesService, useValue: {languages: APP_LANGUAGES, primaryLanguage: signal(''), secondaryLanguage: signal(''), setPrimaryLanguage: vi.fn(), setSecondaryLanguage: vi.fn()}},
+        {provide: UserPreferencesService, useValue: {languages: APP_LANGUAGES, primaryLanguage: signal(''), primaryLanguageChosen: signal(false), secondaryLanguage: signal(''), setPrimaryLanguage: vi.fn(), setSecondaryLanguage: vi.fn()}},
       ],
     });
   });
@@ -53,7 +60,8 @@ describe('PostAuthOnboardingWizardComponent', () => {
     expect(component.step()).toBe(2);
     component.toggleFocusArea('Mindset'); component.nextStep();
     expect(component.step()).toBe(3);
-    expect(component.recommendedMentors().slice(0, 2).map(item => item.mentor.id)).toEqual(['budi', 'kenji']);
+    expect(component.matchedMentors().map(item => item.mentor.id)).toEqual(['budi']);
+    expect(component.selectedMentorIds()).toEqual(['budi']);
     component.previousStep();
     expect(component.step()).toBe(2);
     expect(component.languages.map(language => language.name)).toEqual(['English', 'Mandarin', 'Cantonese', 'Swahili', 'Portuguese', 'Spanish', 'French', 'Nigerian Pidgin', 'Indonesian', 'Malay', 'Japanese', 'Hindi', 'Tamil', 'Italian', 'Greek', 'Russian']);
@@ -114,9 +122,43 @@ describe('PostAuthOnboardingWizardComponent', () => {
     expect(second.componentInstance.ageBracket()).toBe('35+');
     expect(second.componentInstance.preferredLanguage()).toBe('Russian');
     expect(second.componentInstance.secondaryLanguage()).toBe('Cantonese');
+    const age = second.nativeElement.querySelector('select') as HTMLSelectElement;
+    const language = second.nativeElement.querySelector('#wizard-primary-language') as HTMLSelectElement;
+    const secondary = second.nativeElement.querySelector('#wizard-secondary-language') as HTMLSelectElement;
+    expect(age.value).toBe('35+');
+    expect(language.selectedOptions[0]?.textContent).toContain('Russian');
+    expect(secondary.selectedOptions[0]?.textContent).toContain('Cantonese');
     second.componentInstance.step.set(3);
     second.detectChanges();
     expect(second.nativeElement.textContent).toContain('Save changes');
+  });
+
+  it('matches, sorts, and preselects canonical language mentors on Step 3', () => {
+    const fixture = TestBed.createComponent(PostAuthOnboardingWizardComponent);
+    const component = fixture.componentInstance;
+    component.setPreferredLanguage('ru');
+    component.setSecondaryLanguage('yue-HK');
+    component.step.set(3);
+    fixture.detectChanges();
+    expect(component.matchedMentors().map(item => item.mentor.id)).toEqual(['alexei', 'sophie']);
+    expect(component.selectedMentorIds()).toEqual(['alexei', 'sophie']);
+    expect(fixture.nativeElement.textContent).toContain('Primary · Russian');
+    expect(fixture.nativeElement.textContent).toContain('2nd · Cantonese');
+    expect(component.otherMentors().some(item => item.primaryMatch || item.secondaryMatch)).toBe(false);
+
+    component.setPreferredLanguage('en');
+    component.setSecondaryLanguage('el');
+    fixture.detectChanges();
+    expect(component.matchedMentors().map(item => item.mentor.id)).toEqual(['hannah', 'mateo']);
+    expect(component.matchedMentors().some(item => item.mentor.id === 'elena' || item.mentor.id === 'aoi')).toBe(false);
+
+    component.setPreferredLanguage('pt-BR');
+    component.setSecondaryLanguage('sw');
+    fixture.detectChanges();
+    expect(component.matchedMentors().map(item => item.mentor.id)).toEqual(['omari']);
+    expect(component.selectedMentorIds()).toEqual(['omari']);
+    expect(fixture.nativeElement.textContent).toContain('Primary · Portuguese');
+    expect(fixture.nativeElement.textContent).toContain('2nd · Swahili');
   });
 
   it('saves focus, mentor, and language changes as drafts', async () => {

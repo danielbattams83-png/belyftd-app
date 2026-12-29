@@ -435,6 +435,7 @@ export class App {
   readonly showProfileModal = signal<boolean>(false);
   readonly showRegisterModal = signal<boolean>(false);
   readonly showPostAuthOnboarding = signal<boolean>(false);
+  readonly profileEditMode = signal<boolean>(false);
   private readonly onboardingDismissed = signal(false);
   readonly showFeatureWalkthrough = signal<boolean>(false);
   private readonly hasResolvedInitialAuth = signal<boolean>(false);
@@ -677,17 +678,20 @@ export class App {
   editProfileOnboarding(): void {
     this.showProfileModal.set(false);
     this.onboardingDismissed.set(false);
+    this.profileEditMode.set(true);
     this.showPostAuthOnboarding.set(true);
   }
 
   dismissPostAuthOnboarding(): void {
     this.onboardingDismissed.set(true);
     this.showPostAuthOnboarding.set(false);
+    this.profileEditMode.set(false);
     this.restoreAfterProfileFlow();
   }
 
   handlePostAuthOnboardingCompleted(): void {
     this.showPostAuthOnboarding.set(false);
+    this.profileEditMode.set(false);
     this.restoreAfterProfileFlow();
     const tourCompleted = this.firebaseService.userProfile()?.tourCompleted === true ||
       localStorage.getItem('tourCompleted') === 'true';

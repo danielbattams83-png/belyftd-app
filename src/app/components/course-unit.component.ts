@@ -17,6 +17,7 @@ import {ModuleUnitDocument} from '../models/firestore.models';
 import {FirebaseService, SponsorProfileDocument} from '../services/firebase.service';
 import {UserPreferencesService} from '../services/user-preferences.service';
 import {courseReadingLanguageForCode, courseReadingLanguageForLabel, mentorReadingLanguages} from '../services/course-reading-languages';
+import {tier1MentorForLanguage} from '../services/mentor-voices';
 
 @Component({
   selector: 'app-course-unit',
@@ -401,7 +402,10 @@ export class CourseUnitComponent implements OnInit, OnDestroy {
         const audioMedia = legacyAudio;
         if (this.destroyed) return;
         const legacyTracks = audioMedia.flatMap(({key: label, path}) => {
-          const {mentorName, language} = parseMentorLabel(label);
+          const parsed = parseMentorLabel(label);
+          const assignment = tier1MentorForLanguage(parsed.language);
+          const mentorName = assignment?.mentorName ?? parsed.mentorName;
+          const language = assignment?.language ?? parsed.language;
           return [{
             id: path, title: unit.title || unit.id,
             speaker: `${mentorName} - ${language}`, mentorName, language,
@@ -467,14 +471,16 @@ export class CourseUnitComponent implements OnInit, OnDestroy {
 
   private attributeTrackToChosenMentor(track: AudioTrack): AudioTrack {
     const language = track.language ?? '';
-    const chosen = PRODUCTION_MENTORS.find(mentor => this.chosenMentorIds().includes(mentor.id) && mentor.languages.includes(language));
-    if (!chosen) return track;
+    const assignment = tier1MentorForLanguage(language);
+    const canonical = assignment ? PRODUCTION_MENTORS.find(mentor => mentor.id === assignment.mentorId) : undefined;
+    if (!assignment || !canonical) return track;
     return {
       ...track,
-      id: `${track.audioUrl}#${chosen.name}`,
-      mentorName: chosen.name,
-      speaker: `${chosen.name} - ${language}`,
-      speakerAvatar: chosen.avatar || track.speakerAvatar,
+      id: `${track.audioUrl}#${canonical.name}`,
+      mentorName: canonical.name,
+      language: assignment.language,
+      speaker: `${canonical.name} - ${assignment.language}`,
+      speakerAvatar: canonical.avatar || track.speakerAvatar,
     };
   }
 
@@ -482,9 +488,15 @@ export class CourseUnitComponent implements OnInit, OnDestroy {
   private filterByChosenMentors<T>(items: T[], labelOf: (item: T) => string): T[] {
     const chosen = this.chosenMentorIds();
     if (!chosen.length) return items;
+    const preferred = new Set([
+      this.preferences.primaryLanguage(),
+      this.preferences.secondaryLanguage(),
+    ].filter(Boolean));
     const matching = items.filter(item => {
-      const mentorId = productionMentorForLabel(labelOf(item))?.id;
-      return mentorId !== undefined && chosen.includes(mentorId);
+      const label = labelOf(item);
+      const mentorId = productionMentorForLabel(label)?.id;
+      const language = parseMentorLabel(label).language;
+      return (mentorId !== undefined && chosen.includes(mentorId)) || preferred.has(language);
     });
     return matching.length ? matching : items;
   }

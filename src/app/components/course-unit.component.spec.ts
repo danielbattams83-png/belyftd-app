@@ -54,9 +54,10 @@ describe('Course unit media visibility', () => {
     }, {Hannah: 'course-content/module-5/unit-2/video/missing.mp4'});
     expect(element.textContent).toContain('Clean reading content');
     expect(element.querySelector('video')).toBeNull();
-    const options = element.querySelectorAll('app-mentor-audio option');
-    expect(options.length).toBe(1);
-    expect(options[0].textContent).toContain('Sophie - Mandarin');
+    const options = Array.from(element.querySelectorAll('app-mentor-audio option')).map(option => option.textContent?.trim());
+    expect(options).toContain('Liam - Mandarin');
+    expect(options).toContain('Hannah - English');
+    expect(options).toContain('Omari - Swahili');
   });
   it('shows only the verified video selector when a unit has video but no audio', async () => {
     const load = vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => undefined);
@@ -150,12 +151,12 @@ describe('Course unit media visibility', () => {
     const reading = element.querySelector('[aria-label="Choose reading language"]') as HTMLSelectElement;
     const recording = element.querySelector('app-mentor-audio select') as HTMLSelectElement;
 
-    expect(Array.from(reading.options).map(option => option.textContent?.trim())).toEqual(['Russian', 'Cantonese', 'Mandarin']);
+    expect(Array.from(reading.options).map(option => option.textContent?.trim())).toEqual(['Russian', 'Cantonese']);
     expect(reading.value).toBe('ru');
     expect(element.textContent).toContain('Урок второй: Не будь ксерокопией.');
     expect(element.textContent).toContain('Русский текст урока.');
     expect(Array.from(recording.options).map(option => option.textContent?.trim())).toEqual([
-      'Alexei - Russian', 'Sophie - Cantonese', 'Sophie - Mandarin',
+      'Alexei - Russian', 'Sophie - Cantonese',
     ]);
     expect(recording.selectedOptions[0]?.textContent).toContain('Alexei - Russian');
     expect(element.textContent).not.toContain('Steve - English');
@@ -173,6 +174,40 @@ describe('Course unit media visibility', () => {
     expect(element.querySelector('h1')?.textContent).toContain('唔好做影印本（XEROX）');
     expect(element.querySelector('h1')?.textContent).not.toContain('L.L');
     expect((element.querySelector('app-mentor-audio select') as HTMLSelectElement).selectedOptions[0]?.textContent).toContain('Sophie - Cantonese');
+  });
+
+  it('labels Module 1 Unit 5 Greek as Mateo even when Elena is a chosen mentor', async () => {
+    const sign = vi.fn(async (path: string) => `https://storage.googleapis.com/${path}`);
+    await TestBed.configureTestingModule({imports: [CourseUnitComponent], providers: [
+      provideRouter([]),
+      {provide: ActivatedRoute, useValue: {snapshot: {paramMap: convertToParamMap({moduleId: 'module-1', unitId: 'unit-5'})}}},
+      {provide: FirebaseService, useValue: {
+        userProfile: signal({selectedMentorIds: ['hannah', 'elena'], preferredLanguage: 'English', secondaryLanguage: 'Greek'}),
+        getModuleCatalog: vi.fn().mockResolvedValue([]),
+        subscriptionTier: signal(1),
+        currentUser: signal({uid: 'listener'}),
+        getCourseMediaUrlFromPath: sign,
+        getSponsorProfile: vi.fn().mockResolvedValue(null),
+        getCourseReadingTranslation: vi.fn(async () => ({title: 'Unit 5', content: 'Greek lesson', languageCode: 'el'})),
+        getModuleUnit: vi.fn().mockResolvedValue({
+          id: 'unit-5', title: 'Unit 5', minTier: 1, textContent: 'English lesson',
+          audioUrls: {'Elena (greek)': 'course-content/module-1/unit-5/audio/elena-greek.mp3'},
+          videoUrls: {},
+        }),
+      }},
+      {provide: AudioPlayerService, useValue: {activeTrack: signal(null), previewDuration: signal(0), isTrackAvailable: () => true, close: vi.fn(), pause: vi.fn(), prepareTrack: vi.fn(), formatTime: () => '0:00'}},
+    ]}).compileComponents();
+    const preferences = TestBed.inject(UserPreferencesService);
+    preferences.primaryLanguage.set('English');
+    preferences.primaryLanguageChosen.set(true);
+    preferences.secondaryLanguage.set('Greek');
+    const fixture = TestBed.createComponent(CourseUnitComponent);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(fixture.componentInstance.loading()).toBe(false));
+    fixture.detectChanges();
+    const labels = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('app-mentor-audio option')).map(option => option.textContent?.trim());
+    expect(labels.some(label => label?.includes('Mateo - Greek'))).toBe(true);
+    expect(labels.some(label => label?.includes('Elena - Greek'))).toBe(false);
   });
 
 });

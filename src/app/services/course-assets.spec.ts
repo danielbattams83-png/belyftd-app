@@ -17,7 +17,7 @@ describe('buildCourseMediaStoragePath', () => {
 describe('production mentor labels', () => {
   it('uses the confirmed language for Hannah and Steve', () => {
     expect(parseMentorLabel('Hannah')).toEqual({mentorName: 'Hannah', language: 'English'});
-    expect(parseMentorLabel('Steve')).toEqual({mentorName: 'Steve', language: 'English'});
+    expect(parseMentorLabel('Steve')).toEqual({mentorName: 'Steve', language: 'French'});
   });
   it('normalizes all multilingual mentor variants', () => {
     expect(parseMentorLabel('Sophie (english)')).toEqual({mentorName: 'Sophie', language: 'English'});
@@ -29,11 +29,11 @@ describe('production mentor labels', () => {
 
 it('rejects placeholder mentors and unsupported production languages', () => {
   expect(isProductionMentorVariant('Marcus (English)')).toBe(false);
-  expect(isProductionMentorVariant('Sophie (Swahili)')).toBe(false);
-  expect(isProductionMentorVariant('Omari (Chinese)')).toBe(false);
-  expect(isProductionMentorVariant('Sophie (EN)')).toBe(false);
-  expect(isProductionMentorVariant('Sophie (english)')).toBe(false);
-  for (const label of ['Hannah', 'Steve', 'Sophie (ZH)', 'Sophie (Cantonese)', 'Omari (EN)', 'Omari (SW)', 'Omari (Portuguese)']) {
+  expect(isProductionMentorVariant('Sophie (Swahili)')).toBe(true);
+  expect(isProductionMentorVariant('Omari (Chinese)')).toBe(true);
+  expect(isProductionMentorVariant('Sophie (EN)')).toBe(true);
+  expect(isProductionMentorVariant('Sophie (english)')).toBe(true);
+  for (const label of ['Hannah', 'Steve', 'Sophie (Cantonese)', 'Omari (SW)', 'Omari (Portuguese)']) {
     expect(isProductionMentorVariant(label)).toBe(true);
   }
 });
