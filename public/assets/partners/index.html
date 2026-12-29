@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Lyft'd — Our Partners">
+<title>Lyft'd — Our Partners</title>
+<style>
+  @font-face {
+    font-family: "Outfit";
+    src: url("outfit.ttf") format("truetype");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+
+  :root {
+    --bg: #f8fafc;
+    --ink: #0f172b;
+    --muted: #475569;
+    --card: #333333;
+    --pill-bg: #2f424f;
+    --pill-fg: #bfe6ff;
+    --orange: #f97316;
+    --orange-soft: #fdba74;
+    --blue: #38bdf8;
+    --blue-soft: #93d8fb;
+    --radius: 22px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+  button { font-family: inherit; }
+  [hidden] { display: none !important; }
+
+  .partners {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 48px 48px 56px;
+  }
+  .partners__head { margin-bottom: 32px; }
+  .partners__title {
+    margin: 0 0 10px;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .partners__sub {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 400;
+    color: #3f4a5c;
+  }
+
+  /* =========================================================
+     Compact banner cards (Option B)
+     ========================================================= */
+  .partner-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .pcard {
+    appearance: none; border: 0; padding: 0; margin: 0;
+    background: none; color: inherit; text-align: inherit;
+    cursor: pointer; font: inherit;
+    width: 100%;
+  }
+  .pcard:focus-visible { outline: 3px solid var(--accent, #7dd3fc); outline-offset: 3px; border-radius: 20px; }
+
+  .tile-b {
+    --accent: #f97316;
+    position: relative;
+    display: flex; flex-direction: column;
+    text-align: left;
+    border-radius: 20px;
+    background: #fff;
+    border: 1px solid #e6ebf2;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(15,23,43,.04), 0 12px 26px -20px rgba(15,23,43,.4);
+    transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s, border-color .35s;
+  }
+  .tile-b:hover {
+    transform: translateY(-6px);
+    border-color: color-mix(in srgb, var(--accent) 40%, #e6ebf2);
+    box-shadow: 0 18px 34px -18px rgba(15,23,43,.42);
+  }
+  .tile-b__cover {
+    position: relative;
+    height: 118px;
+    overflow: hidden;
+    background: #1f2937;
+  }
+  .tile-b__cover img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform .7s cubic-bezier(.2,.7,.2,1);
+  }
+  .tile-b:hover .tile-b__cover img { transform: scale(1.06); }
+  .tile-b__cover::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(15,23,43,.05), rgba(15,23,43,.28));
+    pointer-events: none;
+  }
+  .tile-b__grad { position: absolute; inset: 0; }
+  .tile-b__pattern {
+    position: absolute; inset: 0; opacity: .35;
+    background-image:
+      radial-gradient(circle at 18% 30%, rgba(255,255,255,.35) 0 1.5px, transparent 2px),
+      radial-gradient(circle at 72% 62%, rgba(255,255,255,.28) 0 1.5px, transparent 2px),
+      linear-gradient(135deg, rgba(255,255,255,.12) 0 1px, transparent 1px);
+    background-size: 28px 28px, 36px 36px, 18px 18px;
+  }
+  .tile-b__body {
+    position: relative;
+    padding: 46px 16px 16px;
+    display: flex; flex-direction: column; flex: 1;
+    min-height: 168px;
+  }
+  .tile-b__logo {
+    position: absolute;
+    left: 16px; top: -34px;
+    width: 68px; height: 68px; border-radius: 50%;
+    background: #fff;
+    display: grid; place-items: center;
+    overflow: hidden;
+    box-shadow: 0 8px 18px -8px rgba(15,23,43,.45), 0 0 0 3px #fff;
+    z-index: 2;
+  }
+  .tile-b__logo img { width: 100%; height: 100%; object-fit: cover; }
+  .tile-b__logo--contain { border-radius: 16px; padding: 8px 7px; width: 78px; }
+  .tile-b__logo--contain img { object-fit: contain; }
+  .tile-b__logo--wide { width: 112px; height: 56px; border-radius: 14px; padding: 7px 10px; top: -28px; }
+  .tile-b__logo--wide img { object-fit: contain; }
+  .tile-b__name {
+    margin: 0;
+    font-size: 16.5px; font-weight: 700; letter-spacing: -0.015em;
+    line-height: 1.25; color: var(--ink);
+    min-height: 2.5em;
+  }
+  .tile-b__badge {
+    margin-top: 10px;
+    align-self: flex-start;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 12%, #f8fafc);
+    color: color-mix(in srgb, var(--accent) 72%, #0f172b);
+    font-size: 11.5px; font-weight: 600;
+    line-height: 1.25;
+    border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .tile-b__more {
+    margin-top: auto;
+    padding-top: 14px;
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 13px; font-weight: 600;
+    color: #64748b;
+    transition: color .25s;
+  }
+  .tile-b__more svg { width: 14px; height: 14px; transition: transform .25s; }
+  .tile-b:hover .tile-b__more, .tile-b:focus-visible .tile-b__more { color: var(--ink); }
+  .tile-b:hover .tile-b__more svg, .tile-b:focus-visible .tile-b__more svg { transform: translateX(3px); }
+
+  /* =========================================================
+     Footer area (as in the current app)
+     ========================================================= */
+  .foot {
+    margin-top: 42px;
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+  }
+  .tour {
+    display: inline-flex; align-items: center; gap: 14px;
+    padding: 8px 12px 8px 14px;
+    border: 1px solid #e5e9f0; border-radius: 12px; background: #fff;
+    color: #4f46e5; font-size: 13.5px; font-weight: 500;
+  }
+  .tour__btn {
+    appearance: none; border: 0; background: none; padding: 0;
+    color: inherit; font: inherit; cursor: pointer;
+  }
+  .tour label { display: inline-flex; align-items: center; gap: 6px; color: #475569; font-weight: 400; cursor: pointer; }
+  .videos {
+    width: 100%;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  }
+  .videos button {
+    appearance: none;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    height: 52px; border-radius: 12px;
+    background: #fff; border: 1px solid #e5e9f0;
+    color: #334155; font-size: 14.5px; font-weight: 500;
+    cursor: pointer;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .videos button:hover { border-color: #cbd5e1; box-shadow: 0 8px 18px -14px rgba(15,23,43,.4); }
+  .videos svg { width: 18px; height: 18px; }
+  .legal { font-size: 12.5px; color: #64748b; }
+  .legal a { color: inherit; text-decoration: none; }
+  .legal a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .legal i { font-style: normal; padding: 0 8px; color: #94a3b8; }
+  .tour__btn:focus-visible, .videos button:focus-visible, .legal a:focus-visible,
+  .tour input:focus-visible {
+    outline: 3px solid #7dd3fc; outline-offset: 3px; border-radius: 6px;
+  }
+
+  /* =========================================================
+     Expanded partner cards (modal content)
+     ========================================================= */
+  .card {
+    --accent: var(--orange);
+    --accent-soft: var(--orange-soft);
+    --media-h: 290px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    border-radius: var(--radius);
+    overflow: hidden;
+    color: #fff;
+    box-shadow: 0 1px 2px rgba(15, 23, 43, .08), 0 10px 30px -18px rgba(15, 23, 43, .35);
+    isolation: isolate;
+  }
+  .card::after {
+    content: "";
+    position: absolute; inset: 0 0 auto 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), transparent 70%);
+    z-index: 5;
+  }
+  .card__media {
+    position: relative;
+    height: var(--media-h);
+    overflow: hidden;
+    background: #1f1f1f;
+  }
+  .card__media img.bg { width: 100%; height: 100%; object-fit: cover; }
+  .card__media::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--overlay, none); }
+
+  .card__loc {
+    position: absolute; top: 18px; left: 20px; z-index: 3;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px 6px 10px;
+    border-radius: 999px;
+    background: rgba(15, 23, 43, .55);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,.18);
+    color: #fff; font-size: 13px; font-weight: 500; letter-spacing: .01em;
+  }
+  .card__loc svg { width: 14px; height: 14px; color: var(--accent-soft); }
+
+  .logo-badge {
+    position: absolute; z-index: 4;
+    right: 24px; top: calc(var(--media-h) - 70px);
+    display: grid; place-items: center;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 10px 24px -10px rgba(0,0,0,.55), 0 0 0 1px rgba(15,23,43,.06);
+  }
+  .logo-badge--square { width: 104px; height: 104px; padding: 10px; }
+  .logo-badge--square img { width: 100%; height: 100%; object-fit: contain; }
+  .logo-badge--wide { width: 196px; height: 84px; padding: 12px 16px; top: calc(var(--media-h) - 54px); }
+  .logo-badge--wide img { width: 100%; height: 100%; object-fit: contain; }
+
+  .card__body { display: flex; flex-direction: column; flex: 1; padding: 26px 30px 28px; }
+  .card__eyebrow {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin: 14px 0 10px;
+    min-height: 28px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--pill-bg);
+    color: var(--pill-fg);
+    font-size: 13px; font-weight: 500;
+    white-space: nowrap;
+  }
+  .pill::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+  .card__name {
+    margin: 0 0 4px;
+    font-size: 28px; font-weight: 700; letter-spacing: -0.015em;
+    color: #fff;
+  }
+  .card__org { margin: 0; font-size: 14.5px; color: #c9d1dc; }
+
+  .quote { margin: 20px 0 0; padding: 0; border: 0; }
+  .quote__text {
+    margin: 0;
+    font-size: 30px; line-height: 1.12; font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+  .quote__accent { position: relative; display: inline-block; color: var(--accent); padding-bottom: 10px; }
+  .quote__accent svg {
+    position: absolute; left: -2%; bottom: 0; width: 104%; height: 10px;
+    overflow: visible;
+  }
+  .quote__accent svg path { stroke: var(--accent); }
+  .quote--quoted .quote__text { font-size: 26px; font-weight: 700; }
+
+  .card__desc { margin: 18px 0 0; font-size: 15.5px; line-height: 1.6; color: #d6dce5; }
+
+  .contacts {
+    list-style: none; margin: 22px 0 0; padding: 18px 0 0;
+    border-top: 1px solid rgba(255,255,255,.10);
+    display: grid; gap: 10px;
+  }
+  .contacts li { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .contacts .ico {
+    flex: 0 0 auto;
+    width: 32px; height: 32px; border-radius: 10px;
+    display: grid; place-items: center;
+    background: rgba(255,255,255,.07);
+    color: var(--accent-soft);
+  }
+  .contacts .ico svg { width: 16px; height: 16px; }
+  .contacts a, .contacts span.txt { font-size: 15px; color: #eef2f7; text-decoration: none; overflow-wrap: anywhere; }
+  .contacts a:hover { color: var(--accent-soft); text-decoration: underline; text-underline-offset: 3px; }
+
+  .card__actions {
+    margin-top: auto;
+    padding-top: 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    flex-wrap: wrap;
+  }
+  .socials { display: flex; gap: 10px; }
+  .socials a {
+    width: 40px; height: 40px; border-radius: 12px;
+    display: grid; place-items: center;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.10);
+    color: #e6ebf2;
+    transition: background .25s, color .25s, transform .25s, border-color .25s;
+  }
+  .socials a svg { width: 18px; height: 18px; }
+  .socials a:hover { background: var(--accent); border-color: var(--accent); color: #0f172b; transform: translateY(-2px); }
+
+  .cta {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 20px;
+    border-radius: 999px;
+    background: #fff; color: #1f1f1f;
+    font-size: 15px; font-weight: 600; text-decoration: none;
+    border: 0; cursor: pointer;
+    transition: background .25s, transform .25s, box-shadow .25s;
+  }
+  .cta svg { width: 16px; height: 16px; transition: transform .25s; }
+  .cta:hover { background: var(--accent); color: #0f172b; box-shadow: 0 8px 20px -8px var(--accent); }
+  .cta:hover svg { transform: translate(2px, -2px); }
+
+  a:focus-visible, .cta:focus-visible { outline: 3px solid var(--accent, #7dd3fc); outline-offset: 3px; border-radius: 8px; }
+  .modal a:focus-visible, .modal .cta:focus-visible { outline-color: #fff; }
+
+  /* =========================================================
+     Modal / mobile sheet
+     ========================================================= */
+  .modal {
+    position: fixed; inset: 0; z-index: 50;
+    display: grid; place-items: center;
+    padding: 28px 20px;
+    opacity: 0; visibility: hidden;
+    transition: opacity .28s ease, visibility .28s ease;
+  }
+  .modal.is-open { opacity: 1; visibility: visible; }
+  .modal__backdrop {
+    position: absolute; inset: 0;
+    background: rgba(15, 23, 43, .55);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  .modal__dialog {
+    position: relative; z-index: 1;
+    width: min(620px, 100%);
+    max-height: calc(100vh - 48px);
+    max-height: calc(100dvh - 48px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: 24px;
+    transform: translateY(18px) scale(.97);
+    transition: transform .38s cubic-bezier(.2,.7,.2,1);
+    outline: none;
+    scrollbar-width: thin;
+  }
+  .modal.is-open .modal__dialog { transform: none; }
+  .modal__dialog .card { box-shadow: 0 30px 70px -24px rgba(0,0,0,.65); }
+  .modal__close {
+    position: absolute; z-index: 8;
+    top: 14px; right: 14px;
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.28);
+    background: rgba(15, 23, 43, .55);
+    color: #fff;
+    display: grid; place-items: center;
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  .modal__close svg { width: 18px; height: 18px; }
+  .modal__close:hover { background: #fff; color: #0f172b; }
+  .modal__close:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .modal__panel { display: flex; flex-direction: column; }
+  .modal__panel > * { flex: 1 0 auto; }
+
+  /* simple expanded view for partners without full details */
+  .simple {
+    --accent: #c026d3;
+    position: relative;
+    background: linear-gradient(180deg, #3a3a3a, #2b2b2b);
+    color: #fff;
+    border-radius: 24px;
+    overflow: hidden;
+    padding: 42px 32px 32px;
+    text-align: center;
+    box-shadow: 0 30px 70px -24px rgba(0,0,0,.65);
+  }
+  .simple::before {
+    content: "";
+    position: absolute; inset: 0 0 auto 0; height: 180px;
+    background: radial-gradient(80% 120% at 50% 0%, color-mix(in srgb, var(--accent) 38%, transparent), transparent 70%);
+    pointer-events: none;
+  }
+  .simple::after {
+    content: "";
+    position: absolute; inset: 0 0 auto 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), transparent 70%);
+  }
+  .simple__logo {
+    position: relative;
+    width: 112px; height: 112px; border-radius: 50%;
+    margin: 8px auto 18px;
+    background: #fff;
+    overflow: hidden;
+    box-shadow: 0 12px 28px -12px rgba(0,0,0,.7), 0 0 0 5px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .simple__logo img { width: 100%; height: 100%; object-fit: cover; }
+  .simple__logo--contain, .simple__logo--wide { border-radius: 18px; padding: 10px; }
+  .simple__logo--contain img, .simple__logo--wide img { object-fit: contain; }
+  .simple__logo--wide { width: 196px; height: 84px; }
+  .simple__name { position: relative; margin: 0 0 12px; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+  .simple .pill { position: relative; }
+  .simple__actions { position: relative; margin-top: 26px; display: flex; justify-content: center; }
+
+  html.modal-open, body.modal-open { overflow: hidden; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+
+  /* =========================================================
+     Responsive
+     ========================================================= */
+  @media (max-width: 1100px) {
+    .partner-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  }
+  @media (max-width: 900px) {
+    .partners { padding: 40px 32px 48px; }
+  }
+  @media (max-width: 760px) {
+    .partner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .partners { padding: 28px 16px 40px; }
+    .partners__head { margin-bottom: 24px; }
+    .partners__title { font-size: 26px; }
+    .partners__sub { font-size: 16px; }
+    .partner-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .tile-b { border-radius: 18px; }
+    .tile-b__cover { height: 92px; }
+    .tile-b__body { padding: 38px 12px 14px; min-height: 150px; }
+    .tile-b__logo { left: 12px; top: -28px; width: 56px; height: 56px; }
+    .tile-b__logo--contain { width: 62px; }
+    .tile-b__logo--wide { width: 96px; height: 48px; top: -24px; left: 12px; }
+    .tile-b__name { font-size: 15px; min-height: 2.5em; }
+    .tile-b__badge { font-size: 10.5px; padding: 4px 8px; }
+    .partner-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .videos { grid-template-columns: 1fr; }
+
+    /* full-screen sheet */
+    .modal { padding: 0; align-items: end; }
+    .modal__dialog {
+      width: 100%;
+      max-height: 100vh;
+      max-height: 100dvh;
+      height: 100vh;
+      height: 100dvh;
+      border-radius: 0;
+      transform: translateY(28px);
+    }
+    .modal__panel { min-height: 100%; }
+    .modal__dialog .card, .simple { border-radius: 0; }
+    .modal__close { top: 12px; right: 12px; }
+    .simple { padding-top: 72px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+    .card { --media-h: 220px; }
+    .card__loc { top: 14px; left: 14px; font-size: 12.5px; }
+    .logo-badge--square { width: 84px; height: 84px; right: 18px; top: calc(var(--media-h) - 56px); border-radius: 16px; padding: 8px; }
+    .logo-badge--wide { width: 160px; height: 70px; right: 18px; top: calc(var(--media-h) - 44px); padding: 10px 14px; border-radius: 16px; }
+    .card__body { padding: 20px 20px 22px; }
+    .card__eyebrow { margin-top: 10px; }
+    .card__name { font-size: 25px; }
+    .quote__text { font-size: 26px; }
+    .quote--quoted .quote__text { font-size: 23px; }
+    .card__desc { font-size: 15px; }
+    .contacts a, .contacts span.txt { font-size: 14.5px; }
+    .card__actions { padding-top: 20px; }
+  }
+</style>
+</head>
+<body>
+<main class="partners" id="page">
+  <header class="partners__head">
+    <h1 class="partners__title">Our Partners</h1>
+    <p class="partners__sub">Together with the organizations powering community mentorship.</p>
+  </header>
+
+  <section aria-label="Partner organizations">
+    <div class="partner-grid" id="partner-grid">
+      <!-- Cards are rendered from the PARTNERS array below -->
+    </div>
+    <noscript><p>Please enable JavaScript to see our partners.</p></noscript>
+  </section>
+
+  <footer class="foot">
+    <div class="tour">
+      <button class="tour__btn" type="button">Replay App Tour</button>
+      <label><input type="checkbox"> Don&rsquo;t show</label>
+    </div>
+    <div class="videos">
+      <button type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10" opacity=".15"/><path d="M10 8.5v7l6-3.5z"/></svg> App Walkthrough Video</button>
+      <button type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="6" width="14" height="12" rx="2" opacity=".2"/><path d="M17 10l4-2v8l-4-2z"/><rect x="3" y="6" width="14" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg> App Explainer Video</button>
+      <button type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="6" width="14" height="12" rx="2" opacity=".2"/><path d="M17 10l4-2v8l-4-2z"/><rect x="3" y="6" width="14" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg> App Investor Video</button>
+    </div>
+    <div class="legal"><a href="#">Privacy Policy</a> <i>&bull;</i> <a href="#">Terms of Service</a> <i>&bull;</i> <a href="mailto:info@lifted-app.com">info@lifted-app.com</a></div>
+  </footer>
+</main>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal__backdrop" data-close></div>
+  <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+    <button class="modal__close" type="button" data-close aria-label="Close partner details">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="modal__panel" id="modal-panel"></div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   PARTNER DATA — edit this array to add, remove or change partners.
+   ===================================================================== */
+const PARTNERS = [
+  {
+    id: "iafrika",
+    name: "I-Afrika",
+    subtitle: "Immanuel Afrika",
+    badge: "Community Impact Partner",
+    location: "Nairobi, Kenya",
+    colors: { accent: "#f97316", accentSoft: "#fdba74" },
+    logo: { src: "iafrika_logo.webp", alt: "I-Afrika logo", shape: "contain", expanded: "iafrika_logo.webp", expandedShape: "square" },
+    banner: { type: "image", src: "iafrika_hero.webp", alt: "Children supported by I-Afrika smiling together on the grass", position: "50% 62%",
+              overlay: "linear-gradient(180deg, rgba(20,16,14,.15) 0%, rgba(20,16,14,0) 35%, rgba(51,51,51,.55) 78%, #333 100%), linear-gradient(120deg, rgba(249,115,22,.22), rgba(249,115,22,0) 55%)" },
+    quote: { before: "The streets are no place for ", highlight: "any child", after: "", quoted: false },
+    description: "Supporting street-connected children in Nairobi with a safe transition house, schooling and a pathway to graduation, so every child has a place to belong and grow.",
+    contacts: [
+      { type: "email", label: "Email", value: "immanuelafrika@gmail.com", href: "mailto:immanuelafrika@gmail.com" },
+      { type: "phone", label: "Phone", value: "+254 721 558 578", href: "tel:+254721558578" },
+      { type: "address", label: "Address", value: "PO Box 1660-00502, Karen, Kenya" }
+    ],
+    socials: [
+      { type: "facebook", href: "https://www.facebook.com/IAfrikaNFP", label: "I-Afrika on Facebook" },
+      { type: "instagram", href: "https://www.instagram.com/iafrikanairobi", label: "I-Afrika on Instagram" },
+      { type: "website", href: "https://www.immanuelafrika.org/", label: "I-Afrika website" }
+    ],
+    url: "https://www.immanuelafrika.org/"
+  },
+  {
+    id: "uwm",
+    name: "United World Ministries",
+    subtitle: "A relationally based global fellowship",
+    badge: "Global Ministry Partner",
+    location: "Springwood, QLD, Australia",
+    colors: { accent: "#38bdf8", accentSoft: "#93d8fb", cardAccent: "#0ea5e9" },
+    logo: { src: "uwm_logo_trim.webp", alt: "United World Ministries logo", shape: "wide", expanded: "uwm_logo.webp", expandedShape: "wide" },
+    banner: { type: "image", src: "uwm_world_map.webp", alt: "", position: "50% 45%",
+              overlay: "linear-gradient(180deg, rgba(10,25,45,.10) 0%, rgba(12,30,55,.25) 45%, rgba(51,51,51,.75) 82%, #333 100%), linear-gradient(120deg, rgba(14,60,110,.35), rgba(14,60,110,0) 60%)" },
+    quote: { before: "Uniting communities and spreading the ", highlight: "word of Jesus", after: "", quoted: true },
+    description: "Giving spiritual covering and support to churches, ministries and ministers, with ambassadors in El Salvador, Sierra Leone, Kenya, Uganda, Ghana and Fiji.",
+    contacts: [
+      { type: "email", label: "Email", value: "info@uwm.org.au", href: "mailto:info@uwm.org.au" },
+      { type: "phone", label: "Phone", value: "+61 7 3416 2032", href: "tel:+61734162032" },
+      { type: "address", label: "Address", value: "13 Watland St, Springwood QLD 4127, Australia" }
+    ],
+    socials: [
+      { type: "facebook", href: "https://www.facebook.com/unitedworldministries/", label: "United World Ministries on Facebook" },
+      { type: "instagram", href: "https://www.instagram.com/unitedworldministries/", label: "United World Ministries on Instagram" },
+      { type: "website", href: "https://uwm.org.au", label: "United World Ministries website" }
+    ],
+    url: "https://uwm.org.au"
+  },
+  {
+    id: "harbour",
+    name: "Harbour City Rowing Club",
+    subtitle: "",
+    badge: "Official Performance Partner",
+    colors: { accent: "#c026d3", simpleAccent: "#d946ef" },
+    logo: { src: "assets/logo_harbour_city.webp", alt: "Harbour City Rowing Club logo", shape: "circle" },
+    banner: { type: "gradient", css: "linear-gradient(135deg,#6d28d9 0%,#c026d3 48%,#f0abfc 100%)" },
+    url: "#"
+  },
+  {
+    id: "ironbark",
+    name: "Ironbark Netball Association",
+    subtitle: "",
+    badge: "Official Pathways Partner",
+    colors: { accent: "#0d9488", simpleAccent: "#2dd4bf" },
+    logo: { src: "assets/logo_ironbark.webp", alt: "Ironbark Netball Association logo", shape: "circle" },
+    banner: { type: "gradient", css: "linear-gradient(135deg,#0f3d3a 0%,#0f766e 46%,#5eead4 100%)" },
+    url: "#"
+  },
+  {
+    id: "phoenix",
+    name: "Phoenix Project Design Solutions",
+    subtitle: "",
+    badge: "Official Design Partner",
+    colors: { accent: "#dc2626", simpleAccent: "#ef4444" },
+    logo: { src: "assets/logo_phoenix.webp", alt: "Phoenix Project Design Solutions logo", shape: "circle" },
+    banner: { type: "gradient", css: "linear-gradient(135deg,#7f1d1d 0%,#ea580c 52%,#fdba74 100%)" },
+    url: "#"
+  }
+];
+
+(function () {
+  "use strict";
+
+  /* ---------- helpers ---------- */
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const isExternal = (href) => /^https?:/i.test(href || "");
+  const linkAttrs = (href) => isExternal(href) ? ' target="_blank" rel="noopener"' : "";
+
+  const ICONS = {
+    arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    external: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+    email: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg>',
+    address: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+    facebook: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3Z"/></svg>',
+    instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+    website: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+    swoosh: '<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 8 C 40 3, 80 3, 118 6 C 140 8, 160 7, 176 4 C 182 3, 190 4, 197 6" fill="none" stroke-width="3.2" stroke-linecap="round"/></svg>'
+  };
+
+  // A partner gets the full expanded card when it has a description; otherwise the simple view.
+  const hasFullDetails = (p) => Boolean(p.description);
+
+  /* ---------- compact banner cards ---------- */
+  function cardHTML(p) {
+    const b = p.banner || {};
+    const cover = b.type === "image"
+      ? '<img src="' + esc(b.src) + '" alt="' + esc(b.alt || "") + '"' + (b.position ? ' style="object-position:' + esc(b.position) + '"' : "") + ' loading="lazy">'
+      : '<span class="tile-b__grad" style="background:' + esc(b.css || "linear-gradient(135deg,#334155,#64748b)") + '"></span><span class="tile-b__pattern"></span>';
+    const shape = p.logo.shape === "wide" ? " tile-b__logo--wide" : p.logo.shape === "contain" || p.logo.shape === "square" ? " tile-b__logo--contain" : "";
+    const accent = p.colors.cardAccent || p.colors.accent;
+    return '<button class="pcard tile-b" type="button" data-partner="' + esc(p.id) + '" style="--accent:' + esc(accent) + '" aria-haspopup="dialog" aria-label="' + esc(p.name + ", " + p.badge + ". Learn more") + '">' +
+      '<span class="tile-b__cover">' + cover + "</span>" +
+      '<span class="tile-b__body">' +
+        '<span class="tile-b__logo' + shape + '"><img src="' + esc(p.logo.src) + '" alt=""></span>' +
+        '<span class="tile-b__name">' + esc(p.name) + "</span>" +
+        '<span class="tile-b__badge">' + esc(p.badge) + "</span>" +
+        '<span class="tile-b__more">Learn more ' + ICONS.arrow + "</span>" +
+      "</span>" +
+    "</button>";
+  }
+
+  const grid = document.getElementById("partner-grid");
+  grid.innerHTML = PARTNERS.map(cardHTML).join("");
+
+  /* ---------- expanded views ---------- */
+  function fullHTML(p) {
+    const b = p.banner || {};
+    const q = p.quote;
+    const logoSrc = p.logo.expanded || p.logo.src;
+    const logoShape = p.logo.expandedShape || "square";
+    const contacts = (p.contacts || []).map((c) =>
+      "<li><span class=\"ico\">" + (ICONS[c.type] || ICONS.pin) + "</span>" +
+      (c.href ? '<a href="' + esc(c.href) + '">' + esc(c.value) + "</a>" : '<span class="txt">' + esc(c.value) + "</span>") +
+      "</li>").join("");
+    const socials = (p.socials || []).map((s) =>
+      '<a href="' + esc(s.href) + '"' + linkAttrs(s.href) + ' aria-label="' + esc(s.label) + '">' + (ICONS[s.type] || ICONS.website) + "</a>").join("");
+    const quote = q
+      ? '<blockquote class="quote' + (q.quoted ? " quote--quoted" : "") + '"><p class="quote__text">' +
+        (q.quoted ? "&ldquo;" : "") + esc(q.before) +
+        '<span class="quote__accent">' + esc(q.highlight) + ICONS.swoosh + "</span>" +
+        esc(q.after) + (q.quoted ? "&rdquo;" : "") + "</p></blockquote>"
+      : "";
+    return '<article class="card" style="--accent:' + esc(p.colors.accent) + ";--accent-soft:" + esc(p.colors.accentSoft || p.colors.accent) + '">' +
+      '<div class="card__media">' +
+        '<img class="bg" src="' + esc(b.src) + '" alt="' + esc(b.alt || "") + '"' + (b.position ? ' style="object-position:' + esc(b.position) + '"' : "") + ">" +
+        (p.location ? '<span class="card__loc">' + ICONS.pin + esc(p.location) + "</span>" : "") +
+      "</div>" +
+      '<div class="logo-badge logo-badge--' + esc(logoShape) + '"><img src="' + esc(logoSrc) + '" alt="' + esc(p.logo.alt) + '"></div>' +
+      '<div class="card__body">' +
+        '<div class="card__eyebrow"><span class="pill">' + esc(p.badge) + "</span></div>" +
+        '<h2 class="card__name" id="modal-title">' + esc(p.name) + "</h2>" +
+        (p.subtitle ? '<p class="card__org">' + esc(p.subtitle) + "</p>" : "") +
+        quote +
+        (p.description ? '<p class="card__desc">' + esc(p.description) + "</p>" : "") +
+        (contacts ? '<ul class="contacts">' + contacts + "</ul>" : "") +
+        '<div class="card__actions">' +
+          '<div class="socials">' + socials + "</div>" +
+          (isExternal(p.url) ? '<a class="cta" href="' + esc(p.url) + '"' + linkAttrs(p.url) + ">Visit partner " + ICONS.external + "</a>" : "") +
+        "</div>" +
+      "</div>" +
+    "</article>";
+  }
+
+  function simpleHTML(p) {
+    const accent = p.colors.simpleAccent || p.colors.accent;
+    const url = p.url || "";
+    const shape = (p.logo.expandedShape || p.logo.shape) === "wide" ? " simple__logo--wide" : (p.logo.expandedShape || p.logo.shape) === "contain" || (p.logo.expandedShape || p.logo.shape) === "square" ? " simple__logo--contain" : "";
+    return '<article class="simple" style="--accent:' + esc(accent) + '">' +
+      '<div class="simple__logo' + shape + '"><img src="' + esc(p.logo.expanded || p.logo.src) + '" alt="' + esc(p.logo.alt) + '"></div>' +
+      '<h2 class="simple__name" id="modal-title">' + esc(p.name) + "</h2>" +
+      '<span class="pill">' + esc(p.badge) + "</span>" +
+      (isExternal(url) ? '<div class="simple__actions"><a class="cta" href="' + esc(url) + '"' + linkAttrs(url) + ">Visit partner " + ICONS.external + "</a></div>" : "") +
+    "</article>";
+  }
+
+  // Apply the banner overlay tint used by the expanded cards.
+  function applyOverlay(p) {
+    const media = panel.querySelector(".card__media");
+    if (media && p.banner && p.banner.overlay) media.style.setProperty("--overlay", p.banner.overlay);
+  }
+
+  /* ---------- modal ---------- */
+  const modal = document.getElementById("modal");
+  const dialog = modal.querySelector(".modal__dialog");
+  const panel = document.getElementById("modal-panel");
+  const page = document.getElementById("page");
+  let lastFocus = null;
+  let closeTimer = null;
+
+  const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
+  function focusableEls() {
+    return Array.from(dialog.querySelectorAll(FOCUSABLE)).filter((el) => el.getClientRects().length > 0);
+  }
+
+  function lockScroll() {
+    const sbw = window.innerWidth - document.documentElement.clientWidth;
+    if (sbw > 0) document.body.style.paddingRight = sbw + "px";
+    document.documentElement.classList.add("modal-open");
+    document.body.classList.add("modal-open");
+  }
+  function unlockScroll() {
+    document.documentElement.classList.remove("modal-open");
+    document.body.classList.remove("modal-open");
+    document.body.style.paddingRight = "";
+  }
+
+  function openPartner(id, trigger) {
+    const p = PARTNERS.find((x) => x.id === id);
+    if (!p) return;
+    clearTimeout(closeTimer);
+    panel.innerHTML = hasFullDetails(p) ? fullHTML(p) : simpleHTML(p);
+    if (hasFullDetails(p)) applyOverlay(p);
+    lastFocus = trigger || document.activeElement;
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    page.inert = true;
+    lockScroll();
+    dialog.scrollTop = 0;
+    dialog.focus({ preventScroll: true });
+  }
+
+  function closeModal() {
+    if (!modal.classList.contains("is-open")) return;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    page.inert = false;
+    unlockScroll();
+    if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus({ preventScroll: true });
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    closeTimer = setTimeout(() => { if (!modal.classList.contains("is-open")) panel.innerHTML = ""; }, reduce ? 0 : 320);
+  }
+
+  grid.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-partner]");
+    if (btn) openPartner(btn.getAttribute("data-partner"), btn);
+  });
+  modal.querySelectorAll("[data-close]").forEach((el) => el.addEventListener("click", closeModal));
+
+  document.addEventListener("keydown", (e) => {
+    if (!modal.classList.contains("is-open")) return;
+    if (e.key === "Escape") { e.preventDefault(); closeModal(); return; }
+    if (e.key !== "Tab") return;
+    const els = focusableEls();
+    if (!els.length) { e.preventDefault(); dialog.focus(); return; }
+    const first = els[0], last = els[els.length - 1];
+    const active = document.activeElement;
+    if (e.shiftKey && (active === first || active === dialog || !dialog.contains(active))) {
+      e.preventDefault(); last.focus();
+    } else if (!e.shiftKey && (active === last || !dialog.contains(active))) {
+      e.preventDefault(); first.focus();
+    }
+  });
+
+  // Optional deep link: index.html?open=uwm
+  const open = new URLSearchParams(location.search).get("open");
+  if (open) openPartner(open, grid.querySelector('[data-partner="' + CSS.escape(open) + '"]'));
+})();
+</script>
+</body>
+</html>

@@ -30,8 +30,15 @@ const INTRO_SEEDS: readonly {lang: string; mentorId: string; languageLabel: stri
   {lang: 'yue-HK', mentorId: 'sophie', languageLabel: 'Cantonese'},
 ];
 
+const INTRO_CACHE_VERSION: Record<string, string> = {
+  'pt-BR': '2',
+  sw: '2',
+};
+
 export function mentorIntroPublicUrl(storagePath: string): string {
-  return `https://firebasestorage.googleapis.com/v0/b/${BUCKET}/o/${encodeURIComponent(storagePath)}?alt=media`;
+  const lang = storagePath.match(/mentor-intros\/([^/]+)\.mp4$/)?.[1];
+  const version = lang ? INTRO_CACHE_VERSION[lang] : undefined;
+  return `https://firebasestorage.googleapis.com/v0/b/${BUCKET}/o/${encodeURIComponent(storagePath)}?alt=media${version ? `&v=${version}` : ''}`;
 }
 
 function posterForMentor(mentorId: string): string {

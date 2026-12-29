@@ -1,27 +1,118 @@
-<section aria-label="Monthly subscription plans" class="paywall" id="partner-plans">
-  <p class="billing-note">Monthly subscriptions &middot; All prices in USD</p>
+<section class="paywall" id="partner-plans" aria-labelledby="plans-title">
+  <p class="plans-eyebrow">Subscriptions</p>
+  <h2 id="plans-title">Choose your plan</h2>
+  <p class="billing-note">Monthly subscriptions · All prices in USD</p>
+
   <div class="pricing-grid">
-    @for (plan of plans; track plan.tier) {
-      <article class="card plan" [class.popular]="plan.tier === 3" [class.selected]="selectedTier() === plan.tier" [id]="'partner-tier-' + plan.tier">
-        <div class="badge-slot">@if (plan.badge) { <span class="badge">{{ plan.badge }}</span> }</div>
-        <p class="tier">Tier {{ plan.tier }}</p>
-        <h2>{{ plan.name }}</h2>
-        <p class="price">{{ plan.price | currency:'USD':'symbol':'1.2-2' }}<span> USD/mo</span></p>
-        <ul>@for (feature of plan.features; track feature) { <li>{{ feature }}</li> }</ul>
-        <button type="button" (click)="choosePlan(plan)">Select Plan: {{ plan.name }}</button>
+    @for (plan of standardPlans; track plan.id) {
+      <article
+        class="plan"
+        [class.popular]="plan.featured"
+        [class.selected]="selectedTier() === plan.tier"
+        [class.current]="currentPlanId() === plan.id"
+        [id]="'partner-tier-' + plan.tier"
+      >
+        <div class="badge-slot">
+          @if (currentPlanId() === plan.id) {
+            <span class="badge badge--current">Current Plan</span>
+          } @else if (plan.badge) {
+            <span class="badge">{{ plan.badge }}</span>
+          }
+        </div>
+        <p class="one-liner">{{ plan.oneLiner }}</p>
+        <h3>{{ plan.name }}</h3>
+        <p class="price">{{ plan.price }}<span>{{ plan.priceSuffix }}</span></p>
+        <ul>
+          @for (feature of plan.features; track feature) {
+            <li>{{ feature }}</li>
+          }
+        </ul>
+        <button type="button" [attr.aria-label]="plan.ariaLabel" (click)="choosePlan(plan, $event.currentTarget)">
+          {{ plan.cta }}
+          @if (plan.featured) {
+            <span aria-hidden="true">→</span>
+          }
+        </button>
       </article>
     }
   </div>
+
+  @if (enterprisePlan; as plan) {
+    <article
+      class="enterprise"
+      [class.selected]="selectedTier() === plan.tier"
+      [class.current]="currentPlanId() === plan.id"
+      [id]="'partner-tier-' + plan.tier"
+    >
+      <div class="enterprise__intro">
+        <div class="badge-slot">
+          @if (currentPlanId() === plan.id) {
+            <span class="badge badge--current">Current Plan</span>
+          } @else if (plan.badge) {
+            <span class="badge">{{ plan.badge }}</span>
+          }
+        </div>
+        <p class="one-liner">{{ plan.oneLiner }}</p>
+        <h3>{{ plan.name }}</h3>
+        <p class="price">{{ plan.price }}<span>{{ plan.priceSuffix }}</span></p>
+        <button type="button" class="enterprise__cta" [attr.aria-label]="plan.ariaLabel" (click)="choosePlan(plan, $event.currentTarget)">
+          {{ plan.cta }}
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+      <div class="enterprise__features">
+        <p class="enterprise__lead">{{ plan.leadIn }}</p>
+        <ul>
+          @for (feature of plan.features; track feature) {
+            <li>{{ feature }}</li>
+          }
+        </ul>
+      </div>
+    </article>
+  }
+
+  <p class="plans-note">Cancel anytime · Subscriptions launching soon</p>
 </section>
 
 @if (checkoutPlan(); as plan) {
-  <div class="modal-backdrop checkout-overlay">
-    <section class="dialog-panel checkout-dialog" role="dialog" aria-modal="true" aria-labelledby="checkout-title" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" (keydown.escape)="checkoutPlan.set(null)">
-      <h2 id="checkout-title">Checkout - {{ plan.name }}</h2>
-      <p>{{ plan.price | currency:'USD':'symbol':'1.2-2' }} USD per month</p>
-      <p class="checkout-access">Includes all units in Modules 1-{{ plan.moduleAccess }}{{ plan.tier >= 3 ? ' and supplemental reading' : '' }}.</p>
-      <p>Secure checkout is coming soon. This demo does not collect payment or activate a subscription.</p>
-      <button type="button" (click)="checkoutPlan.set(null)">Back to plans</button>
+  <div class="modal-backdrop checkout-overlay" (click)="closeCheckout()">
+    <section
+      class="dialog-panel checkout-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="checkout-title"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+      (click)="$event.stopPropagation()"
+      (keydown.escape)="closeCheckout()"
+    >
+      <h2 id="checkout-title">Checkout isn’t connected yet</h2>
+      <p>{{ plan.name }} · {{ plan.price }} {{ plan.priceSuffix }}</p>
+      <p>Secure checkout is coming soon. This preview does not collect payment or activate a subscription.</p>
+      <button type="button" (click)="closeCheckout()">Close</button>
+    </section>
+  </div>
+}
+
+@if (inquiryOpen()) {
+  <div class="modal-backdrop checkout-overlay" (click)="closeInquiry()">
+    <section
+      class="dialog-panel checkout-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="inquiry-title"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+      (click)="$event.stopPropagation()"
+      (keydown.escape)="closeInquiry()"
+    >
+      <h2 id="inquiry-title">Enterprise Sponsor inquiry</h2>
+      <p>Tell us about your organization and we’ll follow up about co-branded sponsorship.</p>
+      <p>
+        Email
+        <a [href]="enterpriseMailto">info@lifted-app.com</a>
+      </p>
+      <button type="button" (click)="closeInquiry()">Close</button>
     </section>
   </div>
 }

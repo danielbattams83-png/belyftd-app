@@ -1,76 +1,174 @@
-import {ChangeDetectionStrategy, Component, inject, signal} from '@angular/core';
-import {FirebaseService} from '../services/firebase.service';
-import {Tier4PartnerDocument} from '../models/firestore.models';
+import {A11yModule} from '@angular/cdk/a11y';
+import {Overlay, OverlayRef} from '@angular/cdk/overlay';
+import {TemplatePortal} from '@angular/cdk/portal';
+import {isPlatformBrowser} from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  PLATFORM_ID,
+  TemplateRef,
+  ViewContainerRef,
+  ViewEncapsulation,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {ActivatedRoute, Router} from '@angular/router';
+import {
+  COMMUNITY_PARTNERS,
+  CommunityPartner,
+  PartnerQuote,
+  findCommunityPartner,
+  isExternalPartnerUrl,
+  partnerQuoteParts,
+} from '../models/partners';
 
 @Component({
   selector: 'app-partners-directory',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <section aria-labelledby="our-partners-title">
-      <h2 id="our-partners-title">Our Partners</h2>
-      <p class="intro">Together with the organizations powering community mentorship.</p>
-      @if (loading()) { <p role="status">Loading partners&hellip;</p> }
-      @else if (error()) { <p role="alert">Partner listings are temporarily unavailable. <button type="button" (click)="loadPartners()">Try again</button></p> }
-      @else {
-        <div class="partner-grid">
-          @for (partner of partners(); track partner.id) {
-            <a class="card partner-card" [href]="partnerLink(partner)" target="_blank" rel="noopener noreferrer" [attr.aria-label]="(partner.organizationName || partner.id) + ' (opens in a new tab)'">
-              @if (partner.branding.logoUrl) {
-                <img [src]="partner.branding.logoUrl" alt="" loading="lazy" />
-              }
-              <h3>{{ partner.organizationName || partner.id }}</h3>
-              @if (partner.branding.sponsorBadgeText) { <span class="partner-badge">{{ partner.branding.sponsorBadgeText }}</span> }
-              <span class="visit">Visit partner <span aria-hidden="true">&nearr;</span></span>
-            </a>
-          } @empty { <p>No active partners to display yet.</p> }
-        </div>
-      }
-    </section>
-  `,
-  styles: `
-    :host { display: block; width: 100%; min-width: 0; }
-    h2 { font-size: 28px; font-weight: 800; }
-    .intro { margin: 8px 0 24px; }
-    .partner-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-    .partner-card { display: flex; flex-direction: column; align-items: center; gap: 16px; min-width: 0; padding: var(--card-padding); border: 1px solid #64748b; border-radius: 16px; background: #333; color: white; text-align: center; text-decoration: none; overflow-wrap: anywhere; transition: border-color .2s; }
-    .partner-card:hover { border-color: #78caff; }
-    .partner-card:focus-visible, button:focus-visible { outline: 3px solid var(--brand-accent); outline-offset: 4px; }
-    img { width: 100%; max-width: 200px; height: 96px; object-fit: contain; }
-    h3 { font-size: 20px; font-weight: 700; }
-    .partner-badge { padding: 8px 12px; border-radius: 999px; background: color-mix(in oklab, var(--brand-accent) 15%, transparent); color: var(--brand-accent-soft); font-size: 12px; font-weight: 700; }
-    .visit { margin-top: auto; color: #78caff; font-size: 14px; }
-    button { padding: 8px 12px; text-decoration: underline; cursor: pointer; }
-    @media (min-width: 768px) { .partner-grid { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); } }
-  `,
+  imports: [A11yModule],
+  templateUrl: './partners-directory.component.html',
+  styleUrl: './partners-directory.component.scss',
+  encapsulation: ViewEncapsulation.None,
 })
 export class PartnersDirectoryComponent {
-  private readonly firebase = inject(FirebaseService);
-  readonly partners = signal<Tier4PartnerDocument[]>([]);
-  readonly loading = signal(true);
-  readonly error = signal(false);
+  private readonly overlay = inject(Overlay);
+  private readonly viewContainerRef = inject(ViewContainerRef);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly dialogTemplate = viewChild<TemplateRef<unknown>>('dialogTemplate');
 
-  constructor() { void this.loadPartners(); }
+  readonly partners = input<readonly CommunityPartner[]>(COMMUNITY_PARTNERS);
+  readonly selected = signal<CommunityPartner | null>(null);
+  readonly mediaHeight = '220px';
 
-  partnerLink(partner: Tier4PartnerDocument): string {
-    if (partner.websiteUrl) {
-      try {
-        const url = new URL(partner.websiteUrl);
-        if (['https:', 'http:'].includes(url.protocol)) return url.href;
-      } catch { /* Fall back to the partner hub for missing or invalid websites. */ }
-    }
-    return `/p/${encodeURIComponent(partner.id)}`;
+  private overlayRef: OverlayRef | null = null;
+  private trigger: HTMLElement | null = null;
+  private previousOverflow = '';
+  private previousPaddingRight = '';
+  private shellWasInert = false;
+
+  readonly selectedId = computed(() => this.selected()?.id ?? null);
+
+  constructor() {
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
+      const requested = findCommunityPartner(params.get('open'), this.partners());
+      if (requested) {
+        this.openPartner(requested.id, this.cardElement(requested.id), {syncQuery: false});
+        return;
+      }
+      if (this.selected()) this.closePartner({syncQuery: false});
+    });
+
+    effect(() => {
+      const partner = this.selected();
+      const template = this.dialogTemplate();
+      if (!isPlatformBrowser(this.platformId) || !template) return;
+      if (partner) this.attachOverlay(template);
+      else this.detachOverlay();
+    });
+
+    this.destroyRef.onDestroy(() => this.detachOverlay());
   }
 
-  async loadPartners(): Promise<void> {
-    this.loading.set(true);
-    this.error.set(false);
-    try {
-      this.partners.set((await this.firebase.getPartners()).filter(partner => partner.active === true));
-    } catch {
-      this.error.set(true);
-    } finally {
-      this.loading.set(false);
+  quoteParts(quote: PartnerQuote) {
+    return partnerQuoteParts(quote);
+  }
+
+  canVisit(url: string): boolean {
+    return isExternalPartnerUrl(url);
+  }
+
+  openPartner(id: string, trigger?: EventTarget | null, options: {syncQuery?: boolean} = {}): void {
+    const partner = findCommunityPartner(id, this.partners());
+    if (!partner) return;
+    if (trigger instanceof HTMLElement) this.trigger = trigger;
+    else if (!this.trigger) this.trigger = this.cardElement(id);
+    this.selected.set(partner);
+    if (options.syncQuery !== false) this.syncOpenQuery(partner.id);
+  }
+
+  closePartner(options: {syncQuery?: boolean} = {}): void {
+    if (!this.selected()) return;
+    this.selected.set(null);
+    if (options.syncQuery !== false) this.syncOpenQuery(null);
+    queueMicrotask(() => this.trigger?.focus());
+  }
+
+  private cardElement(id: string): HTMLElement | null {
+    if (!isPlatformBrowser(this.platformId)) return null;
+    return document.getElementById('partner-card-' + id);
+  }
+
+  private syncOpenQuery(id: string | null): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    const current = this.route.snapshot.queryParamMap.get('open');
+    if ((id ?? null) === (current ?? null)) return;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {open: id},
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  private attachOverlay(template: TemplateRef<unknown>): void {
+    if (!this.overlayRef) {
+      this.overlayRef = this.overlay.create({
+        hasBackdrop: false,
+        scrollStrategy: this.overlay.scrollStrategies.block(),
+        positionStrategy: this.overlay.position().global().top('0').left('0'),
+        width: '100%',
+        height: '100%',
+        panelClass: 'partners-overlay-pane',
+      });
+      this.overlayRef.keydownEvents().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(event => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          this.closePartner();
+        }
+      });
     }
+    if (!this.overlayRef.hasAttached()) {
+      this.overlayRef.attach(new TemplatePortal(template, this.viewContainerRef));
+    }
+    this.lockBackground();
+  }
+
+  private detachOverlay(): void {
+    this.overlayRef?.detach();
+    this.unlockBackground();
+  }
+
+  private lockBackground(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    const shell = document.querySelector('.app-shell');
+    if (shell && !shell.hasAttribute('inert')) {
+      shell.setAttribute('inert', '');
+      this.shellWasInert = true;
+    }
+    const scrollbar = window.innerWidth - document.documentElement.clientWidth;
+    this.previousOverflow = document.body.style.overflow;
+    this.previousPaddingRight = document.body.style.paddingRight;
+    document.body.style.overflow = 'hidden';
+    if (scrollbar > 0) document.body.style.paddingRight = `${scrollbar}px`;
+  }
+
+  private unlockBackground(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    if (this.shellWasInert) {
+      document.querySelector('.app-shell')?.removeAttribute('inert');
+      this.shellWasInert = false;
+    }
+    document.body.style.overflow = this.previousOverflow;
+    document.body.style.paddingRight = this.previousPaddingRight;
   }
 }
