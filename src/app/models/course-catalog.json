@@ -34,9 +34,10 @@
       },
       {
         "id": "unit-5",
-        "title": "What Are You Thinking?",
+        "title": "Midpoint Check-In: From Awareness to Action",
         "hasText": true,
-        "hasMedia": false
+        "hasMedia": true,
+        "description": "Pause halfway through Module 1 to review Units 1 to 4, reflect on three quick check-in questions, and preview how Units 6 to 9 turn awareness into daily momentum."
       },
       {
         "id": "unit-6",

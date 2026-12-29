@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, computed, effect, inject, output, signal, HostListener} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal, HostListener} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {MatIconModule} from '@angular/material/icon';
 import {COUNTRY_OPTIONS, FirebaseService, UserOnboardingData, UserProfileDocument} from '../services/firebase.service';
@@ -92,10 +92,9 @@ const FOCUS_AREAS = [
                 <label class="space-y-1.5 text-xs font-semibold order-2">
                   <span>Country</span>
                   <span class="relative block">
-                    <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-lg" aria-hidden="true">{{ selectedCountryFlag() }}</span>
-                    <select [value]="country()" (change)="setCountry(readValue($event))" aria-required="true" [attr.aria-invalid]="statusMessage() && !country() ? 'true' : null" class="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-11 pr-3 text-sm dark:border-slate-700 dark:bg-slate-800">
+                    <select [value]="country()" (change)="setCountry(readValue($event))" aria-required="true" [attr.aria-invalid]="statusMessage() && !country() ? 'true' : null" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-800">
                       <option value="">Select country</option>
-                      @for (option of countries; track option.code) { <option [value]="option.name">{{ option.flag }} {{ option.name }}</option> }
+                      @for (option of countries; track option.code) { <option [value]="option.name" [selected]="option.name === country()">{{ option.name }}</option> }
                     </select>
                   </span>
                 </label>
@@ -197,7 +196,7 @@ const FOCUS_AREAS = [
           } @else {
             <button type="button" (click)="completeOnboarding()" [disabled]="saving() || selectedMentorIds().length < 1" class="inline-flex items-center gap-2 rounded-xl bg-indigo-400 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-60 focus-accessible">
               @if (saving()) { <span class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span> }
-              {{ saving() ? 'Saving profile…' : 'Finish setup' }}
+              {{ saving() ? 'Saving profile…' : (editMode() ? 'Save changes' : 'Finish setup') }}
             </button>
           }
         </footer>
@@ -206,6 +205,7 @@ const FOCUS_AREAS = [
   `
 })
 export class PostAuthOnboardingWizardComponent {
+  readonly editMode = input(false);
   readonly completed = output<void>();
   readonly closed = output<void>();
   readonly firebaseService = inject(FirebaseService);
@@ -234,7 +234,7 @@ export class PostAuthOnboardingWizardComponent {
   private draftQueue: Promise<void> = Promise.resolve();
   private readonly draftStorageKey = `lyftd_profile_setup_draft_${this.firebaseService.currentUser()?.uid || 'guest'}`;
   readonly socialAvatarUrl = signal<string | null>(this.firebaseService.currentUser()?.photoURL ?? null);
-  readonly selectedCountryFlag = computed(() => this.countries.find(option => option.name === this.country())?.flag || '🌐');
+  readonly selectedCountryFlag = computed(() => this.country() ? (this.countries.find(option => option.name === this.country() || option.code === this.country())?.code ?? '') : '');
 
   readonly recommendedMentors = computed(() => {
     const selectedAreas = this.focusAreas();
@@ -255,12 +255,16 @@ export class PostAuthOnboardingWizardComponent {
 
   constructor() {
     const localDraft = this.readLocalDraft();
-    this.userHasEdited.set(!!localDraft);
     this.hydrateProfile(this.firebaseService.userProfile(), localDraft);
     effect(() => {
       const profile = this.firebaseService.userProfile();
-      if (profile && !this.userHasEdited()) this.hydrateProfile(profile);
+      if (profile && !this.userHasEdited()) this.hydrateProfile(profile, this.readLocalDraft());
     });
+  }
+
+  private normalizeCountry(value?: string): string {
+    if (!value) return '';
+    return this.countries.find(option => option.name === value || option.code.toLowerCase() === value.toLowerCase())?.name ?? value;
   }
 
   private normalizeLanguage(value?: string): string {
@@ -271,14 +275,16 @@ export class PostAuthOnboardingWizardComponent {
   }
 
   private hydrateProfile(profile: UserProfileDocument | null, draft?: Partial<UserOnboardingData> | null): void {
-    this.ageBracket.set(draft?.ageBracket || profile?.ageBracket || '');
-    this.country.set(draft?.country || profile?.country || '');
-    this.preferredLanguage.set(this.normalizeLanguage(draft?.preferredLanguage || profile?.preferredLanguage));
-    const secondary = draft?.secondaryLanguage ?? profile?.secondaryLanguage;
+    const text = (draftValue?: string, profileValue?: string) => draftValue?.trim() || profileValue || '';
+    const list = (draftValue?: string[], profileValue?: string[]) => draftValue?.length ? draftValue : (profileValue ?? []);
+    this.ageBracket.set(text(draft?.ageBracket, profile?.ageBracket));
+    this.country.set(this.normalizeCountry(text(draft?.country, profile?.country)));
+    this.preferredLanguage.set(this.normalizeLanguage(text(draft?.preferredLanguage, profile?.preferredLanguage || this.preferences.primaryLanguage())));
+    const secondary = text(draft?.secondaryLanguage, profile?.secondaryLanguage || this.preferences.secondaryLanguage());
     this.secondaryLanguage.set(secondary ? this.normalizeLanguage(secondary) : '');
-    this.avatarUrl.set(draft?.avatarUrl || profile?.avatarUrl || this.socialAvatarUrl() || AVATAR_OPTIONS[0].url);
-    this.focusAreas.set(draft?.focusAreas || profile?.focusAreas || []);
-    this.selectedMentorIds.set((draft?.selectedMentorIds || profile?.selectedMentorIds || []).filter(id => this.dataService.mentors().some(mentor => mentor.id === id)));
+    this.avatarUrl.set(text(draft?.avatarUrl, profile?.avatarUrl ?? undefined) || this.socialAvatarUrl() || AVATAR_OPTIONS[0].url);
+    this.focusAreas.set(list(draft?.focusAreas, profile?.focusAreas));
+    this.selectedMentorIds.set(list(draft?.selectedMentorIds, profile?.selectedMentorIds).filter(id => this.dataService.mentors().some(mentor => mentor.id === id)));
   }
 
   @HostListener('document:keydown.escape') onEscape(): void { this.closeWizard(); }
@@ -293,7 +299,11 @@ export class PostAuthOnboardingWizardComponent {
     const data: Partial<UserOnboardingData> = {ageBracket: this.ageBracket(), country: this.country(), preferredLanguage: this.preferredLanguage(), secondaryLanguage: this.secondaryLanguage(), avatarUrl: this.avatarUrl(), focusAreas: this.focusAreas(), selectedMentorIds: this.selectedMentorIds()};
     if (typeof localStorage !== 'undefined') localStorage.setItem(this.draftStorageKey, JSON.stringify(data));
     this.draftStatus.set('Saving profile changes…');
-    this.draftQueue = this.draftQueue.then(() => this.firebaseService.saveUserOnboardingDraft(data)).then(() => this.draftStatus.set('Profile changes saved.')).catch(() => this.draftStatus.set('Changes saved on this device; profile sync is pending.'));
+    this.draftQueue = this.draftQueue.then(() => this.firebaseService.saveUserOnboardingDraft(data)).then(() => {
+      if (data.preferredLanguage) void this.preferences.setPrimaryLanguage(data.preferredLanguage);
+      if (data.secondaryLanguage !== undefined) void this.preferences.setSecondaryLanguage(data.secondaryLanguage || '');
+      this.draftStatus.set('Profile changes saved.');
+    }).catch(() => this.draftStatus.set('Could not save profile changes. Check your connection and try again.'));
   }
 
   nextStep(): void {

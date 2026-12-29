@@ -4,6 +4,7 @@ import {ActivatedRoute, convertToParamMap, provideRouter} from '@angular/router'
 import {CourseUnitComponent} from './course-unit.component';
 import {FirebaseService} from '../services/firebase.service';
 import {AudioPlayerService} from '../services/audio-player.service';
+import {UserPreferencesService} from '../services/user-preferences.service';
 
 describe('Course unit media visibility', () => {
   async function render(
@@ -25,7 +26,7 @@ describe('Course unit media visibility', () => {
         userProfile: signal(null), getModuleCatalog: vi.fn().mockResolvedValue([]), subscriptionTier: signal(tier), currentUser: signal(null), getCourseMediaUrlFromPath: sign,
         getModuleUnit: vi.fn().mockResolvedValue({id: 'unit-2', title: 'Hope', minTier: 3, textContent, audioUrls, videoUrls, ...directMedia}),
       }},
-      {provide: AudioPlayerService, useValue: {activeTrack: signal(null), isTrackAvailable: () => tier >= 3, close: vi.fn(), pause: vi.fn(), formatTime: () => '0:00'}},
+      {provide: AudioPlayerService, useValue: {activeTrack: signal(null), previewDuration: signal(0), isTrackAvailable: () => tier >= 3, close: vi.fn(), pause: vi.fn(), prepareTrack: vi.fn(), formatTime: () => '0:00'}},
     ]}).compileComponents();
     const fixture = TestBed.createComponent(CourseUnitComponent);
     fixture.detectChanges();
@@ -39,8 +40,7 @@ describe('Course unit media visibility', () => {
     expect(element.textContent).toContain('Clean reading content');
     expect(element.querySelector('video')).toBeNull();
     expect(element.querySelector('[aria-label="Choose reading language"]')).not.toBeNull();
-    expect(element.querySelector('app-mentor-audio select')).toBeNull();
-    expect(element.querySelector('[aria-label="Mentor audio player"]')).toBeNull();
+    expect(element.querySelector('app-mentor-audio select')).not.toBeNull();
     expect(sign).not.toHaveBeenCalled();
   });
 
@@ -105,6 +105,74 @@ describe('Course unit media visibility', () => {
     expect(element.textContent).not.toContain('[Tone:');
     expect(element.textContent).not.toContain('Hstands');
     expect(element.textContent).toContain('H - stands for hope. H - stands for hope.');
+  });
+
+  it('keeps Russian first and syncs Alexei/Sophie recordings for a Russian and Cantonese learner', async () => {
+    const sign = vi.fn(async (path: string) => `https://storage.googleapis.com/${path}`);
+    const translations: Record<string, {title: string; content: string; languageCode: string}> = {
+      ru: {title: 'Урок второй: Не будь ксерокопией.', content: 'Русский текст урока.', languageCode: 'ru'},
+      'yue-HK': {title: 'L.L 唔好做影印本（XEROX）', content: '粵語課文。', languageCode: 'yue-HK'},
+      'zh-CN': {title: '第二课：不要做复印件', content: '中文课文。', languageCode: 'zh-CN'},
+    };
+    await TestBed.configureTestingModule({imports: [CourseUnitComponent], providers: [
+      provideRouter([]),
+      {provide: ActivatedRoute, useValue: {snapshot: {paramMap: convertToParamMap({moduleId: 'module-2', unitId: 'unit-2'})}}},
+      {provide: FirebaseService, useValue: {
+        userProfile: signal({selectedMentorIds: ['alexei', 'sophie'], preferredLanguage: 'Russian', secondaryLanguage: 'Cantonese'}),
+        getModuleCatalog: vi.fn().mockResolvedValue([]),
+        subscriptionTier: signal(1),
+        currentUser: signal({uid: 'listener'}),
+        getCourseMediaUrlFromPath: sign,
+        getSponsorProfile: vi.fn().mockResolvedValue(null),
+        getCourseReadingTranslation: vi.fn(async (_moduleId: string, _unitId: string, languageCode: string) => translations[languageCode] ?? translations['ru']),
+        getModuleUnit: vi.fn().mockResolvedValue({
+          id: 'unit-2', title: translations['ru'].title, minTier: 1, textContent: translations['ru'].content,
+          translationLanguageCode: 'ru',
+          audioUrls: {
+            Steve: 'course-content/module-2/unit-2/audio/2.-xerox-dont-be-a-copy-steve.mp3',
+            Hannah: 'course-content/module-2/unit-2/audio/xerox-dont-be-a-copy-hannah.mp3',
+          },
+          videoUrls: {},
+        }),
+      }},
+      {provide: AudioPlayerService, useValue: {activeTrack: signal(null), previewDuration: signal(83), isTrackAvailable: () => true, close: vi.fn(), pause: vi.fn(), prepareTrack: vi.fn(), formatTime: (value: number) => value ? '1:23' : '0:00'}},
+    ]}).compileComponents();
+    const preferences = TestBed.inject(UserPreferencesService);
+    preferences.primaryLanguage.set('Russian');
+    preferences.primaryLanguageChosen.set(true);
+    preferences.secondaryLanguage.set('Cantonese');
+
+    const fixture = TestBed.createComponent(CourseUnitComponent);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(fixture.componentInstance.loading()).toBe(false));
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const reading = element.querySelector('[aria-label="Choose reading language"]') as HTMLSelectElement;
+    const recording = element.querySelector('app-mentor-audio select') as HTMLSelectElement;
+
+    expect(Array.from(reading.options).map(option => option.textContent?.trim())).toEqual(['Russian', 'Cantonese', 'Mandarin']);
+    expect(reading.value).toBe('ru');
+    expect(element.textContent).toContain('Урок второй: Не будь ксерокопией.');
+    expect(element.textContent).toContain('Русский текст урока.');
+    expect(Array.from(recording.options).map(option => option.textContent?.trim())).toEqual([
+      'Alexei - Russian', 'Sophie - Cantonese', 'Sophie - Mandarin',
+    ]);
+    expect(recording.selectedOptions[0]?.textContent).toContain('Alexei - Russian');
+    expect(element.textContent).not.toContain('Steve - English');
+    expect(element.textContent).not.toContain('Hannah - English');
+    expect(element.textContent).toContain('1:23');
+
+    reading.value = 'yue-HK';
+    reading.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(element.textContent).toContain('粵語課文。'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(reading.value).toBe('yue-HK');
+    expect(element.querySelector('h1')?.textContent).toContain('唔好做影印本（XEROX）');
+    expect(element.querySelector('h1')?.textContent).not.toContain('L.L');
+    expect((element.querySelector('app-mentor-audio select') as HTMLSelectElement).selectedOptions[0]?.textContent).toContain('Sophie - Cantonese');
   });
 
 });

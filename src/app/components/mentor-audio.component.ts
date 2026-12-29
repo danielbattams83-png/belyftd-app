@@ -2,6 +2,7 @@ import {ChangeDetectionStrategy, Component, computed, effect, inject, input, out
 import {MatIconModule} from '@angular/material/icon';
 import {AudioTrack} from '../models/app.models';
 import {AudioPlayerService} from '../services/audio-player.service';
+import {courseReadingLanguageForLabel} from '../services/course-reading-languages';
 import {withMentorVoice} from '../services/mentor-voices';
 
 @Component({
@@ -19,7 +20,7 @@ import {withMentorVoice} from '../services/mentor-voices';
           <select class="w-full rounded-xl border border-slate-600 bg-[#333333] p-3 text-white focus-accessible"
             [value]="track.id" (change)="selectTrack($event)">
             @for (option of availableTracks(); track option.id) {
-              <option [value]="option.id">{{ option.speaker }}</option>
+              <option [value]="option.id" [selected]="option.id === track.id">{{ option.speaker }}</option>
             }
           </select>
         </label>
@@ -37,7 +38,7 @@ import {withMentorVoice} from '../services/mentor-voices';
           [style.background]="progressBackground()" />
         <div class="flex justify-between text-xs text-slate-300">
           <span>{{ player.formatTime(isCurrent() ? player.currentTime() : 0) }}</span>
-          <span>{{ player.formatTime(isCurrent() ? player.duration() : 0) }}</span>
+          <span>{{ player.formatTime(isCurrent() ? player.duration() : player.previewDuration()) }}</span>
         </div>
         @if (isCurrent() && player.isLoading()) { <p role="status" class="text-sm text-slate-300">Loading recording...</p> }
       }
@@ -47,9 +48,11 @@ import {withMentorVoice} from '../services/mentor-voices';
 })
 export class MentorAudioComponent {
   readonly tracks = input.required<AudioTrack[]>();
+  readonly preferredLanguage = input('');
   readonly player = inject(AudioPlayerService);
   readonly languageSelected = output<string>();
   private readonly selectedId = signal('');
+  private readonly manualSelection = signal(false);
   readonly availableTracks = computed(() => this.tracks().filter(track => this.player.isTrackAvailable(track)));
   readonly selectedTrack = computed(() => this.availableTracks().find(track => track.id === this.selectedId()) ?? this.availableTracks()[0]);
   readonly isCurrent = computed(() => !!this.selectedTrack() && this.player.activeTrack()?.id === this.selectedTrack()?.id);
@@ -60,6 +63,24 @@ export class MentorAudioComponent {
 
   constructor() {
     effect(() => {
+      const languageCode = this.preferredLanguage();
+      const tracks = this.availableTracks();
+      if (!languageCode) return;
+      const current = tracks.find(track => track.id === this.selectedId());
+      const currentCode = courseReadingLanguageForLabel(current?.language ?? '')?.code;
+      if (this.manualSelection() && currentCode === languageCode) return;
+      this.manualSelection.set(false);
+      const match = tracks.find(track => courseReadingLanguageForLabel(track.language ?? '')?.code === languageCode);
+      if (match && match.id !== this.selectedId()) {
+        if (this.isCurrent()) this.player.pause();
+        this.selectedId.set(match.id);
+      }
+    });
+    effect(() => {
+      const track = this.selectedTrack();
+      if (track) void this.player.prepareTrack?.(track);
+    });
+    effect(() => {
       const language = this.selectedTrack()?.language;
       if (language) this.languageSelected.emit(language);
     });
@@ -68,6 +89,7 @@ export class MentorAudioComponent {
   selectTrack(event: Event): void {
     if (this.isCurrent()) this.player.pause();
     const id = (event.target as HTMLSelectElement).value;
+    this.manualSelection.set(true);
     this.selectedId.set(id);
     const track = this.availableTracks().find(item => item.id === id);
     if (track?.language) this.languageSelected.emit(track.language);

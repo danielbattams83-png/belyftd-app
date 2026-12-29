@@ -193,21 +193,7 @@ export class UserPreferencesService {
           void this.firebase.savePreferenceFields({dailyMessageReadDates: mergedReads});
         }
       }
-      if (profile.preferredLanguage) {
-        const primary = knownLanguage(profile.preferredLanguage);
-        this.primaryLanguage.set(primary);
-        this.primaryLanguageChosen.set(true);
-        localStorage.setItem(PRIMARY_KEY, primary);
-      }
-      if (typeof profile.secondaryLanguage === 'string') {
-        const secondary = profile.secondaryLanguage ? knownLanguage(profile.secondaryLanguage) : '';
-        const next = secondary === this.primaryLanguage() ? '' : secondary;
-        this.secondaryLanguage.set(next);
-        localStorage.setItem(SECONDARY_KEY, next);
-      }
-      if (profile.birthdayMonth !== undefined || profile.birthdayDay !== undefined) {
-        this.setBirthdayState(profile.birthdayMonth ?? null, profile.birthdayDay ?? null);
-      }
+      this.hydrateFromProfile(profile);
     });
 
     effect(() => {
@@ -294,6 +280,34 @@ export class UserPreferencesService {
     }
   }
 
+  async saveCurrentPreferences(): Promise<void> {
+    await this.persistPreferenceFields({
+      preferredLanguage: this.primaryLanguageChosen() ? this.primaryLanguage() : '',
+      secondaryLanguage: this.secondaryLanguage(),
+      birthdayMonth: this.birthdayMonth(),
+      birthdayDay: this.birthdayDay(),
+    });
+  }
+
+  hydrateFromProfile(profile: {preferredLanguage?: string; secondaryLanguage?: string; birthdayMonth?: number | null; birthdayDay?: number | null} | null): void {
+    if (!profile) return;
+    if (profile.preferredLanguage) {
+      const primary = knownLanguage(profile.preferredLanguage);
+      this.primaryLanguage.set(primary);
+      this.primaryLanguageChosen.set(true);
+      if (typeof localStorage !== 'undefined') localStorage.setItem(PRIMARY_KEY, primary);
+    }
+    if (typeof profile.secondaryLanguage === 'string') {
+      const secondary = profile.secondaryLanguage ? knownLanguage(profile.secondaryLanguage) : '';
+      const next = secondary === this.primaryLanguage() ? '' : secondary;
+      this.secondaryLanguage.set(next);
+      if (typeof localStorage !== 'undefined') localStorage.setItem(SECONDARY_KEY, next);
+    }
+    if (profile.birthdayMonth !== undefined || profile.birthdayDay !== undefined) {
+      this.setBirthdayState(profile.birthdayMonth ?? null, profile.birthdayDay ?? null);
+    }
+  }
+
   private async persistPreferenceFields(fields: Parameters<FirebaseService['savePreferenceFields']>[0]): Promise<void> {
     const sequence = ++this.saveSequence;
     this.saving.set(true);
@@ -303,7 +317,7 @@ export class UserPreferencesService {
     catch { synced = false; }
     if (sequence !== this.saveSequence) return;
     this.saving.set(false);
-    this.saveFeedback.set(synced ? 'Saved to your profile.' : 'Saved on this device. Reconnect and change this preference to sync it.');
+    this.saveFeedback.set(synced ? 'Saved to your profile.' : 'Could not save to your profile. Check your connection and try again.');
   }
 
   /** Show the caption track for the primary language, or English when that track is missing. */

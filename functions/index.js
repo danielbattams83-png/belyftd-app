@@ -251,12 +251,8 @@ exports.getCourseMediaUrl = onCall({serviceAccount: 'course-media@belyft-d-app.i
 
   const expires = Date.now() + 10 * 60 * 1000;
   const bucket = getStorage().bucket('belyft-d-app.firebasestorage.app');
-  let file = bucket.file(storagePath);
-  let [exists] = await file.exists();
-  if (!exists && tier1Allowed && moduleId === 'module-1' && unitId === 'unit-5') {
-    file = bucket.file(storagePath.replace('/unit-05/', '/unit-04/'));
-    [exists] = await file.exists();
-  }
+  const file = bucket.file(storagePath);
+  const [exists] = await file.exists();
   if (!exists) throw new HttpsError('not-found', 'This recording is not available.');
   const [url] = await file.getSignedUrl({
     version: 'v4',

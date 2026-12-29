@@ -15,12 +15,12 @@ describe('ProfileModalComponent close behavior', () => {
     imports: [ProfileModalComponent],
     providers: [
       provideRouter([]),
-      {provide: FirebaseService, useValue: {userProfile: signal(null), currentUser: () => null, subscriptionTier: signal(null), hasActiveSession: () => false, loadUserProfileForSession: vi.fn()}},
+      {provide: FirebaseService, useValue: {userProfile: signal(null), currentUser: () => null, subscriptionTier: signal(null), hasActiveSession: () => false, loadUserProfileForSession: vi.fn().mockResolvedValue(null)}},
       {provide: MentorshipDataService, useValue: {userProfile: signal({name: 'Learner', avatar: '', gradeOrAge: 'Adult', country: 'Australia', role: 'student', streakDays: 0, focusAreas: []}), mentors: signal([])}},
       {provide: ThemeAccessibilityService, useValue: {theme: signal('light'), highContrast: signal(false), fontSize: signal('normal'), saveFeedback: signal(''), toggleTheme: vi.fn(), toggleHighContrast: vi.fn(), setFontSize: vi.fn(), announce: vi.fn()}},
       {provide: DailyMessageSchedulerService, useValue: {notificationsEnabled: signal(false), notificationStatus: signal(null), saving: signal(false), toggleNotifications: vi.fn()}},
       {provide: CurriculumService, useValue: {modules: signal([]), isCompleted: vi.fn(() => false)}},
-      {provide: UserPreferencesService, useValue: {languages: APP_LANGUAGES, primaryLanguage: signal('English'), primaryLanguageCode: signal(''), primaryLanguageChosen: signal(false), secondaryLanguageCode: signal(''), saveFeedback: signal(''), lifeLessonsViewed: signal(0), lifeLessonsCompleted: signal(0), dailyMessagesUsedToday: signal(0), dailyMessageQuota: 1, birthdayDay: signal(null), birthdayMonth: signal(null), birthdayDayOptions: () => [], months: [], setPrimaryLanguage: vi.fn(), setSecondaryLanguage: vi.fn(), setBirthday: vi.fn()}},
+      {provide: UserPreferencesService, useValue: {languages: APP_LANGUAGES, primaryLanguage: signal('English'), primaryLanguageCode: signal(''), primaryLanguageChosen: signal(false), secondaryLanguageCode: signal(''), saveFeedback: signal(''), saving: signal(false), lifeLessonsViewed: signal(0), lifeLessonsCompleted: signal(0), dailyMessagesUsedToday: signal(0), dailyMessageQuota: 1, birthdayDay: signal(null), birthdayMonth: signal(null), birthdayDayOptions: () => [], months: [], setPrimaryLanguage: vi.fn(), setSecondaryLanguage: vi.fn(), setBirthday: vi.fn(), hydrateFromProfile: vi.fn(), saveCurrentPreferences: vi.fn()}},
     ],
   }));
 

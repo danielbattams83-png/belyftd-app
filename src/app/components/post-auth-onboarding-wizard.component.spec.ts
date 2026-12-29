@@ -21,7 +21,7 @@ describe('PostAuthOnboardingWizardComponent', () => {
       providers: [
         {provide: FirebaseService, useValue: {userProfile, currentUser: () => ({uid: 'test-user'}), saveUserOnboardingDraft: saveDraft}},
         {provide: MentorshipDataService, useValue: {mentors, userProfile: signal({name: 'Learner'})}},
-        {provide: UserPreferencesService, useValue: {languages: APP_LANGUAGES}},
+        {provide: UserPreferencesService, useValue: {languages: APP_LANGUAGES, primaryLanguage: signal(''), secondaryLanguage: signal(''), setPrimaryLanguage: vi.fn(), setSecondaryLanguage: vi.fn()}},
       ],
     });
   });
@@ -76,9 +76,47 @@ describe('PostAuthOnboardingWizardComponent', () => {
     const component = fixture.componentInstance;
     expect(component.ageBracket()).toBe('25-34');
     expect(component.country()).toBe('Australia');
+    expect(component.country()).toBe('Australia');
     expect(component.preferredLanguage()).toBe('Swahili');
     expect(component.secondaryLanguage()).toBe('English');
     expect(component.avatarUrl()).toBe('saved-avatar');
+  });
+
+  it('normalizes a saved AU country code so Step 1 does not fall back to Select country', () => {
+    userProfile.set({ageBracket: '25-34', country: 'AU', preferredLanguage: 'ru', secondaryLanguage: 'yue-HK', avatarUrl: 'saved-avatar'});
+    const fixture = TestBed.createComponent(PostAuthOnboardingWizardComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    expect(component.ageBracket()).toBe('25-34');
+    expect(component.country()).toBe('Australia');
+    expect(component.preferredLanguage()).toBe('Russian');
+    expect(component.secondaryLanguage()).toBe('Cantonese');
+    expect(component.country()).toBe('Australia');
+  });
+
+  it('rehydrates saved Step 1 to 3 fields when the Update modal is reopened', () => {
+    userProfile.set({
+      ageBracket: '35+', country: 'Australia', preferredLanguage: 'Russian', secondaryLanguage: 'Cantonese',
+      avatarUrl: 'saved-avatar', focusAreas: ['Coding & Tech', 'Leadership'], selectedMentorIds: ['steve'],
+    });
+    const first = TestBed.createComponent(PostAuthOnboardingWizardComponent);
+    first.detectChanges();
+    expect(first.componentInstance.ageBracket()).toBe('35+');
+    expect(first.componentInstance.country()).toBe('Australia');
+    expect(first.componentInstance.preferredLanguage()).toBe('Russian');
+    expect(first.componentInstance.secondaryLanguage()).toBe('Cantonese');
+    expect(first.componentInstance.focusAreas()).toEqual(['Coding & Tech', 'Leadership']);
+    first.destroy();
+
+    const second = TestBed.createComponent(PostAuthOnboardingWizardComponent);
+    second.componentRef.setInput('editMode', true);
+    second.detectChanges();
+    expect(second.componentInstance.ageBracket()).toBe('35+');
+    expect(second.componentInstance.preferredLanguage()).toBe('Russian');
+    expect(second.componentInstance.secondaryLanguage()).toBe('Cantonese');
+    second.componentInstance.step.set(3);
+    second.detectChanges();
+    expect(second.nativeElement.textContent).toContain('Save changes');
   });
 
   it('saves focus, mentor, and language changes as drafts', async () => {
@@ -97,7 +135,7 @@ describe('PostAuthOnboardingWizardComponent', () => {
     saveDraft.mockRejectedValueOnce(new Error('offline'));
     const component = TestBed.createComponent(PostAuthOnboardingWizardComponent).componentInstance;
     component.setCountry('Australia');
-    await vi.waitFor(() => expect(component.draftStatus()).toContain('saved on this device'));
+    await vi.waitFor(() => expect(component.draftStatus()).toContain('Could not save profile changes'));
     expect(component.draftStatus()).not.toContain('Profile changes saved');
   });
 });

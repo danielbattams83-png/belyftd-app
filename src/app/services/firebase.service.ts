@@ -630,19 +630,17 @@ export class FirebaseService {
     }
 
     const localProfile = this._getLocalStorageUserProfile();
-    if (localProfile.id === activeSession || localProfile.email === activeSession) {
-      this.userProfile.set(localProfile);
-      return localProfile;
-    }
+    const cacheMatches = localProfile.id === activeSession || localProfile.email === activeSession;
+    if (cacheMatches) this.userProfile.set(localProfile);
 
-    if (!this.db) return null;
+    if (!this.db) return cacheMatches ? localProfile : null;
 
     try {
       const profileSnapshot = activeSession.includes('@')
         ? await getDocs(query(collection(this.db, 'users'), where('email', '==', activeSession), limit(1)))
         : null;
       const profileDoc = profileSnapshot?.docs[0] || await getDoc(doc(this.db, 'users', activeSession));
-      if (!profileDoc.exists()) return null;
+      if (!profileDoc.exists()) return cacheMatches ? localProfile : null;
 
       const profile = { ...profileDoc.data(), id: profileDoc.id } as UserProfileDocument;
       this._saveLocalStorageUserProfile(profile);
@@ -650,7 +648,7 @@ export class FirebaseService {
       return profile;
     } catch (err) {
       console.warn('[FirebaseService] Session profile fetch fallback:', err);
-      return null;
+      return cacheMatches ? localProfile : null;
     }
   }
 

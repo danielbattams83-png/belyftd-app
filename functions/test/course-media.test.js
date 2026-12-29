@@ -132,6 +132,40 @@ test('reading endpoint serves the requested translation and falls back to Englis
   assert.equal(missing.languageCode, 'en');
 });
 
+test('module-1 unit-5 signs its own Tier 1 audio path', async () => {
+  const storagePath = 'audio/modules/module-01/unit-05/en.mp3';
+  const requested = [];
+  const modules = {
+    './super-admin': {},
+    'firebase-admin/app': {initializeApp() {}},
+    'firebase-admin/auth': {getAuth() {}},
+    'firebase-admin/firestore': {FieldValue: {}, getFirestore: () => ({
+      collection: () => ({doc: () => ({collection: () => ({doc: () => ({
+        get: async () => ({exists: true, data: () => ({minTier: 1, audioUrls: {}})}),
+      })})})}),
+    })},
+    'firebase-admin/storage': {getStorage: () => ({bucket: () => ({file: filePath => {
+      requested.push(filePath);
+      return {exists: async () => [filePath === storagePath], getSignedUrl: async () => ['https://storage.googleapis.com/signed-unit-05']};
+    }})})},
+    'firebase-functions/v2/https': {
+      HttpsError: class extends Error { constructor(code, message) { super(message); this.code = code; } },
+      onCall: (...args) => args.at(-1),
+    },
+    'firebase-functions/v2/firestore': {onDocumentUpdated: (...args) => args.at(-1)},
+  };
+  const exports = {};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../index.js'), 'utf8'), {
+    require: name => modules[name], exports, Date,
+  });
+  const result = await exports.getCourseMediaUrl({
+    auth: {uid: 'test-user', token: {subscriptionTier: 1}},
+    data: {moduleId: 'module-1', unitId: 'unit-5', mediaType: 'audio', storagePath},
+  });
+  assert.equal(result.url, 'https://storage.googleapis.com/signed-unit-05');
+  assert.deepEqual(requested, [storagePath]);
+});
+
 test('reading endpoint rejects scripts, dirty JSON, and insufficient tiers', async () => {
   for (const reading of [{contentKind: 'narration', content: 'Script'}, {contentKind: 'reading', content: '[Tone: Warm] Hello'}, {contentKind: 'reading', content: ''}]) {
     const {readingHandler, request} = setup({reading});

@@ -35,6 +35,18 @@ const TIER1_MODULES = catalogSnapshot.filter(module => {
   return number >= 1 && number <= 5;
 });
 
+export function isTier1CourseModule(moduleId: string): boolean {
+  const number = Number(String(moduleId).replace(/^module-/, ''));
+  return number >= 1 && number <= 5;
+}
+
+export function tier1RecordingsForUnit(moduleId: string, unitId: string): AudioTrack[] {
+  const moduleNumber = String(moduleId).replace(/^module-/, '').padStart(2, '0');
+  const unitNumber = String(unitId).replace(/^unit-/, '').padStart(2, '0');
+  return VERIFIED_MENTOR_RECORDINGS.filter(track =>
+    track.audioUrl?.includes(`/module-${moduleNumber}/unit-${unitNumber}/`));
+}
+
 export const VERIFIED_MENTOR_RECORDINGS: AudioTrack[] = TIER1_MODULES.flatMap(module => {
   const moduleNumber = Number(module.id.replace(/^module-/, ''));
   return module.units.flatMap(unit => {

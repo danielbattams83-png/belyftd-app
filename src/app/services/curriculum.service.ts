@@ -6,17 +6,22 @@ import {CurriculumModule, CurriculumUnit, sortCurriculum} from '../models/curric
 import {FirebaseService} from './firebase.service';
 import {TierService, canAccessModule} from './tier.service';
 
-const SNAPSHOT_DESCRIPTIONS = new Map(
+const SNAPSHOT_UNITS = new Map(
   (catalogSnapshot as CurriculumModule[]).flatMap(module =>
-    module.units.flatMap(unit => unit.description ? [[`${module.id}/${unit.id}`, unit.description] as const] : [])),
+    module.units.map(unit => [`${module.id}/${unit.id}`, unit] as const)),
 );
 
 function withSnapshotDescriptions(modules: CurriculumModule[]): CurriculumModule[] {
   return modules.map(module => ({
     ...module,
-    units: module.units.map(unit => unit.description ? unit : {
-      ...unit,
-      description: SNAPSHOT_DESCRIPTIONS.get(`${module.id}/${unit.id}`),
+    units: module.units.map(unit => {
+      const snapshot = SNAPSHOT_UNITS.get(`${module.id}/${unit.id}`);
+      if (!snapshot) return unit;
+      return {
+        ...unit,
+        title: snapshot.title || unit.title,
+        description: unit.description || snapshot.description,
+      };
     }),
   }));
 }

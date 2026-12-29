@@ -45,9 +45,15 @@ export function courseReadingLanguageForLabel(label: string): CourseReadingLangu
   return COURSE_READING_LANGUAGES.find(language => language.label === canonical);
 }
 
-export function mentorReadingLanguages(mentorIds: readonly string[]): CourseReadingLanguage[] {
+export function mentorReadingLanguages(mentorIds: readonly string[], preferredCodes: readonly string[] = []): CourseReadingLanguage[] {
   const mentors = new Set(mentorIds.map(id => id.toLowerCase()));
   const voices = MENTOR_VOICES.filter(voice => !mentors.size || mentors.has(voice.mentorId));
   const available = new Set(voices.map(voice => courseReadingLanguageForLabel(voice.language)?.code).filter((code): code is string => !!code));
-  return COURSE_READING_LANGUAGES.filter(language => available.has(language.code));
+  const languages = COURSE_READING_LANGUAGES.filter(language => available.has(language.code));
+  if (!preferredCodes.length) return languages;
+  const preferred = preferredCodes
+    .map(code => languages.find(language => language.code === code))
+    .filter((language): language is CourseReadingLanguage => !!language);
+  const preferredSet = new Set(preferred.map(language => language.code));
+  return [...preferred, ...languages.filter(language => !preferredSet.has(language.code))];
 }

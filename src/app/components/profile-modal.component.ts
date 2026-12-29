@@ -185,6 +185,9 @@ import {AppVideoService} from '../services/app-video.service';
             </select>
             @if (preferences.saveFeedback()) { <p class="text-xs text-slate-500 dark:text-slate-300" aria-live="polite">{{ preferences.saveFeedback() }}</p> }
           </div>
+          <button id="save-preferences-btn" type="button" (click)="savePreferences()" [disabled]="preferences.saving()" class="inline-flex min-h-[44px] w-full items-center justify-center rounded-2xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-60 focus-accessible">
+            {{ preferences.saving() ? 'Saving…' : 'Save changes' }}
+          </button>
 
           <fieldset class="space-y-2">
             <legend class="text-xs font-bold text-slate-900 dark:text-slate-100">Birthday <span class="font-medium text-slate-500">(optional, month and day)</span></legend>
@@ -390,7 +393,11 @@ export class ProfileModalComponent {
   });
 
   constructor() {
-    void this.firebaseService.loadUserProfileForSession();
+    void this.firebaseService.loadUserProfileForSession().then(profile => this.preferences.hydrateFromProfile(profile));
+  }
+
+  savePreferences(): void {
+    void this.preferences.saveCurrentPreferences();
   }
 
   scrollToPreferences(): void {

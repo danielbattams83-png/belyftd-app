@@ -6,6 +6,8 @@ import {UpgradeModalComponent} from './components/upgrade-modal.component';
 import {SmartSearchComponent} from './components/smart-search/smart-search.component';
 import {MentorRecordingPickerComponent} from './components/mentor-recording-picker.component';
 import {productionMentorForLabel} from './services/production-mentors';
+import {MentorWelcomeComponent} from './components/mentor-welcome.component';
+import {MentorCardIntroComponent} from './components/mentor-card-intro.component';
 import {parseCourseAudioPath} from './services/course-assets';
 import {withMentorVoice} from './services/mentor-voices';
 import {BackButtonComponent} from './components/back-button.component';
@@ -60,6 +62,8 @@ export type MainTab = 'daily-lyft' | 'courses' | 'mentors' | 'quests' | 'your-ke
     UpgradeModalComponent,
     SmartSearchComponent,
     MentorRecordingPickerComponent,
+    MentorWelcomeComponent,
+    MentorCardIntroComponent,
     BackButtonComponent,
     HomeMentorCarouselComponent,
     ExploreStackComponent,
@@ -399,13 +403,22 @@ export class App {
 
   selectTab(tab: MainTab): void {
     if (this.isGatedTab(tab) && !this.requireSignIn(true)) return;
+    this.pauseMentorIntroVideos();
     const path = tab === 'daily-lyft' ? '/dashboard' : tab === 'quests' ? '/life-lessons' : '/' + tab;
     void this.router.navigateByUrl(path);
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   toggleMentorCard(mentorId: string): void {
+    this.pauseMentorIntroVideos();
     this.expandedMentorId.update(current => current === mentorId ? null : mentorId);
+  }
+
+  pauseMentorIntroVideos(): void {
+    if (typeof document === 'undefined') return;
+    for (const video of document.querySelectorAll<HTMLVideoElement>('video.mentor-intro-video')) {
+      video.pause();
+    }
   }
 
   focusDailyLyft(overview: CoursesOverviewComponent): void {
@@ -490,6 +503,7 @@ export class App {
     this.router.events.pipe(takeUntilDestroyed()).subscribe(event => {
       if (event instanceof NavigationStart) {
         this.stopHeroVideo();
+        this.pauseMentorIntroVideos();
         this.audioPlayer.close();
       }
       if (event instanceof NavigationEnd) syncNavigation();
@@ -497,6 +511,11 @@ export class App {
 
     afterNextRender(() => {
       (window as Window & {hideAppLoader?: () => void}).hideAppLoader?.();
+    });
+
+    effect(() => {
+      this.preferences.primaryLanguageCode();
+      this.pauseMentorIntroVideos();
     });
 
     effect(() => {
@@ -641,12 +660,17 @@ export class App {
 
   openProfileOrSignIn(): void {
     if (!this.requireSignIn()) return;
+    if (this.router.url.split('?')[0] === '/profile' || this.router.url.split('?')[0] === '/settings') {
+      this.showProfileModal.set(true);
+      return;
+    }
     void this.router.navigateByUrl('/profile');
   }
 
   closeProfile(): void {
     const path = this.profileReturnUrl.split('?')[0];
-    const target = !path || path === '/profile' || path === '/settings' ? '/' : this.profileReturnUrl;
+    const target = !path || path === '/profile' || path === '/settings' ? '/dashboard' : this.profileReturnUrl;
+    this.showProfileModal.set(false);
     void this.router.navigateByUrl(target);
   }
 
@@ -659,10 +683,12 @@ export class App {
   dismissPostAuthOnboarding(): void {
     this.onboardingDismissed.set(true);
     this.showPostAuthOnboarding.set(false);
+    this.restoreAfterProfileFlow();
   }
 
   handlePostAuthOnboardingCompleted(): void {
     this.showPostAuthOnboarding.set(false);
+    this.restoreAfterProfileFlow();
     const tourCompleted = this.firebaseService.userProfile()?.tourCompleted === true ||
       localStorage.getItem('tourCompleted') === 'true';
     this.showFeatureWalkthrough.set(!tourCompleted && !this.hideAppTourPrompt());
@@ -675,6 +701,14 @@ export class App {
   replayAppTour(): void {
     this.showProfileModal.set(false);
     this.showFeatureWalkthrough.set(true);
+  }
+
+  private restoreAfterProfileFlow(): void {
+    const path = this.router.url.split('?')[0];
+    if (path !== '/profile' && path !== '/settings') return;
+    const returnPath = this.profileReturnUrl.split('?')[0];
+    const target = !returnPath || returnPath === '/profile' || returnPath === '/settings' ? '/dashboard' : this.profileReturnUrl;
+    void this.router.navigateByUrl(target);
   }
 
   onHideTourChange(event: Event): void {

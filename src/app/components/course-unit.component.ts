@@ -2,11 +2,11 @@ import {CurriculumService} from '../services/curriculum.service';
 import {cleanUnitDisplayTitle, renderReadingMarkdown} from '../services/reading-content';
 import {canAccessModule, requiredModuleTier} from '../services/tier.service';
 import {AudioPlayerService} from '../services/audio-player.service';
-import {productionMentorForLabel} from '../services/production-mentors';
+import {PRODUCTION_MENTORS, productionMentorForLabel} from '../services/production-mentors';
 import {MentorAudioComponent} from './mentor-audio.component';
 import {AudioTrack} from '../models/app.models';
 import {parseMentorLabel, isProductionMentorVariant} from '../services/course-assets';
-import {VERIFIED_MENTOR_RECORDINGS} from '../services/verified-mentor-recordings';
+import {isTier1CourseModule, tier1RecordingsForUnit} from '../services/verified-mentor-recordings';
 import {NavigationService} from '../services/navigation.service';
 import {TenantService} from '../services/tenant.service';
 import {ChangeDetectionStrategy, Component, ElementRef, OnInit, OnDestroy, afterNextRender, computed, effect, inject, input, output, signal, viewChild} from '@angular/core';
@@ -75,7 +75,7 @@ import {courseReadingLanguageForCode, courseReadingLanguageForLabel, mentorReadi
                   <select aria-label="Choose reading language" class="w-full rounded-xl border border-slate-300 bg-white p-3 dark:border-slate-700 dark:bg-slate-800"
                     [value]="requestedTranslationLanguage()" (change)="selectTranslationLanguage($event)">
                     @for (language of translationLanguageOptions(); track language.code) {
-                      <option [value]="language.code">{{ language.label }}</option>
+                      <option [value]="language.code" [selected]="language.code === requestedTranslationLanguage()">{{ language.label }}</option>
                     }
                   </select>
                 </label>
@@ -150,7 +150,7 @@ import {courseReadingLanguageForCode, courseReadingLanguageForLabel, mentorReadi
               </section>
             }
 
-            @if (hasMediaAccess() && visibleAudioTracks().length) { <app-mentor-audio [tracks]="visibleAudioTracks()" (languageSelected)="selectMentorLanguage($event)" /> }
+            @if (hasMediaAccess() && visibleAudioTracks().length) { <app-mentor-audio [tracks]="visibleAudioTracks()" [preferredLanguage]="requestedTranslationLanguage()" (languageSelected)="selectMentorLanguage($event)" /> }
             @if (mediaUnavailable()) {
               <p class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200" role="status">
                 Audio and video for this lesson couldn&apos;t be loaded right now. Please sign out and back in, or try again shortly.
@@ -243,15 +243,35 @@ export class CourseUnitComponent implements OnInit, OnDestroy {
   readonly videoMedia = signal<{key: string; url: string; path: string}[]>([]);
   readonly selectedVideo = signal<{key: string; url: string} | null>(null);
   private readonly chosenMentorIds = computed(() => this.firebaseService.userProfile()?.selectedMentorIds ?? []);
-  readonly translationLanguageOptions = computed(() => mentorReadingLanguages(this.chosenMentorIds()));
+  readonly translationLanguageOptions = computed(() => mentorReadingLanguages(this.chosenMentorIds(), [
+    courseReadingLanguageForLabel(this.preferences.primaryLanguage())?.code ?? '',
+    courseReadingLanguageForLabel(this.preferences.secondaryLanguage())?.code ?? '',
+  ].filter(Boolean)));
   readonly selectedTranslationLanguage = signal('en');
-  readonly requestedTranslationLanguage = computed(() => this.translationLanguageOptions().some(language => language.code === this.selectedTranslationLanguage())
-    ? this.selectedTranslationLanguage() : this.translationLanguageOptions()[0]?.code ?? 'en');
+  readonly requestedTranslationLanguage = computed(() => {
+    const options = this.translationLanguageOptions();
+    if (options.some(language => language.code === this.selectedTranslationLanguage())) return this.selectedTranslationLanguage();
+    const preferred = courseReadingLanguageForLabel(this.preferences.primaryLanguage())?.code;
+    if (preferred && options.some(language => language.code === preferred)) return preferred;
+    return options[0]?.code ?? 'en';
+  });
   readonly resolvedTranslationLanguage = signal('en');
   private readonly attemptedTranslationLanguage = signal('');
   readonly translationFallbackLabel = computed(() => courseReadingLanguageForCode(this.resolvedTranslationLanguage())?.label ?? 'English');
   readonly visibleVideoMedia = computed(() => this.filterByChosenMentors(this.videoMedia(), media => media.key));
-  readonly visibleAudioTracks = computed(() => this.filterByChosenMentors(this.audioTracks(), track => track.speaker));
+  readonly visibleAudioTracks = computed(() => {
+    const chosen = this.filterByChosenMentors(this.audioTracks(), track => track.speaker);
+    const order = [
+      this.requestedTranslationLanguage(),
+      courseReadingLanguageForLabel(this.preferences.primaryLanguage())?.code ?? '',
+      courseReadingLanguageForLabel(this.preferences.secondaryLanguage())?.code ?? '',
+    ];
+    return [...chosen].sort((left, right) => {
+      const leftIndex = order.indexOf(courseReadingLanguageForLabel(left.language ?? '')?.code ?? '');
+      const rightIndex = order.indexOf(courseReadingLanguageForLabel(right.language ?? '')?.code ?? '');
+      return (leftIndex === -1 ? 99 : leftIndex) - (rightIndex === -1 ? 99 : rightIndex);
+    });
+  });
   readonly activeVideo = computed(() => {
     const list = this.visibleVideoMedia();
     const chosen = this.selectedVideo();
@@ -390,9 +410,16 @@ export class CourseUnitComponent implements OnInit, OnDestroy {
             moodTags: [], likes: 0, isFavorite: false,
           }];
         });
-        const tier1Tracks = Object.keys(unit.audioUrls ?? {}).length ? [] : VERIFIED_MENTOR_RECORDINGS.filter(track =>
-          track.audioUrl?.includes(`/module-${String(moduleId).replace(/^module-/, '').padStart(2, '0')}/unit-${String(unitId).replace(/^unit-/, '').padStart(2, '0')}/`));
-        this.audioTracks.set(legacyTracks.length ? legacyTracks : tier1Tracks.map(track => ({...track, title: unit.title || track.title, transcript: unit.textContent})));
+        const tier1Tracks = isTier1CourseModule(moduleId) ? tier1RecordingsForUnit(moduleId, unitId) : [];
+        const chosen = this.chosenMentorIds();
+        const legacyMatchesChosen = !chosen.length || legacyTracks.some(track => {
+          const mentorId = productionMentorForLabel(track.speaker)?.id;
+          return !!mentorId && chosen.includes(mentorId);
+        });
+        const sourceTracks = tier1Tracks.length && (!legacyTracks.length || !legacyMatchesChosen)
+          ? tier1Tracks.map(track => this.attributeTrackToChosenMentor(track))
+          : legacyTracks;
+        this.audioTracks.set(sourceTracks.map(track => ({...track, title: unit.title || track.title, transcript: unit.textContent})));
         const user = this.firebaseService.currentUser();
         if (user) {
           this.sponsor.set(await this.firebaseService.getSponsorProfile(user.uid));
@@ -436,6 +463,19 @@ export class CourseUnitComponent implements OnInit, OnDestroy {
     const match = key.match(/^([^(]+)\s*\(([^)]+)\)$/);
     if (match) return `${match[1].trim()} - ${match[2].trim()}`;
     return key;
+  }
+
+  private attributeTrackToChosenMentor(track: AudioTrack): AudioTrack {
+    const language = track.language ?? '';
+    const chosen = PRODUCTION_MENTORS.find(mentor => this.chosenMentorIds().includes(mentor.id) && mentor.languages.includes(language));
+    if (!chosen) return track;
+    return {
+      ...track,
+      id: `${track.audioUrl}#${chosen.name}`,
+      mentorName: chosen.name,
+      speaker: `${chosen.name} - ${language}`,
+      speakerAvatar: chosen.avatar || track.speakerAvatar,
+    };
   }
 
   // Falls back to every mentor when the user's picks have no recording in this unit, so the lesson never ends up empty.

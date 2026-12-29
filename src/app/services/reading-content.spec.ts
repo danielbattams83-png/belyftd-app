@@ -7,6 +7,7 @@ describe('reading text sanitizer', () => {
     expect(cleanUnitDisplayTitle('Unit 4: Finding Hope 2 PAGES')).toBe('Unit 4: Finding Hope');
     expect(cleanUnitDisplayTitle('Unit 4: Finding Hope 3 pages')).toBe('Unit 4: Finding Hope');
     expect(cleanUnitDisplayTitle('Unit 4: Finding Hope')).toBe('Unit 4: Finding Hope');
+    expect(cleanUnitDisplayTitle('L.L 唔好做影印本（XEROX）')).toBe('唔好做影印本（XEROX）');
   });
   it('cuts worksheet footers while preserving the lesson before them', () => {
     for (const footer of ['My to do list:', 'My TO-DO LIST this week:', 'My Goals today are:', 'Notes:']) {

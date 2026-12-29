@@ -41,6 +41,7 @@ export class AudioPlayerService {
   readonly isPlaying = signal<boolean>(false);
   readonly currentTime = signal<number>(0);
   readonly duration = signal<number>(0);
+  readonly previewDuration = signal<number>(0);
   readonly playbackRate = signal<number>(1);
   readonly volume = signal<number>(0.9);
   readonly showFullPlayer = signal<boolean>(false);
@@ -71,6 +72,8 @@ export class AudioPlayerService {
   });
 
   private audioElem: HTMLAudioElement | null = null;
+  private previewElem: HTMLAudioElement | null = null;
+  private previewRequest = 0;
 
   constructor() {
     let previousUserId: string | undefined;
@@ -136,6 +139,37 @@ export class AudioPlayerService {
         }
         this.hideUnavailableTrack();
       });
+    }
+  }
+
+  async prepareTrack(track: AudioTrack): Promise<void> {
+    const request = ++this.previewRequest;
+    this.previewDuration.set(track.durationSec || 0);
+    if (!this.isTrackAvailable(track) || typeof Audio === 'undefined') return;
+    try {
+      const path = track.audioUrl!.trim();
+      const url = path.startsWith('blob:') ? path : await this.firebaseService.getCourseMediaUrlFromPath(path);
+      if (request !== this.previewRequest || !url?.trim()) return;
+      if (!/^https?:\/\//i.test(url) && !url.startsWith('blob:')) return;
+      if (!this.previewElem) this.previewElem = new Audio();
+      const audio = this.previewElem;
+      audio.preload = 'metadata';
+      await new Promise<void>((resolve, reject) => {
+        const onReady = () => { cleanup(); resolve(); };
+        const onError = () => { cleanup(); reject(new Error('metadata')); };
+        const cleanup = () => {
+          audio.removeEventListener('loadedmetadata', onReady);
+          audio.removeEventListener('error', onError);
+        };
+        audio.addEventListener('loadedmetadata', onReady);
+        audio.addEventListener('error', onError);
+        audio.src = url;
+        audio.load();
+      });
+      if (request !== this.previewRequest) return;
+      if (Number.isFinite(audio.duration) && audio.duration > 0) this.previewDuration.set(audio.duration);
+    } catch {
+      if (request === this.previewRequest) this.previewDuration.set(track.durationSec || 0);
     }
   }
 

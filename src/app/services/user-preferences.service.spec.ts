@@ -53,7 +53,16 @@ describe('UserPreferencesService profile preferences', () => {
     savePreferenceFields.mockResolvedValueOnce(false);
     const preferences = TestBed.inject(UserPreferencesService);
     await preferences.setPrimaryLanguage('sw');
-    expect(preferences.saveFeedback()).toContain('Saved on this device');
+    expect(preferences.saveFeedback()).toContain('Could not save to your profile');
     expect(preferences.saveFeedback()).not.toContain('Saved to your profile');
+  });
+
+  it('rehydrates language and birthday from the saved profile after a reopen', () => {
+    const preferences = TestBed.inject(UserPreferencesService);
+    preferences.hydrateFromProfile({preferredLanguage: 'Russian', secondaryLanguage: 'Cantonese', birthdayMonth: 4, birthdayDay: 3});
+    expect(preferences.primaryLanguageCode()).toBe('ru');
+    expect(preferences.secondaryLanguageCode()).toBe('yue-HK');
+    expect(preferences.birthdayMonth()).toBe(4);
+    expect(preferences.birthdayDay()).toBe(3);
   });
 });

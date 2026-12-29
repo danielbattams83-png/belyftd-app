@@ -17,4 +17,9 @@ describe('translated course language roster', () => {
     expect(mentorReadingLanguages(['kenji']).map(language => language.code)).toEqual(['en', 'ja']);
     expect(mentorReadingLanguages(['alexei']).map(language => language.code)).toEqual(['ru']);
   });
+
+  it('puts the learner primary and second languages ahead of the catalog order', () => {
+    expect(mentorReadingLanguages(['alexei', 'sophie']).map(language => language.code)).toEqual(['zh-CN', 'yue-HK', 'ru']);
+    expect(mentorReadingLanguages(['alexei', 'sophie'], ['ru', 'yue-HK']).map(language => language.code)).toEqual(['ru', 'yue-HK', 'zh-CN']);
+  });
 });

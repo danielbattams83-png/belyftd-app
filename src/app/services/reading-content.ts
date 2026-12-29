@@ -16,6 +16,7 @@ export function cleanContent(text: string | null | undefined): string {
 /** Remove localization export page-count suffixes while keeping the authored unit title intact. */
 export function cleanUnitDisplayTitle(title: string | null | undefined): string {
   return (title ?? '')
+    .replace(/^L\.L\.?\s+/i, '')
     .replace(/[\s\-–—_:]*(?:\d+\s+PAGES?|PAGES?\s+\d+|KURASA\s+\d+)\s*$/i, '')
     .trim();
 }

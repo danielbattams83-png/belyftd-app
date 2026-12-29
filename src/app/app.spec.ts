@@ -5,6 +5,16 @@ import type {User} from 'firebase/auth';
 
 describe('App', () => {
   beforeEach(async () => {
+    vi.stubGlobal('IntersectionObserver', class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    });
+    vi.stubGlobal('ResizeObserver', class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    });
     vi.stubGlobal('matchMedia', vi.fn().mockImplementation((media: string) => ({
       matches: false,
       media,
@@ -124,6 +134,29 @@ describe('App', () => {
     expect(video.muted).toBe(true);
     expect(video.defaultMuted).toBe(true);
     expect(play).toHaveBeenCalledOnce();
+  });
+
+  it('restores the home carousel and lets the profile button reopen Settings', async () => {
+    const app = TestBed.createComponent(App).componentInstance;
+    const router = TestBed.inject(Router);
+    const signedIn = {uid: 'profile-user', isAnonymous: false} as User;
+    app.firebaseService.currentUser.set(signedIn);
+    app.firebaseService.authLoading.set(false);
+    await router.navigateByUrl('/dashboard');
+    app.firebaseService.currentUser.set(signedIn);
+    app.openProfileOrSignIn();
+    await vi.waitFor(() => expect(router.url.includes('/profile') || app.showRegisterModal()).toBe(true));
+    expect(app.showRegisterModal()).toBe(false);
+    expect(router.url).toContain('/profile');
+    expect(app.showProfileModal()).toBe(true);
+    expect(app.isDashboard()).toBe(false);
+    app.closeProfile();
+    await vi.waitFor(() => expect(router.url === '/' || router.url.startsWith('/dashboard')).toBe(true));
+    expect(app.isDashboard()).toBe(true);
+    expect(app.showProfileModal()).toBe(false);
+    app.openProfileOrSignIn();
+    await vi.waitFor(() => expect(router.url).toContain('/profile'));
+    expect(app.showProfileModal()).toBe(true);
   });
 
   it('stops global audio on navigation and prevents hero playback on profile', async () => {
